@@ -36,6 +36,7 @@ import { t } from "@/lib/i18n/dictionary";
 import { CAMERA_ERROR, GESTURE_NAME, K, TOAST, type ToastKind } from "@/lib/gestures/labels";
 import type { CannedGesture } from "@/lib/gestures/interpreter";
 import type { TrackingStatus } from "@/components/kiosk/useHandTracking";
+import type { InputMode } from "@/lib/gestures/kiosk-state";
 import { EASE_OUT, GLASS, GLASS_DARK, SPRING, SPRING_SNAPPY, type Dispatch, type HudState } from "@/components/kiosk/kiosk-ui";
 
 type View = "attract" | "overview" | "exhibit" | "journey";
@@ -62,6 +63,21 @@ const L = {
   waveEra: { kk: "Алақанмен сілтеу ← →: дәуір", ru: "Взмах ладонью ← →: эпоха", en: "Wave palm ← →: era" },
   pinchStep: { kk: "Жарқыраған нүктені шымшыңыз: ішке кіру", ru: "Щипок по светящейся точке: войти", en: "Pinch a glowing point: step inside" },
   fistBack: { kk: "Жұдырық: артқа", ru: "Кулак: назад", en: "Fist: back" },
+  modeGestures: { kk: "Қимыл", ru: "Жесты", en: "Gestures" },
+  modeTouch: { kk: "Түрту", ru: "Касания", en: "Touch" },
+  switchToTouch: {
+    kk: "Қимылды өшіріп, түртумен басқару",
+    ru: "Выключить жесты и управлять касаниями",
+    en: "Turn off gestures and use touch",
+  },
+  switchToGestures: { kk: "Қимылмен басқаруды қосу (камера)", ru: "Включить управление жестами (камера)", en: "Turn on gesture control (camera)" },
+  touchSwipe: { kk: "Сырғытыңыз: шолу", ru: "Листайте пальцем", en: "Swipe to browse" },
+  touchTapOpen: { kk: "Түртіңіз: ашу", ru: "Нажмите, чтобы открыть", en: "Tap to open" },
+  touchSwipeNext: { kk: "← → сырғыту: келесі", ru: "Свайп ← →: следующий", en: "Swipe ← →: next" },
+  touchTapButtons: { kk: "Батырмаларды түртіңіз", ru: "Нажимайте на кнопки", en: "Tap the buttons" },
+  touchScroll: { kk: "Саусақпен айналдырыңыз", ru: "Прокручивайте пальцем", en: "Scroll with your finger" },
+  touchEras: { kk: "Жылды түртіңіз немесе сырғытыңыз", ru: "Нажмите год или свайп ← →", en: "Tap a year or swipe ← →" },
+  touchStep: { kk: "Жарқыраған нүктені түртіңіз", ru: "Нажмите на светящуюся точку", en: "Tap a glowing point" },
   journeyKeys: {
     kk: "← → дәуірлер · Esc артқа · L тіл",
     ru: "← → эпохи · Esc назад · L язык",
@@ -95,6 +111,8 @@ const NOTICE_ICON: Record<ToastKind, LucideIcon> = {
   lang: Languages,
   quizUp: ThumbsUp,
   quizDown: ThumbsDown,
+  inputGestures: Hand,
+  inputTouch: Pointer,
 };
 
 const NOTICE_MS = 1600;
@@ -110,11 +128,13 @@ export function TopBar({
   lang,
   view,
   position,
+  input = "gestures",
   dispatch,
 }: {
   lang: Lang;
   view: View;
   position: { index: number; count: number };
+  input?: InputMode;
   dispatch: Dispatch;
 }): JSX.Element | null {
   if (view === "attract" || view === "journey") return null; // the journey owns the top of the screen
@@ -154,6 +174,7 @@ export function TopBar({
       </div>
 
       <div className="pointer-events-auto flex shrink-0 items-center gap-[clamp(0.5rem,0.8vw,1rem)]">
+        <InputToggle lang={lang} input={input} dispatch={dispatch} />
         <LanguageSwitch lang={lang} dispatch={dispatch} />
         <FullscreenToggle lang={lang} />
       </div>
@@ -243,6 +264,59 @@ function subscribeFullscreen(onChange: () => void) {
   return () => document.removeEventListener("fullscreenchange", onChange);
 }
 
+/**
+ * Gestures ⇄ touch, like a Control Center toggle: glass when gestures drive the kiosk, solid white when
+ * the camera is off and the screen is used by touch. The icon morphs, the label slides (hidden on phones).
+ */
+function InputToggle({ lang, input, dispatch }: { lang: Lang; input: InputMode; dispatch: Dispatch }) {
+  const touchOn = input === "touch";
+  const label = touchOn ? L.modeTouch[lang] : L.modeGestures[lang];
+  const action = touchOn ? L.switchToGestures[lang] : L.switchToTouch[lang];
+  return (
+    <motion.button
+      type="button"
+      data-dwell
+      layout
+      transition={SPRING_SNAPPY}
+      aria-label={action}
+      aria-pressed={touchOn}
+      title={action}
+      onClick={() => dispatch({ type: "input" })}
+      style={{ borderRadius: 999 }}
+      className={`${CONTROL_H} flex min-w-[clamp(4rem,4.2vw,5.5rem)] items-center justify-center gap-[0.55em] px-[clamp(1rem,1.3vw,1.6rem)] text-[clamp(0.9rem,1vw,1.2rem)] font-semibold tracking-[-0.01em] transition-colors duration-300 ${
+        touchOn ? "bg-white text-lapis shadow-[0_8px_28px_rgba(255,255,255,0.18)]" : `${GLASS} text-white hover:bg-white/20`
+      }`}
+    >
+      <span className="relative grid size-[1.45em] place-items-center" aria-hidden>
+        <AnimatePresence mode="popLayout" initial={false}>
+          <motion.span
+            key={touchOn ? "touch" : "gestures"}
+            className="absolute inset-0 grid place-items-center"
+            initial={{ opacity: 0, scale: 0.5, rotate: touchOn ? -30 : 30, filter: "blur(4px)" }}
+            animate={{ opacity: 1, scale: 1, rotate: 0, filter: "blur(0px)" }}
+            exit={{ opacity: 0, scale: 0.5, rotate: touchOn ? 30 : -30, filter: "blur(4px)" }}
+            transition={SPRING_SNAPPY}
+          >
+            {touchOn ? <Pointer className="size-full" strokeWidth={2} /> : <Hand className="size-full" strokeWidth={2} />}
+          </motion.span>
+        </AnimatePresence>
+      </span>
+      <AnimatePresence mode="popLayout" initial={false}>
+        <motion.span
+          key={label}
+          className="hidden whitespace-nowrap md:inline"
+          initial={{ opacity: 0, y: 8, filter: "blur(6px)" }}
+          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+          exit={{ opacity: 0, y: -8, filter: "blur(6px)" }}
+          transition={{ duration: 0.25, ease: EASE_OUT }}
+        >
+          {label}
+        </motion.span>
+      </AnimatePresence>
+    </motion.button>
+  );
+}
+
 function FullscreenToggle({ lang }: { lang: Lang }) {
   const isFull = useSyncExternalStore(
     subscribeFullscreen,
@@ -282,10 +356,13 @@ export function HudPill({
   lang,
   hud,
   notice,
+  touch = false,
 }: {
   lang: Lang;
   hud: HudState;
   notice: { kind: ToastKind; seq: number } | null;
+  /** Touch mode: there is no hand to show, so the pill appears only for notices. */
+  touch?: boolean;
 }): JSX.Element {
   const seq = notice?.seq;
   const [expiredSeq, setExpiredSeq] = useState<number | null>(null);
@@ -295,7 +372,9 @@ export function HudPill({
     return () => clearTimeout(id);
   }, [seq]);
 
-  const view = hudView(lang, hud, notice && notice.seq !== expiredSeq ? notice : null);
+  const active = notice && notice.seq !== expiredSeq ? notice : null;
+  const view = hudView(lang, hud, active);
+  const hidden = touch && !active;
 
   return (
     <div
@@ -306,6 +385,7 @@ export function HudPill({
       <motion.div
         layout
         transition={SPRING_SNAPPY}
+        animate={{ opacity: hidden ? 0 : 1, scale: hidden ? 0.7 : 1 }}
         style={{ borderRadius: 999 }}
         className={`flex items-center overflow-hidden border border-white/10 bg-black/80 text-white shadow-[0_10px_40px_rgba(0,0,0,0.45)] backdrop-blur-2xl backdrop-saturate-150 ${
           view.kind === "idle"
@@ -403,7 +483,17 @@ function HudContent({ view, holdProgress, lang }: { view: HudView; holdProgress:
 // Gesture dock
 
 type Hint = { Icon: LucideIcon; text: string };
-type DockContext = "overview" | "exhibit" | "story" | "journey" | "keys" | "journeyKeys";
+type DockContext =
+  | "overview"
+  | "exhibit"
+  | "story"
+  | "journey"
+  | "keys"
+  | "journeyKeys"
+  | "touchOverview"
+  | "touchExhibit"
+  | "touchStory"
+  | "touchJourney";
 
 function dockHints(context: DockContext, lang: Lang): Hint[] {
   switch (context) {
@@ -411,6 +501,23 @@ function dockHints(context: DockContext, lang: Lang): Hint[] {
       return [{ Icon: Keyboard, text: L.keys[lang] }];
     case "journeyKeys":
       return [{ Icon: Keyboard, text: L.journeyKeys[lang] }];
+    case "touchOverview":
+      return [
+        { Icon: MoveHorizontal, text: L.touchSwipe[lang] },
+        { Icon: Pointer, text: L.touchTapOpen[lang] },
+      ];
+    case "touchExhibit":
+      return [
+        { Icon: MoveHorizontal, text: L.touchSwipeNext[lang] },
+        { Icon: Pointer, text: L.touchTapButtons[lang] },
+      ];
+    case "touchStory":
+      return [{ Icon: MoveVertical, text: L.touchScroll[lang] }];
+    case "touchJourney":
+      return [
+        { Icon: History, text: L.touchEras[lang] },
+        { Icon: Footprints, text: L.touchStep[lang] },
+      ];
     case "journey":
       return [
         { Icon: MoveHorizontal, text: L.scrubTime[lang] },
@@ -450,11 +557,19 @@ export function GestureDock({
   lang: Lang;
   view: View;
   story: boolean;
-  tracking: "loading" | "ready" | "error";
+  tracking: TrackingStatus["state"];
 }): JSX.Element | null {
   if (view === "attract") return null;
-  const context: DockContext =
-    view === "journey"
+  const touchMode = tracking === "off";
+  const context: DockContext = touchMode
+    ? view === "overview"
+      ? "touchOverview"
+      : view === "journey"
+        ? "touchJourney"
+        : story
+          ? "touchStory"
+          : "touchExhibit"
+    : view === "journey"
       ? tracking === "error"
         ? "journeyKeys"
         : "journey"
@@ -476,7 +591,7 @@ export function GestureDock({
           ? "pointer-events-none absolute right-6 bottom-[calc(clamp(160px,14vw,280px)*0.75_+_9.5rem)] z-30 flex w-[clamp(15rem,20vw,24rem)] justify-end max-md:hidden"
           : `pointer-events-none absolute inset-x-0 z-30 flex justify-center px-4 md:bottom-6 ${
               // On phones the badge is hidden without a camera, so the dock can take the bottom edge.
-              tracking === "error" ? "bottom-6" : "bottom-[calc(clamp(160px,14vw,280px)*0.75_+_5rem)]"
+              tracking === "error" || touchMode ? "bottom-6" : "bottom-[calc(clamp(160px,14vw,280px)*0.75_+_5rem)]"
             }`
       }
     >

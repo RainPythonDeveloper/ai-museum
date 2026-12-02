@@ -15,11 +15,18 @@ export type KioskAction =
   | { type: "back" } // close the story if open, else go to the overview
   | { type: "story" } // toggle the story; in the overview it opens the selected exhibit
   | { type: "journey" } // exhibit ⇄ its journey through time (the kiosk only sends it when one exists)
+  | { type: "input"; mode?: InputMode; silent?: boolean } // gestures ⇄ touch; no mode = toggle
   | { type: "lang"; lang?: Lang } // no lang = next in kk → ru → en
   | { type: "quiz"; answer: "yes" | "no" }
   | { type: "hideToast"; seq: number }
   // Attract mode starts or ends: back to the overview, no toast, story closed (the next visitor starts fresh).
   | { type: "reset"; index?: number; lang?: Lang };
+
+/**
+ * How visitors drive the kiosk. "gestures" runs the camera; "touch" turns it off for taps and swipes
+ * (phones, or a screen without a camera). "pending" = not decided yet: the camera must not start.
+ */
+export type InputMode = "pending" | "gestures" | "touch";
 
 export type KioskState = {
   /** attract = idle slideshow, overview = gallery, exhibit = one exhibit, journey = its journey through time. */
@@ -27,13 +34,19 @@ export type KioskState = {
   index: number;
   count: number;
   lang: Lang;
+  input: InputMode;
   story: boolean;
   seq: number;
   toast: { kind: ToastKind; seq: number } | null;
 };
 
-export function initialKioskState(count: number, lang: Lang, view: KioskState["view"] = "attract"): KioskState {
-  return { view, index: 0, count, lang, story: false, seq: 0, toast: null };
+export function initialKioskState(
+  count: number,
+  lang: Lang,
+  view: KioskState["view"] = "attract",
+  input: InputMode = "gestures",
+): KioskState {
+  return { view, index: 0, count, lang, input, story: false, seq: 0, toast: null };
 }
 
 /**
@@ -46,7 +59,7 @@ export function initialFromLink(
   link: { exhibit?: string | null; view?: string | null },
   hasJourney: (id: string) => boolean,
 ): KioskState {
-  const base = initialKioskState(ids.length, lang);
+  const base = initialKioskState(ids.length, lang, "attract", "pending"); // input mode resolves on the client, as in Kiosk
   const index = link.exhibit ? ids.indexOf(link.exhibit) : -1;
   if (index < 0) return base;
   const view = link.view === "journey" && hasJourney(ids[index]!) ? "journey" : "exhibit";
@@ -87,6 +100,9 @@ export function actionForKey(key: string): KioskAction | null {
     case "l":
     case "L":
       return { type: "lang" };
+    case "g":
+    case "G":
+      return { type: "input" };
     case "j":
     case "J":
     case "t":
@@ -148,6 +164,12 @@ export function kioskReducer(s: KioskState, a: KioskAction): KioskState {
     case "journey":
       if (s.count === 0 || s.view === "attract") return s;
       return { ...s, view: s.view === "journey" ? "exhibit" : "journey", story: false, toast: null };
+    case "input": {
+      const mode = a.mode ?? (s.input === "touch" ? "gestures" : "touch");
+      if (mode === s.input) return s;
+      if (a.silent || mode === "pending") return { ...s, input: mode };
+      return { ...s, input: mode, ...toast(mode === "touch" ? "inputTouch" : "inputGestures") };
+    }
     case "lang":
       return { ...s, lang: a.lang ?? nextLang(s.lang), ...toast("lang") };
     case "quiz":

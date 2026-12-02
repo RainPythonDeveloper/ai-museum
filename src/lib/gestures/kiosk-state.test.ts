@@ -171,6 +171,26 @@ describe("journey through time", () => {
   });
 });
 
+describe("input mode (gestures ⇄ touch)", () => {
+  const start = initialKioskState(3, "ru", "overview");
+
+  it("toggles with a notice, and sets an explicit mode", () => {
+    const touch = apply(start, { type: "input" });
+    expect(touch).toMatchObject({ input: "touch", toast: { kind: "inputTouch" } });
+    expect(apply(touch, { type: "input" })).toMatchObject({ input: "gestures", toast: { kind: "inputGestures" } });
+    expect(apply(start, { type: "input", mode: "gestures" })).toBe(start);
+  });
+
+  it("resolves a pending mode silently (no notice on page load)", () => {
+    const pending = initialKioskState(3, "ru", "attract", "pending");
+    expect(apply(pending, { type: "input", mode: "touch", silent: true })).toMatchObject({ input: "touch", toast: null });
+  });
+
+  it("G toggles from the keyboard", () => {
+    expect(actionForKey("g")).toEqual({ type: "input" });
+  });
+});
+
 describe("initialFromLink (deep link from the visitor card)", () => {
   const ids = ["a", "b", "c"];
   const hasJourney = (id: string) => id === "b";
@@ -187,7 +207,7 @@ describe("initialFromLink (deep link from the visitor card)", () => {
   });
 
   it("falls back to the attract screen for a missing or unknown exhibit", () => {
-    expect(initialFromLink(ids, "kk", {}, hasJourney)).toEqual(initialKioskState(3, "kk"));
-    expect(initialFromLink(ids, "kk", { exhibit: "../x", view: "journey" }, hasJourney)).toEqual(initialKioskState(3, "kk"));
+    expect(initialFromLink(ids, "kk", {}, hasJourney)).toEqual(initialKioskState(3, "kk", "attract", "pending"));
+    expect(initialFromLink(ids, "kk", { exhibit: "../x", view: "journey" }, hasJourney)).toEqual(initialKioskState(3, "kk", "attract", "pending"));
   });
 });

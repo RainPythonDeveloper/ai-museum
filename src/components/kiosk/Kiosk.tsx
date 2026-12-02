@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useReducer, useRef, useState } from "react";
+import { useCallback, useEffect, useReducer, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { AnimatePresence, LayoutGroup, MotionConfig, motion, useMotionValue } from "motion/react";
 import type { Exhibit } from "@/lib/exhibits/types";
 import { textFor } from "@/lib/exhibits/view";
@@ -59,6 +59,26 @@ const createInputState = (): InputState => ({
   lastActivity: performance.now(),
 });
 
+/** localStorage key for the visitor's input choice (a per-device convenience, not shared state). */
+const INPUT_KEY = "kiosk.input";
+/** A horizontal swipe of at least this many pixels, done within this time, flips to the next exhibit / era. */
+const SWIPE_PX = 60;
+const SWIPE_MAX_MS = 700;
+
+/** ?input=touch|gestures in the URL, else the remembered choice, else touch on phones and tablets. */
+function initialInputMode(): "gestures" | "touch" {
+  const fromUrl = new URLSearchParams(location.search).get("input");
+  if (fromUrl === "touch" || fromUrl === "gestures") return fromUrl;
+  try {
+    const saved = localStorage.getItem(INPUT_KEY);
+    if (saved === "touch" || saved === "gestures") return saved;
+  } catch {
+    // storage unavailable: fall through to the device check
+  }
+  const phoneLike = matchMedia("(pointer: coarse)").matches && !matchMedia("(pointer: fine)").matches;
+  return phoneLike ? "touch" : "gestures";
+}
+
 const NO_HUD: HudState = { hand: false, gesture: "None", hold: null, holdProgress: 0, pinching: false, pointing: false };
 
 /** The interactive element under a screen point, ignoring full-screen ones (the attract backdrop). */
@@ -90,8 +110,8 @@ export function Kiosk({
   initialState?: KioskState;
 }) {
   const count = exhibits.length;
-  const [state, dispatch] = useReducer(kioskReducer, initialState ?? initialKioskState(count, initialLang));
-  const { lang, view, index, story, toast } = state;
+  const [state, dispatch] = useReducer(kioskReducer, initialState ?? initialKioskState(count, initialLang, "attract", "pending"));
+  const { lang, view, index, story, toast, input: inputMode } = state;
   const live = useRef(state);
   useEffect(() => {
     live.current = state;
@@ -281,7 +301,45 @@ export function Kiosk({
     [io, onPointer, act],
   );
 
-  const status = useHandTracking(videoRef, canvasRef, handleFrame);
+  const status = useHandTracking(videoRef, canvasRef, handleFrame, inputMode === "gestures");
+
+  // Decide the input mode once on load (before the camera may start), then remember the visitor's choice.
+  useEffect(() => {
+    dispatch({ type: "input", mode: initialInputMode(), silent: true });
+  }, []);
+  useEffect(() => {
+    if (inputMode === "pending") return;
+    try {
+      localStorage.setItem(INPUT_KEY, inputMode);
+    } catch {
+      // private mode or blocked storage: the choice just is not remembered
+    }
+    // Leaving gesture mode: drop any hover/press highlight and start the hand pipeline fresh next time.
+    if (inputMode === "touch" && input.current) {
+      input.current.hovered?.removeAttribute(HOVER_ATTR);
+      input.current.pressed?.removeAttribute(PRESS_ATTR);
+      input.current = null;
+    }
+  }, [inputMode]);
+
+  // Touch / mouse swipe between exhibits and eras (the gallery and the story sheet handle their own drags).
+  const swipe = useRef<{ x: number; y: number; t: number } | null>(null);
+  const onSwipeStart = (e: ReactPointerEvent) => {
+    touch();
+    const v = live.current.view;
+    const onControl = e.target instanceof Element && e.target.closest("button, a, nav, aside, input, [data-no-swipe]");
+    swipe.current = (v === "exhibit" || v === "journey") && !onControl ? { x: e.clientX, y: e.clientY, t: performance.now() } : null;
+  };
+  const onSwipeEnd = (e: ReactPointerEvent) => {
+    const start = swipe.current;
+    swipe.current = null;
+    if (!start) return;
+    const dx = e.clientX - start.x;
+    const dy = e.clientY - start.y;
+    if (Math.abs(dx) >= SWIPE_PX && Math.abs(dx) > Math.abs(dy) * 1.5 && performance.now() - start.t < SWIPE_MAX_MS) {
+      act({ type: dx < 0 ? "next" : "prev" });
+    }
+  };
 
   // Dev-only hook to drive the pipeline without a webcam (synthetic frames from the console).
   useEffect(() => {
@@ -339,8 +397,10 @@ export function Kiosk({
   return (
     <MotionConfig reducedMotion="user">
       <main
-        className="fixed inset-0 overflow-hidden bg-lapis-deep font-sans text-white antialiased select-none"
-        onPointerDown={touch}
+        className="fixed inset-0 touch-pan-y overflow-hidden bg-lapis-deep font-sans text-white antialiased select-none"
+        onPointerDown={onSwipeStart}
+        onPointerUp={onSwipeEnd}
+        onPointerCancel={() => (swipe.current = null)}
         onPointerMove={touch}
         onWheel={touch}
       >
@@ -357,7 +417,7 @@ export function Kiosk({
         ) : (
           <LayoutGroup>
             <AnimatePresence initial={false}>
-              {view === "attract" && <AttractScreen key="attract" exhibits={exhibits} lang={lang} onWake={() => dispatch({ type: "wake" })} />}
+              {view === "attract" && <AttractScreen key="attract" exhibits={exhibits} lang={lang} touch={inputMode === "touch"} onWake={() => dispatch({ type: "wake" })} />}
               {view === "overview" && (
                 <motion.div
                   key="gallery"
@@ -414,12 +474,16 @@ export function Kiosk({
         )}
 
         <AnimatePresence>
-          {view !== "attract" && view !== "journey" && <TopBar key="top" lang={lang} view={view} position={position} dispatch={dispatch} />}
+          {view !== "attract" && view !== "journey" && <TopBar key="top" lang={lang} view={view} position={position} input={inputMode} dispatch={dispatch} />}
           {view !== "attract" && <GestureDock key="dock" lang={lang} view={view} story={story} tracking={status.state} />}
         </AnimatePresence>
-        <HudPill lang={lang} hud={hud} notice={notice} />
-        <CameraBadge lang={lang} status={status} hand={hud.hand} videoRef={videoRef} canvasRef={canvasRef} />
-        <HandCursor x={cursorX} y={cursorY} visible={cursor.visible} pinching={cursor.pinching} hovering={cursor.hovering} dwell={dwellProgress} />
+        <HudPill lang={lang} hud={hud} notice={notice} touch={inputMode !== "gestures"} />
+        {inputMode === "gestures" && (
+          <>
+            <CameraBadge lang={lang} status={status} hand={hud.hand} videoRef={videoRef} canvasRef={canvasRef} />
+            <HandCursor x={cursorX} y={cursorY} visible={cursor.visible} pinching={cursor.pinching} hovering={cursor.hovering} dwell={dwellProgress} />
+          </>
+        )}
       </main>
     </MotionConfig>
   );

@@ -27,7 +27,15 @@ build_image:
     - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
     # Diagnostics only: prints whether each key variable is set, never its value.
     - 'echo "OPENAI_API_KEY set: ${OPENAI_API_KEY:+yes}"; echo "ELEVENLABS_API_KEY set: ${ELEVENLABS_API_KEY:+yes}"; echo "NVIDIA_API_KEY set: ${NVIDIA_API_KEY:+yes}"'
-    - docker build -t "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA" .
+    # Keys go into the image (private registry): the deploy trigger does not pass them to the container.
+    - >
+      docker build
+      --build-arg OPENAI_API_KEY
+      --build-arg OPENAI_MODEL
+      --build-arg ELEVENLABS_API_KEY
+      --build-arg NVIDIA_API_KEY
+      --build-arg PUBLIC_BASE_URL=https://azhensio-hackathonaza.gitlabapp.alem.ai
+      -t "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA" .
     - docker push "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA"
 
 deploy:
