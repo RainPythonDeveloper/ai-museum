@@ -19,7 +19,10 @@ import {
   Maximize,
   Maximize2,
   Minimize,
+  Footprints,
+  History,
   Move,
+  MoveHorizontal,
   MoveVertical,
   Pointer,
   ShieldCheck,
@@ -35,7 +38,7 @@ import type { CannedGesture } from "@/lib/gestures/interpreter";
 import type { TrackingStatus } from "@/components/kiosk/useHandTracking";
 import { EASE_OUT, GLASS, GLASS_DARK, SPRING, SPRING_SNAPPY, type Dispatch, type HudState } from "@/components/kiosk/kiosk-ui";
 
-type View = "attract" | "overview" | "exhibit";
+type View = "attract" | "overview" | "exhibit" | "journey";
 
 const L = {
   select: { kk: "Таңдау", ru: "Выбор", en: "Select" },
@@ -55,6 +58,15 @@ const L = {
   fistAll: { kk: "Жұдырық: барлық экспонаттар", ru: "Кулак: все экспонаты", en: "Fist: all exhibits" },
   dragScroll: { kk: "Шымшып сүйреңіз: айналдыру", ru: "Щипок и тяните: прокрутка", en: "Pinch & drag to scroll" },
   pinchClose: { kk: "Жабу үшін ✕ шымшыңыз", ru: "Щипок по ✕: закрыть", en: "Pinch ✕ to close" },
+  scrubTime: { kk: "Шымшып сүйреңіз: уақытта саяхат", ru: "Щипок и тяните: путешествие во времени", en: "Pinch & drag: travel in time" },
+  waveEra: { kk: "Алақанмен сілтеу ← →: дәуір", ru: "Взмах ладонью ← →: эпоха", en: "Wave palm ← →: era" },
+  pinchStep: { kk: "Жарқыраған нүктені шымшыңыз: ішке кіру", ru: "Щипок по светящейся точке: войти", en: "Pinch a glowing point: step inside" },
+  fistBack: { kk: "Жұдырық: артқа", ru: "Кулак: назад", en: "Fist: back" },
+  journeyKeys: {
+    kk: "← → дәуірлер · Esc артқа · L тіл",
+    ru: "← → эпохи · Esc назад · L язык",
+    en: "← → eras · Esc back · L language",
+  },
   keys: {
     kk: "← → шолу · Enter ашу · Esc артқа · L тіл",
     ru: "← → листать · Enter открыть · Esc назад · L язык",
@@ -105,7 +117,7 @@ export function TopBar({
   position: { index: number; count: number };
   dispatch: Dispatch;
 }): JSX.Element | null {
-  if (view === "attract") return null;
+  if (view === "attract" || view === "journey") return null; // the journey owns the top of the screen
   return (
     <motion.header
       initial={{ y: -32, opacity: 0 }}
@@ -391,12 +403,21 @@ function HudContent({ view, holdProgress, lang }: { view: HudView; holdProgress:
 // Gesture dock
 
 type Hint = { Icon: LucideIcon; text: string };
-type DockContext = "overview" | "exhibit" | "story" | "keys";
+type DockContext = "overview" | "exhibit" | "story" | "journey" | "keys" | "journeyKeys";
 
 function dockHints(context: DockContext, lang: Lang): Hint[] {
   switch (context) {
     case "keys":
       return [{ Icon: Keyboard, text: L.keys[lang] }];
+    case "journeyKeys":
+      return [{ Icon: Keyboard, text: L.journeyKeys[lang] }];
+    case "journey":
+      return [
+        { Icon: MoveHorizontal, text: L.scrubTime[lang] },
+        { Icon: History, text: L.waveEra[lang] },
+        { Icon: Footprints, text: L.pinchStep[lang] },
+        { Icon: HandFist, text: L.fistBack[lang] },
+      ];
     case "overview":
       return [
         { Icon: Move, text: L.dragBrowse[lang] },
@@ -432,15 +453,32 @@ export function GestureDock({
   tracking: "loading" | "ready" | "error";
 }): JSX.Element | null {
   if (view === "attract") return null;
-  const context: DockContext = tracking === "error" ? "keys" : view === "overview" ? "overview" : story ? "story" : "exhibit";
+  const context: DockContext =
+    view === "journey"
+      ? tracking === "error"
+        ? "journeyKeys"
+        : "journey"
+      : tracking === "error"
+        ? "keys"
+        : view === "overview"
+          ? "overview"
+          : story
+            ? "story"
+            : "exhibit";
   const hints = dockHints(context, lang);
+  // In the journey the bottom belongs to the timeline: the hints stand as a column on the right, above the camera badge.
+  const column = view === "journey";
 
   return (
     <div
-      className={`pointer-events-none absolute inset-x-0 z-30 flex justify-center px-4 md:bottom-6 ${
-        // On phones the badge is hidden without a camera, so the dock can take the bottom edge.
-        tracking === "error" ? "bottom-6" : "bottom-[calc(clamp(160px,14vw,280px)*0.75_+_5rem)]"
-      }`}
+      className={
+        column
+          ? "pointer-events-none absolute right-6 bottom-[calc(clamp(160px,14vw,280px)*0.75_+_9.5rem)] z-30 flex w-[clamp(15rem,20vw,24rem)] justify-end max-md:hidden"
+          : `pointer-events-none absolute inset-x-0 z-30 flex justify-center px-4 md:bottom-6 ${
+              // On phones the badge is hidden without a camera, so the dock can take the bottom edge.
+              tracking === "error" ? "bottom-6" : "bottom-[calc(clamp(160px,14vw,280px)*0.75_+_5rem)]"
+            }`
+      }
     >
       <motion.div
         layout
@@ -459,7 +497,11 @@ export function GestureDock({
             animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
             exit={{ opacity: 0, y: -8, filter: "blur(8px)" }}
             transition={{ duration: 0.3, ease: EASE_OUT }}
-            className="flex flex-wrap items-center justify-center gap-x-[clamp(1rem,1.8vw,2.25rem)] gap-y-2"
+            className={
+              column
+                ? "flex flex-col items-start gap-[clamp(0.5rem,0.9vh,0.9rem)]"
+                : "flex flex-wrap items-center justify-center gap-x-[clamp(1rem,1.8vw,2.25rem)] gap-y-2"
+            }
           >
             {hints.map(({ Icon, text }) => (
               <li key={text} className="flex min-w-0 items-center gap-[clamp(0.4rem,0.6vw,0.75rem)]">

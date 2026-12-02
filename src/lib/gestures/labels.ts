@@ -58,3 +58,8 @@ export const GESTURE_NAME: Record<CannedGesture, { text: L }> = {
   Thumb_Down: { text: { kk: "Бас бармақ төмен", ru: "Палец вниз", en: "Thumb down" } },
   ILoveYou: { text: { kk: "🤟", ru: "🤟", en: "🤟" } },
 };
+
+/** Journey through time (src/components/kiosk/journey). */
+export const J = {
+  open: { kk: "Уақыт бойынша саяхат", ru: "Путешествие во времени", en: "Journey through time" },
+} satisfies Record<string, L>;

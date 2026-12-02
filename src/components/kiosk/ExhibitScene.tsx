@@ -2,11 +2,11 @@
 
 import { useEffect, useImperativeHandle, useRef, useState, type Ref, type RefObject } from "react";
 import { AnimatePresence, motion, useScroll, type Variants } from "motion/react";
-import { BookOpen, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, X } from "lucide-react";
+import { BookOpen, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, History, X } from "lucide-react";
 import type { Exhibit } from "@/lib/exhibits/types";
 import { eraFor, textFor } from "@/lib/exhibits/view";
 import { introParagraphs } from "@/lib/gestures/kiosk-state";
-import { K } from "@/lib/gestures/labels";
+import { J, K } from "@/lib/gestures/labels";
 import { LANG_NAME, t } from "@/lib/i18n/dictionary";
 import type { Lang } from "@/lib/i18n/locales";
 import { mediaUrl } from "@/lib/storage/media";
@@ -36,6 +36,8 @@ type Props = {
   position: { index: number; count: number };
   dispatch: Dispatch;
   storyRef?: Ref<StoryHandle>;
+  /** Show the "journey through time" button (the exhibit has one in data/journeys). */
+  hasJourney?: boolean;
 };
 
 /** `slide` is false until the visitor first moves to another exhibit: the first entry belongs to the layoutId morph. */
@@ -97,7 +99,7 @@ const splitParagraphs = (description: string) =>
     .map((p) => p.trim())
     .filter(Boolean);
 
-export function ExhibitScene({ exhibit, lang, story, direction, position, dispatch, storyRef }: Props) {
+export function ExhibitScene({ exhibit, lang, story, direction, position, dispatch, storyRef, hasJourney = false }: Props) {
   // Derived state, adjusted during render (React's "store info from previous renders" pattern).
   const [prevId, setPrevId] = useState(exhibit.id);
   const [navigated, setNavigated] = useState(false);
@@ -312,7 +314,7 @@ export function ExhibitScene({ exhibit, lang, story, direction, position, dispat
                   </motion.div>
                 )}
 
-                <motion.div variants={rise} className="mt-[clamp(20px,2.4vw,44px)] shrink-0">
+                <motion.div variants={rise} className="mt-[clamp(20px,2.4vw,44px)] flex shrink-0 flex-wrap gap-[clamp(10px,1vw,20px)]">
                   <button
                     type="button"
                     data-dwell
@@ -323,6 +325,17 @@ export function ExhibitScene({ exhibit, lang, story, direction, position, dispat
                     <BookOpen className="h-[1.2em] w-[1.2em] text-gold" strokeWidth={2} aria-hidden />
                     {t("story", lang)}
                   </button>
+                  {hasJourney && (
+                    <button
+                      type="button"
+                      data-dwell
+                      onClick={() => dispatch({ type: "journey" })}
+                      className={`${GLASS} inline-flex min-h-[clamp(64px,5vw,96px)] items-center gap-[0.6em] rounded-full px-[1.6em] text-[clamp(1.05rem,1.2vw,1.6rem)] font-semibold text-white transition-colors`}
+                    >
+                      <History className="h-[1.2em] w-[1.2em] text-gold-soft" strokeWidth={2} aria-hidden />
+                      {J.open[lang]}
+                    </button>
+                  )}
                 </motion.div>
               </>
             )}
