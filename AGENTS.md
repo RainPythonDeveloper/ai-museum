@@ -58,6 +58,7 @@ src/app/                      routes only: parse input, call src/lib, render. No
   admin/[id]/page.tsx         /admin/<id>  printable QR label (brief 3.1)
   api/exhibits/route.ts       GET list, POST create (multipart form)
   api/exhibits/[id]/route.ts  GET one, DELETE
+  api/quiz/route.ts           GET ?exhibit&lang → 3 verified quiz questions (cached); 503 + missingEnv without a key
   media/[...path]/route.ts    serves storage/uploads safely
   kiosk/page.tsx              /kiosk       touchless gesture kiosk for a big screen (extra)
   live/[id]/page.tsx          /live/<id>   live portrait: drag to reveal an AI reconstruction under a painting (brief 3.4)
@@ -74,6 +75,8 @@ src/components/               React components grouped by feature; "use client" 
                               ListenChip (hero) + ExhibitDock (docked mini player; children = guide bar),
                               read-aloud-store (shared browser read-aloud state)
   i18n/                       LangSwitcher
+  quiz/                       ExhibitQuiz: one question at a time, feedback, source quote, score
+  media/                      ExhibitMedia (3D + tour for the card), ModelViewer (<model-viewer>, lazy, AR), TourEmbed (tap-to-load iframe), model-credits
   qr/                         KazakhQrLabel (styled QR, decoded back with jsQR to verify)
   kiosk/                      Kiosk (orchestrator: hand → cursor/pinch/gestures → reducer), useHandTracking (webcam + MediaPipe loop),
                               AttractScreen, Gallery (3D cover flow), ExhibitScene (hero + story sheet), KioskChrome (TopBar, HudPill,
@@ -108,6 +111,9 @@ src/lib/                      domain logic, no React; every module has a *.test.
   qr/public-base-url.ts       PUBLIC_BASE_URL or the request host
   guide/verify-claims.ts      anti-hallucination gate: each claim needs a verbatim quote from the source
   guide/messages.ts           "not in the museum's data" in kk/ru/en
+  quiz/quiz.ts                prompt, parsing, quote check, retry, seeded option shuffle (the model always puts the answer first)
+  quiz/cache.ts               quiz_cache table: key = exhibit + lang + text hash; quiz/get-quiz.ts: cache → generate (deduped) → save
+  quiz/http.ts                quiz errors → readable responses
   ai/openai.ts                OpenAI client factory and model name
   i18n/locales.ts             LANGS (kk/ru/en), Lang, pickLang, parseLang
   i18n/dictionary.ts          UI strings t(key, lang), LANG_NAME
@@ -152,7 +158,7 @@ src/test/
 | Gesture kiosk (MediaPipe) | `feat/kiosk` | `src/app/kiosk/**`, `src/lib/gestures/**`, `src/components/kiosk/**` |
 | AI guide: story, chat, quote check, eval, age | `feat/guide` | `src/lib/guide/**`, `src/lib/ai/**`, `src/app/api/guide/**`, `src/components/guide/**`, `scripts/eval.mjs` |
 | Voice: ElevenLabs narration + cache, voice questions | `feat/voice` | `src/lib/voice/**`, `src/app/api/tts/**`, `src/app/api/stt/**`, `src/components/voice/**` |
-| 3D/AR viewer, 360° embed, quiz | `feat/media` | `src/lib/quiz/**`, `src/components/media/**`, `src/app/api/quiz/**` |
+| 3D/AR viewer, 360° embed, quiz | `feat/media` | `src/lib/quiz/**`, `src/components/media/**`, `src/components/quiz/**`, `src/app/api/quiz/**` |
 | Live portrait (AI reconstruction reveal) | `feat/live-portrait` | `src/lib/live/**`, `src/components/live/**`, `src/app/live/**`, `public/live/**`, `scripts/make-live-portrait.mjs` |
 
 Every answer of the guide goes through `verifyClaims` (`src/lib/guide/verify-claims.ts`).

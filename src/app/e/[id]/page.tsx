@@ -10,8 +10,10 @@ import { EssentialsButton } from "@/components/exhibit/EssentialsButton";
 import { NextObjectCard } from "@/components/exhibit/NextObjectCard";
 import { TextSizeControl } from "@/components/exhibit/TextSizeControl";
 import { LangSwitcher } from "@/components/i18n/LangSwitcher";
+import { ExhibitMedia } from "@/components/media/ExhibitMedia";
 import { PassportStamp } from "@/components/passport/PassportStamp";
 import { PlayerSheet } from "@/components/player/PlayerSheet";
+import { ExhibitQuiz } from "@/components/quiz/ExhibitQuiz";
 import { ExhibitStories } from "@/components/stories/ExhibitStories";
 import { pickStoryFacts } from "@/lib/stories/pick-story-facts";
 import { quoteSourceOf } from "@/lib/stories/labels";
@@ -21,7 +23,7 @@ import { getExhibit, listExhibits } from "@/lib/exhibits/repository";
 import type { ExhibitText } from "@/lib/exhibits/types";
 import { displayName, eraFor, textFor, tourUrl } from "@/lib/exhibits/view";
 import { LANG_NAME, t } from "@/lib/i18n/dictionary";
-import { pickLang } from "@/lib/i18n/locales";
+import { pickLang, type Lang } from "@/lib/i18n/locales";
 import { mediaUrl } from "@/lib/storage/media";
 
 export async function generateMetadata(props: PageProps<"/e/[id]">): Promise<Metadata> {
@@ -73,7 +75,7 @@ export default async function ExhibitPage(props: PageProps<"/e/[id]">) {
           />
 
           {/* FEATURE SLOTS (story tab): replace only your own marker line */}
-          {/* slot:quiz */}
+          <ExhibitQuiz exhibitId={ex.id} lang={lang} labels={quizLabels(lang)} />
           {/* END FEATURE SLOTS */}
 
           {next && nextText && (
@@ -90,12 +92,13 @@ export default async function ExhibitPage(props: PageProps<"/e/[id]">) {
       ),
     },
   ];
-  if (tour) {
+  if (tour || ex.model) {
     tabs.push({
       id: "tour",
-      label: t("tab360", lang),
+      label: tour ? t("tab360", lang) : t("tab3d", lang),
       content: (
         <>
+          {tour && (
           <a
             href={tour}
             target="_blank"
@@ -108,9 +111,10 @@ export default async function ExhibitPage(props: PageProps<"/e/[id]">) {
             </span>
             <span aria-hidden className="text-2xl">↗</span>
           </a>
+          )}
 
           {/* FEATURE SLOTS (360° tab): 3D viewer and embedded tour */}
-          {/* slot:media */}
+          <ExhibitMedia exhibit={ex} name={text.name} lang={lang} tour={tour} />
           {/* END FEATURE SLOTS */}
         </>
       ),
@@ -230,6 +234,24 @@ export default async function ExhibitPage(props: PageProps<"/e/[id]">) {
       </ExhibitDock>
     </main>
   );
+}
+
+function quizLabels(lang: Lang) {
+  return {
+    title: t("quizTitle", lang),
+    lead: t("quizLead", lang),
+    start: t("quizStart", lang),
+    loading: t("quizLoading", lang),
+    correct: t("quizCorrect", lang),
+    wrong: t("quizWrong", lang),
+    source: t("quizSource", lang),
+    next: t("quizNext", lang),
+    finish: t("quizFinish", lang),
+    score: t("quizScore", lang),
+    retry: t("quizRetry", lang),
+    error: t("quizError", lang),
+    questionOf: t("quizQuestionOf", lang),
+  };
 }
 
 /** Honest heading for the source text: "museum" only when the museum or a curator wrote it. */

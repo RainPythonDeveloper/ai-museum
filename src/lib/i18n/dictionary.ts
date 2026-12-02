@@ -118,6 +118,40 @@ const dict = {
   textSizeM: { kk: "Қалыпты", ru: "Обычный", en: "Normal" },
   textSizeL: { kk: "Ірі", ru: "Крупный", en: "Large" },
   textSizeXl: { kk: "Өте ірі", ru: "Очень крупный", en: "Extra large" },
+  // Quiz + 3D viewer + embedded tour (feat/media)
+  quizTitle: { kk: "Тексеріп көр", ru: "Проверь себя", en: "Quiz yourself" },
+  quizLead: {
+    kk: "Осы мәтін бойынша 3 сұрақ. Әр жауаптың дереккөзі көрсетіледі.",
+    ru: "3 вопроса по этому тексту. У каждого ответа есть источник.",
+    en: "3 questions about this text. Every answer shows its source.",
+  },
+  quizStart: { kk: "Бастау", ru: "Начать", en: "Start" },
+  quizLoading: { kk: "Сұрақтар дайындалуда…", ru: "Готовим вопросы…", en: "Preparing questions…" },
+  quizCorrect: { kk: "Дұрыс!", ru: "Верно!", en: "Correct!" },
+  quizWrong: { kk: "Қате. Дұрыс жауап:", ru: "Неверно. Правильный ответ:", en: "Not quite. The answer is:" },
+  quizSource: { kk: "Дереккөз", ru: "Источник", en: "Source" },
+  quizNext: { kk: "Келесі сұрақ", ru: "Следующий вопрос", en: "Next question" },
+  quizFinish: { kk: "Нәтиже", ru: "Результат", en: "See result" },
+  quizScore: { kk: "Дұрыс жауаптар", ru: "Правильных ответов", en: "Correct answers" },
+  quizRetry: { kk: "Қайта өту", ru: "Пройти ещё раз", en: "Try again" },
+  quizError: { kk: "Сұрақтарды жүктеу мүмкін болмады", ru: "Не удалось загрузить вопросы", en: "Could not load the questions" },
+  quizQuestionOf: { kk: "Сұрақ", ru: "Вопрос", en: "Question" },
+  tab3d: { kk: "3D", ru: "3D", en: "3D" },
+  model3dTitle: { kk: "3D-модель", ru: "3D-модель", en: "3D model" },
+  model3dHint: {
+    kk: "Айналдыру үшін саусақпен сүйреңіз, үлкейту үшін екі саусақпен",
+    ru: "Вращайте пальцем, приближайте двумя пальцами",
+    en: "Drag to rotate, pinch to zoom",
+  },
+  model3dAr: { kk: "Бөлмеде көру (AR)", ru: "Посмотреть в комнате (AR)", en: "View in your room (AR)" },
+  model3dCredit: { kk: "Модель", ru: "Модель", en: "Model" },
+  tourEmbedTitle: { kk: "Музейдегі 360° тур", ru: "360° тур по музею", en: "360° museum tour" },
+  tourEmbedLoad: { kk: "Турды ашу", ru: "Открыть тур", en: "Open the tour" },
+  tourEmbedNote: {
+    kk: "Тур осы бетте жүктеледі",
+    ru: "Тур загрузится прямо на этой странице",
+    en: "The tour loads right on this page",
+  },
 } satisfies Record<string, Record<Lang, string>>;
 
 export type Key = keyof typeof dict;

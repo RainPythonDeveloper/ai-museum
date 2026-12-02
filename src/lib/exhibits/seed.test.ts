@@ -88,6 +88,33 @@ describe("seedDemoIfEmpty", () => {
     expect(new Uint8Array(readFileSync(path.join(uploadsDir, exhibit.photo!)))).toEqual(FAKE_FILES.jpeg);
   });
 
+  it("copies a GLB model next to the photo and stores its path", () => {
+    const dataDir = tempDir();
+    const uploadsDir = tempDir();
+    writeDemo(dataDir, "khilvet", demo("khilvet", { model: "model.glb" }));
+    writeFileSync(path.join(dataDir, "khilvet", "model.glb"), FAKE_FILES.glb);
+    const db = createTestDb();
+    seedDemoIfEmpty(db, dataDir, uploadsDir);
+    const exhibit = getExhibit(db, "khilvet")!;
+    expect(exhibit).toMatchObject({ model: "khilvet/model.glb", modelIos: null });
+    expect(new Uint8Array(readFileSync(path.join(uploadsDir, exhibit.model!)))).toEqual(FAKE_FILES.glb);
+  });
+
+  it("reports a missing or wrong-type model file", () => {
+    const dataDir = tempDir();
+    writeDemo(dataDir, "missing", demo("missing", { model: "model.glb" }));
+    writeDemo(dataDir, "wrong", demo("wrong", { model: "photo.jpg" }));
+    writeDemo(dataDir, "notusdz", demo("notusdz", { modelIos: "model.glb" }));
+    writeFileSync(path.join(dataDir, "notusdz", "model.glb"), FAKE_FILES.glb);
+    const { entries, problems } = readDemoEntries(dataDir);
+    expect(entries).toEqual([]);
+    expect(problems).toEqual([
+      { folder: "missing", errors: ['model file "model.glb" not found'] },
+      { folder: "notusdz", errors: ['modelIos "model.glb": expected a USDZ file'] },
+      { folder: "wrong", errors: [expect.stringMatching(/^model "photo.jpg": 3D-модель должна быть GLB или USDZ/)] },
+    ]);
+  });
+
   it("does nothing when the database already has exhibits", () => {
     const dataDir = tempDir();
     writeDemo(dataDir, "khilvet", demo("khilvet"));
