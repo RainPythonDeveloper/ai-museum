@@ -18,7 +18,7 @@ npm run dev               # http://localhost:3000 (the 5 demo exhibits load auto
 Check that everything works:
 
 ```bash
-npm test                  # 108 unit tests, ~1 s, no API keys needed
+npm test                  # 221 unit tests, ~2 s, no API keys needed
 npm run verify            # lint + typecheck + tests
 ```
 
@@ -29,6 +29,7 @@ npm run verify            # lint + typecheck + tests
 | `/` | Visitor home: collection in Kazakh / Russian / English |
 | `/e/<id>` | Exhibit card that the QR code opens |
 | `/admin` | Curator: list of exhibits, languages present, QR per exhibit |
+| `/scan` | Curator, from a phone: "exhibit in 60 seconds" wizard (photo check → inventory card scan → review → translation → publish) |
 | `/admin/new` | Curator: digitize an exhibit (photo + name + description, optional LiDAR 3D scan) |
 | `/admin/<id>` | Printable Kazakh-styled QR label, verified by decoding |
 | `/kiosk` | Touchless kiosk for a big screen with a webcam: hand gestures, air cursor, KZ/RU/EN |
@@ -40,6 +41,10 @@ To open cards from a phone, set `PUBLIC_BASE_URL` in `.env` to your computer's L
 | Brief item | Feature | Where to check |
 |---|---|---|
 | 3.1 Upload photo, name, description | Curator form; photo checked by its bytes (JPG/PNG/WebP, ≤15 MB), readable errors per field | `/admin/new` |
+| 3.1 Digitize from a phone in ~60 s | `/scan` wizard, one step per screen with a timer. **Photo check in the browser (OpenCV.js)**: variance of the Laplacian (blur) and the grey histogram (dark / blown highlights) → "переснимите: размыто 12 при норме от 60", the curator may override. **Inventory card**: OpenCV finds the sheet's 4 corners, flattens the perspective and binarizes it (before/after shown); a vision model (OpenAI, strict JSON schema) returns a verbatim transcript plus name, date, material, size, inventory no., description, each with the snippet it came from. A field whose snippet is not in the transcript is dropped; missing fields stay empty | `/scan` on a phone (or at 375 px). Without a camera: photograph any printed label |
+| 3.1 AI help that never becomes fact by itself | Fields show "из документа" with the card snippet; AI keywords from the exhibit photo are grey "требует проверки" chips and enter the text only when tapped (a guess never overwrites a field from the card); kk/ru/en machine translation is saved as `machine_translation`, unverified, so the visitor card shows the note until the curator ticks "проверено" | `/scan` steps 3–4, then `/e/<id>?lang=kk` |
+| 3.1 Duplicate warning | Perceptual hash (dHash via OpenCV.js) of the new photo against every catalogue photo: "похоже на уже оцифрованный экспонат «Хильвет»" | `/scan`: photograph a demo exhibit's photo on a screen |
+| 3.1 Works without keys | No `OPENAI_API_KEY` → each AI step says which variable to set and that the fields can be filled by hand; publishing still works, and `/admin/new` needs no key | `/api/scan/extract` with an empty key |
 | 3.1 Digital card + unique QR, automatically | Saving creates the card and an 8-char id; the QR label is generated and **decoded back** to check it works (falls back to a safer style if the decorative one fails) | `/admin/<id>` |
 | 3.2 Card opens from QR, no app install, mobile | Server-rendered web page, mobile-first, KZ/RU/EN switch with fallback notice, sources and photo licence | `/e/yasawi-mausoleum` |
 | 3.3 Engaging story from museum data | TODO | TODO |
