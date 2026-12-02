@@ -1,14 +1,17 @@
 import Link from "next/link";
 import { headers } from "next/headers";
-import { listExhibits } from "@/lib/db";
-import { pickLang, t } from "@/lib/i18n";
-import { eraFor, mediaUrl, textFor } from "@/lib/exhibit-view";
-import { LangSwitcher } from "@/components/LangSwitcher";
+import { LangSwitcher } from "@/components/i18n/LangSwitcher";
+import { getDb } from "@/lib/db/app-db";
+import { listExhibits } from "@/lib/exhibits/repository";
+import { eraFor, textFor } from "@/lib/exhibits/view";
+import { t } from "@/lib/i18n/dictionary";
+import { pickLang } from "@/lib/i18n/locales";
+import { mediaUrl } from "@/lib/storage/media";
 
 export default async function Home(props: PageProps<"/">) {
   const sp = await props.searchParams;
   const lang = pickLang(sp.lang, (await headers()).get("accept-language"));
-  const exhibits = listExhibits({ status: "published" });
+  const exhibits = listExhibits(getDb(), { status: "published" });
 
   return (
     <main className="mx-auto w-full max-w-5xl flex-1 px-5 pb-16">

@@ -2,7 +2,7 @@
 
 Prototype for the Astana Innovations case: digitize any exhibit from a phone, get a Kazakh-styled QR code automatically, and let visitors hear the exhibit's story from an AI guide that never invents facts. Kazakh, Russian, English.
 
-> Work in progress. Sections marked TODO are filled in as features land. Full plan: [PLAN.md](PLAN.md).
+> Work in progress. Sections marked TODO are filled in as features land. Brief: [docs/BRIEF.md](docs/BRIEF.md). Plan: [docs/PLAN.md](docs/PLAN.md).
 
 ## Run it
 
@@ -13,6 +13,13 @@ npm install
 cp .env.example .env      # then fill in the keys
 npm run check-keys        # verifies every API key and lists available models
 npm run dev               # http://localhost:3000 (the 5 demo exhibits load automatically on first start)
+```
+
+Check that everything works:
+
+```bash
+npm test                  # 108 unit tests, ~1 s, no API keys needed
+npm run verify            # lint + typecheck + tests
 ```
 
 `npm run reset` deletes `storage/` (database + uploads) so the demo data reloads on the next start.
@@ -48,6 +55,10 @@ To open cards from a phone, set `PUBLIC_BASE_URL` in `.env` to your computer's L
 
 Five objects of the Azret Sultan museum-reserve (Turkestan): the Khoja Ahmed Yasawi mausoleum, the underground Khilvet mosque, the Rabia Sultan Begim and Gauhar Ana mausoleums, and the Eastern bath. Texts come from Kazakh, Russian and English Wikipedia (CC BY-SA) and photos from Wikimedia Commons, with the author and licence shown on each card. `scripts/build-demo-data.mjs` rebuilds them; the organizers' exhibits replace them through `/admin/new`.
 
+## Project structure
+
+Pages and API routes are in `src/app`, React components in `src/components/<feature>`, and domain logic in `src/lib/<domain>` with a test next to every module. Demo data is in `data/exhibits`; runtime data (SQLite database, uploads) is in `storage/`. The full map and coding rules for contributors and coding agents are in [AGENTS.md](AGENTS.md).
+
 ## How we used Claude Code
 
-See [CLAUDE_CODE_LOG.md](CLAUDE_CODE_LOG.md).
+See [docs/CLAUDE_CODE_LOG.md](docs/CLAUDE_CODE_LOG.md).

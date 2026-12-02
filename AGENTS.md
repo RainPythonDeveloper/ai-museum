@@ -7,3 +7,181 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+# AI Museum — guide for coding agents
+
+Hackathon prototype for the case "AI Museum — Bring History to Life" (5 hours). The jury runs the project **from README alone, without the team**, so everything must work from a clean clone.
+
+Read before starting work:
+- [docs/BRIEF.md](docs/BRIEF.md): the brief (KZ/RU/EN) with requirements 3.1–3.4 and the scoring table.
+- [docs/PLAN.md](docs/PLAN.md): what we build, priorities (MUST/SHOULD/COULD), timeline and cut order.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `npm install` | install dependencies (Node 22.13+, no native builds) |
+| `npm run dev` | dev server on http://localhost:3000; demo exhibits load into an empty database |
+| `npm test` | unit tests (Vitest), ~1 s, no API keys needed |
+| `npm run test:watch` | tests in watch mode |
+| `npm run typecheck` | generate Next route types, then `tsc` |
+| `npm run lint` | ESLint |
+| `npm run verify` | lint + typecheck + tests. **Must pass before every commit** |
+| `npm run reset` | delete `storage/` (database + uploads); demo data reloads on next start |
+| `npm run check-keys` | check API keys in `.env` and list available models |
+
+## Repository map
+
+```
+AGENTS.md                     this guide (all agents); CLAUDE.md imports it
+README.md                     for the jury: run steps, pages, brief → feature table
+docs/
+  BRIEF.md                    the brief
+  PLAN.md                     plan, priorities, timeline
+  CLAUDE_CODE_LOG.md          Claude Code contributions and corrections (scored, 20 pts)
+data/exhibits/<id>/           demo exhibits: exhibit.json + photo. Format: data/exhibits/README.md
+scripts/
+  build-demo-data.mjs         one-time builder of data/exhibits from Wikipedia/Commons
+  check-keys.mjs              API key check
+public/ornament.svg           Kazakh ornament used by the UI and QR labels
+storage/                      runtime data, gitignored: museum.db, uploads/<exhibit id>/…
+
+src/app/                      routes only: parse input, call src/lib, render. No SQL or business rules here
+  page.tsx                    /            visitor home: published collection
+  e/[id]/page.tsx             /e/<id>      visitor card opened by the QR code (brief 3.2)
+  admin/page.tsx              /admin       curator list
+  admin/new/page.tsx          /admin/new   digitization form (brief 3.1)
+  admin/[id]/page.tsx         /admin/<id>  printable QR label (brief 3.1)
+  api/exhibits/route.ts       GET list, POST create (multipart form)
+  api/exhibits/[id]/route.ts  GET one, DELETE
+  media/[...path]/route.ts    serves storage/uploads safely
+
+src/components/               React components grouped by feature; "use client" where interactive
+  admin/                      NewExhibitForm, DeleteExhibitButton
+  exhibit/                    ExpandableText (visitor card pieces)
+  i18n/                       LangSwitcher
+  qr/                         KazakhQrLabel (styled QR, decoded back with jsQR to verify)
+
+src/lib/                      domain logic, no React; every module has a *.test.ts next to it
+  result.ts                   Result<T, E> for expected failures
+  errors.ts                   InputError(field, message) → HTTP 400
+  config/env.ts               the ONLY place that reads process.env; errors name the variable
+  config/paths.ts             storage/, uploads/, data/ locations (STORAGE_DIR override)
+  db/client.ts                openDatabase(file) — pass ":memory:" in tests
+  db/app-db.ts                getDb(): shared app db, migrated and auto-seeded. Routes only
+  db/migrations.ts            schema history, append-only (PRAGMA user_version)
+  db/transaction.ts           withTransaction()
+  exhibits/types.ts           Exhibit, ExhibitText, TextOrigin, NewExhibit
+  exhibits/repository.ts      getExhibit, listExhibits, createExhibit, deleteExhibit (db is the first argument)
+  exhibits/input.ts           validation of the curator form fields
+  exhibits/view.ts            textFor (language fallback), eraFor, displayName, tourUrl
+  exhibits/seed.ts            validated loading of data/exhibits
+  exhibits/id.ts              8-char readable ids for QR URLs
+  storage/image-type.ts       photo and 3D-scan validation by magic bytes
+  storage/files.ts            writeUpload, resolveUploadPath (traversal guard), removeExhibitUploads
+  storage/uploads.ts          savePhoto, saveModel from form File objects
+  storage/media.ts            /media URLs and content types (client-safe)
+  qr/exhibit-url.ts           <base>/e/<id> (pure)
+  qr/public-base-url.ts       PUBLIC_BASE_URL or the request host
+  guide/verify-claims.ts      anti-hallucination gate: each claim needs a verbatim quote from the source
+  guide/messages.ts           "not in the museum's data" in kk/ru/en
+  ai/openai.ts                OpenAI client factory and model name
+  i18n/locales.ts             LANGS (kk/ru/en), Lang, pickLang, parseLang
+  i18n/dictionary.ts          UI strings t(key, lang), LANG_NAME
+
+src/test/
+  helpers.ts                  createTestDb, useTempDir, FAKE_FILES, newExhibit, curatorForm
+  server-only.ts              stub so server modules can be tested
+```
+
+### Who owns what (one branch per area; touch only your area)
+
+| Area | Branch | Files |
+|---|---|---|
+| Core: storage, card, admin, QR | `main` (done) | `src/lib/{db,exhibits,storage,qr,config,i18n}/**`, `src/app/{e,admin,api/exhibits,media}/**`, `src/components/{admin,exhibit,qr,i18n}/**` |
+| Digitization from phone + OpenCV | `feat/scan` | `src/app/scan/**`, `src/app/api/scan/**`, `src/lib/cv/**`, `src/components/scan/**` |
+| Gesture kiosk (MediaPipe) | `feat/kiosk` | `src/app/kiosk/**`, `src/lib/gestures/**`, `src/components/kiosk/**` |
+| AI guide: story, chat, quote check, eval, age | `feat/guide` | `src/lib/guide/**`, `src/lib/ai/**`, `src/app/api/guide/**`, `src/components/guide/**`, `scripts/eval.mjs` |
+| Voice: ElevenLabs narration + cache, voice questions | `feat/voice` | `src/lib/voice/**`, `src/app/api/tts/**`, `src/app/api/stt/**`, `src/components/voice/**` |
+| 3D/AR viewer, 360° embed, quiz | `feat/media` | `src/lib/quiz/**`, `src/components/media/**`, `src/app/api/quiz/**` |
+
+Every answer of the guide goes through `verifyClaims` (`src/lib/guide/verify-claims.ts`).
+
+**Shared files: append only, keep edits minimal, expect to rebase**
+- `src/app/e/[id]/page.tsx` (card): add your component as one line inside the `{/* FEATURE SLOTS */}` block, replacing only your own `slot:` marker; do not restyle the page.
+- `src/lib/i18n/dictionary.ts`: add new keys at the end of `dict`; never rename existing keys.
+- `src/lib/db/migrations.ts`: schema changes only as a new entry at the end of `MIGRATIONS`; never edit, drop or rename.
+- `package.json`: add deps with `npm i <pkg>`; on a lockfile conflict take `main`'s version and re-run `npm i`.
+- `README.md` (fill your rows of the brief table), `docs/CLAUDE_CODE_LOG.md` (append rows at the end), `AGENTS.md` (update the map when you add a folder).
+
+### Paths moved on 2026-12-02 (for branches started earlier)
+
+| Old | New |
+|---|---|
+| `src/lib/db.ts` | `src/lib/db/app-db.ts` (`getDb`), `src/lib/db/migrations.ts` (schema), `src/lib/exhibits/repository.ts` (queries take `db` first: `getExhibit(getDb(), id)`), `src/lib/exhibits/types.ts`, `src/lib/exhibits/seed.ts`, `src/lib/exhibits/id.ts` |
+| `src/lib/i18n.ts` | `src/lib/i18n/locales.ts` (`LANGS`, `Lang`, `isLang`, `pickLang`), `src/lib/i18n/dictionary.ts` (`t`, `LANG_NAME`) |
+| `src/lib/uploads.ts` | `src/lib/storage/uploads.ts` (`savePhoto`, `saveModel`), `src/lib/storage/media.ts` (MIME), `src/lib/errors.ts` (`InputError`) |
+| `src/lib/exhibit-view.ts` | `src/lib/exhibits/view.ts`, `mediaUrl` → `src/lib/storage/media.ts` |
+| `src/lib/base-url.ts` | `src/lib/qr/public-base-url.ts`, `src/lib/qr/exhibit-url.ts` (`exhibitUrl(id, base)`) |
+| `src/components/X.tsx` | `src/components/{admin,exhibit,i18n,qr}/X.tsx` |
+| `PLAN.md`, `CLAUDE_CODE_LOG.md` | `docs/` |
+
+## Architecture rules
+
+1. **Layers.** `app/` → `components/` → `lib/`. `lib/` never imports from `app/` or `components/` and contains no React.
+2. **Thin routes.** A page or route handler parses input, calls `lib/`, and renders or returns the result. Validation rules, SQL and prompts live in `lib/`.
+3. **Pass dependencies in.** Repository functions take `db` first; env readers take an optional `env`; upload helpers take an optional `uploadsDir`. Only routes call `getDb()`. This keeps `lib/` testable without mocks.
+4. **Imports** use the `@/` alias, never `../../`.
+5. **Errors.** Pure validators return `Result` (`parseNewExhibitFields`, `validatePhoto`). I/O helpers called from routes throw `InputError` for bad input. Routes return `{ error: { field, message } }` with 400, 404 for unknown ids, 500 with a generic message (and `console.error` the cause).
+6. **Environment.** Read variables only through `src/lib/config/env.ts`; a missing key raises `MissingEnvError` that names the variable. No silent fallback to fake data.
+7. **Database.** Change the schema only by **appending** to `MIGRATIONS`; never edit a shipped entry. Texts per language live in `exhibit_texts`.
+8. **Files.** Write uploads only through `src/lib/storage/files.ts`; read them only through `resolveUploadPath`. Each exhibit's files sit in `uploads/<id>/`.
+9. **Server vs client.** Modules that touch the filesystem, the database or secrets start with `import "server-only"` or are only imported by server code. Browser-only libraries (OpenCV.js, MediaPipe, qr-code-styling, `<model-viewer>`) are loaded lazily inside `"use client"` components.
+
+## Code style
+
+- `src/lib` files are `kebab-case.ts`; React components are `PascalCase.tsx`. Named exports, except where Next.js requires a default export.
+- TypeScript strict, no `any`. Derive types from zod schemas or `types.ts` instead of duplicating them.
+- One module, one job. Small pure functions; side effects (db, files, network) at the edges.
+- Comments explain *why* or a non-obvious rule; skip comments that restate the code.
+- Visitor-facing strings go into `src/lib/i18n/dictionary.ts` in kk, ru and en. Curator screens are in Russian.
+
+## Non-negotiable product rules
+
+1. **The guide never invents facts.** Every factual sentence carries a verbatim quote from the exhibit's description; `verifyClaims` drops unsupported claims; if nothing is supported, answer with `NOT_IN_MUSEUM_DATA`.
+2. Machine translations and AI suggestions are labelled (`origin`, `verified`) and are not a source for quote checks.
+3. Kazakh, Russian and English in the visitor UI.
+4. No stubs and no fake data paths.
+5. Validate every input (file type and size, empty fields) with a readable message.
+6. Visitor pages are mobile-first and need no app install.
+7. Secrets only in `.env`; never log key values.
+
+## Tests
+
+- **Every feature ships with tests.** `name.test.ts` next to `name.ts`; Vitest runs `src/**/*.test.ts` and `scripts/**/*.test.ts`.
+- Use `src/test/helpers.ts`: `createTestDb()` (in-memory, migrated), `useTempDir()` (auto-cleaned), `FAKE_FILES` (minimal JPEG/PNG/WebP/GLB/zip bytes), `newExhibit()`, `curatorForm()`.
+- Unit tests make **no network calls**. Code that calls OpenAI or ElevenLabs takes the client as a parameter; tests pass a stub with a fixed response.
+- Cover each invalid-input branch with its message, plus edge cases: empty, too long, unknown id, Kazakh text, path traversal.
+- `src/lib/exhibits/seed.test.ts` loads the real `data/exhibits`: if you change the data or the schema, it must stay green.
+- When every test passes on the first run, break the code on purpose once and check that a test fails.
+
+## Workflow (several people + several agent sessions on one repo)
+
+The app lives at the repo root. Keep the layout in the map above; new code goes into the folders of your area.
+
+**Git**
+1. Never commit straight to `main`. Work on your own branch: `feat/<area>` (e.g. `feat/guide`).
+2. Before you start and before you merge: `git fetch origin && git rebase origin/main`.
+3. Merge into `main` only when `npm run verify` and `npm run build` pass: `git checkout main && git pull --ff-only && git merge --no-ff feat/<area> && git push`. If the push is rejected, pull and repeat; never `push --force` to `main`.
+4. Small, frequent merges (every ~45 min) beat one big merge at the end.
+5. Never commit `.env`, `storage/`, `node_modules/` or API keys.
+
+**Each change**
+1. Find the item in `docs/PLAN.md` and the brief item it serves.
+2. Write the logic and its tests in your `src/lib/<area>/`, then the thin route and components.
+3. `npm run verify` must pass. For UI work, also open the page at mobile width (375 px).
+4. Update the brief → feature table in `README.md` (what it is, where the jury checks it).
+5. Claude Code sessions: add a row to `docs/CLAUDE_CODE_LOG.md` for notable work and for every place where its output was checked and corrected.
+6. When you add a folder, module or command, update the repository map in the same commit.
+
+**Env:** OpenAI model ids are not the ones you remember: run `npm run check-keys` and use what it lists. ElevenLabs: `eleven_v3` + `language_code: "kk"` speaks Kazakh (verified); the key is TTS-only, so `/v1/user` and `/v1/models` return 401 by design.

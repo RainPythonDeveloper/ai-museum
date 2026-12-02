@@ -1,17 +1,20 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getExhibit } from "@/lib/db";
-import { exhibitUrl, publicBaseUrl } from "@/lib/base-url";
-import { KazakhQrLabel } from "@/components/KazakhQrLabel";
-import { DeleteExhibitButton } from "@/components/DeleteExhibitButton";
+import { DeleteExhibitButton } from "@/components/admin/DeleteExhibitButton";
+import { KazakhQrLabel } from "@/components/qr/KazakhQrLabel";
+import { getDb } from "@/lib/db/app-db";
+import { getExhibit } from "@/lib/exhibits/repository";
+import { displayName } from "@/lib/exhibits/view";
+import { exhibitUrl } from "@/lib/qr/exhibit-url";
+import { publicBaseUrl } from "@/lib/qr/public-base-url";
 
 export default async function AdminExhibit(props: PageProps<"/admin/[id]">) {
   const { id } = await props.params;
   const sp = await props.searchParams;
-  const ex = getExhibit(id);
+  const ex = getExhibit(getDb(), id);
   if (!ex) notFound();
-  const main = ex.texts.kk ?? ex.texts.ru ?? ex.texts.en;
-  const url = exhibitUrl(await publicBaseUrl(), ex.id);
+  const name = displayName(ex);
+  const url = exhibitUrl(ex.id, await publicBaseUrl());
   const isLocal = /localhost|127\.0\.0\.1/.test(url);
 
   return (
@@ -22,10 +25,10 @@ export default async function AdminExhibit(props: PageProps<"/admin/[id]">) {
             ✓ Экспонат сохранён. Карточка и QR-код созданы автоматически.
           </p>
         )}
-        <KazakhQrLabel url={url} title={main?.name ?? ex.id} subtitle={ex.inventoryNo ? `Инв. № ${ex.inventoryNo}` : null} fileName={`qr-${ex.id}`} />
+        <KazakhQrLabel url={url} title={name ?? ex.id} subtitle={ex.inventoryNo ? `Инв. № ${ex.inventoryNo}` : null} fileName={`qr-${ex.id}`} />
       </section>
       <section className="no-print">
-        <h1 className="font-serif text-3xl font-semibold">{main?.name}</h1>
+        <h1 className="font-serif text-3xl font-semibold">{name}</h1>
         <p className="mt-2 font-mono text-sm text-ink-soft">{ex.id}</p>
         <div className="mt-6 space-y-3 text-sm">
           <p>

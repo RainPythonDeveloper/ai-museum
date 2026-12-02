@@ -1,10 +1,14 @@
 import Link from "next/link";
-import { listExhibits } from "@/lib/db";
-import { mediaUrl } from "@/lib/exhibit-view";
-import { LANGS } from "@/lib/i18n";
+import { connection } from "next/server";
+import { getDb } from "@/lib/db/app-db";
+import { listExhibits } from "@/lib/exhibits/repository";
+import { displayName } from "@/lib/exhibits/view";
+import { LANGS } from "@/lib/i18n/locales";
+import { mediaUrl } from "@/lib/storage/media";
 
-export default function AdminHome() {
-  const exhibits = listExhibits();
+export default async function AdminHome() {
+  await connection(); // node:sqlite is synchronous: without this the list would be frozen at build time
+  const exhibits = listExhibits(getDb());
   return (
     <main>
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
@@ -20,7 +24,6 @@ export default function AdminHome() {
       </div>
       <ul className="divide-y divide-sand-2 overflow-hidden rounded-2xl bg-white shadow-sm">
         {exhibits.map((ex) => {
-          const main = ex.texts.ru ?? ex.texts.kk ?? ex.texts.en;
           const photo = mediaUrl(ex.photo);
           return (
             <li key={ex.id} className="flex items-center gap-4 p-3 sm:p-4">
@@ -29,7 +32,7 @@ export default function AdminHome() {
                 {photo && <img src={photo} alt="" className="h-full w-full object-cover" />}
               </div>
               <div className="min-w-0 flex-1">
-                <p className="truncate font-semibold">{main?.name ?? "Без названия"}</p>
+                <p className="truncate font-semibold">{displayName(ex, ["ru", "kk", "en"]) ?? "Без названия"}</p>
                 <p className="mt-1 flex flex-wrap gap-1.5 text-xs">
                   <span className="font-mono text-ink-soft">{ex.id}</span>
                   {LANGS.map((l) => (

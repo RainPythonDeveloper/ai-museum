@@ -1,4 +1,4 @@
-import { NewExhibitForm } from "./NewExhibitForm";
+import { NewExhibitForm } from "@/components/admin/NewExhibitForm";
 
 export default function NewExhibitPage() {
   return (
