@@ -7,6 +7,7 @@ import type { HandFrame } from "@/lib/gestures/interpreter";
 import type { CameraError } from "@/lib/gestures/labels";
 
 export type TrackingStatus =
+  | { state: "off" } // touch mode: the camera is not used at all
   | { state: "loading" }
   | { state: "ready"; delegate: Delegate }
   | { state: "error"; error: CameraError };
@@ -22,11 +23,13 @@ function cameraError(e: unknown): CameraError {
 /**
  * Opens the webcam, runs the MediaPipe gesture recognizer on every new video frame (locally),
  * draws the hand skeleton on `canvasRef` and passes the first hand to `onFrame` (null = no hand).
+ * With `enabled` false the camera is never opened (and is released when it was running).
  */
 export function useHandTracking(
   videoRef: RefObject<HTMLVideoElement | null>,
   canvasRef: RefObject<HTMLCanvasElement | null>,
   onFrame: (frame: HandFrame | null) => void,
+  enabled = true,
 ): TrackingStatus {
   const [status, setStatus] = useState<TrackingStatus>({ state: "loading" });
   const onFrameRef = useRef(onFrame);
@@ -35,6 +38,7 @@ export function useHandTracking(
   });
 
   useEffect(() => {
+    if (!enabled) return;
     let cancelled = false;
     let stream: MediaStream | null = null;
     let recognizer: GestureRecognizer | null = null;
@@ -45,6 +49,9 @@ export function useHandTracking(
     };
 
     (async () => {
+      await Promise.resolve();
+      if (cancelled) return;
+      setStatus({ state: "loading" }); // switching back from touch mode starts from scratch
       if (!navigator.mediaDevices?.getUserMedia) return fail(window.isSecureContext ? "no-camera" : "insecure");
       try {
         stream = await navigator.mediaDevices.getUserMedia({
@@ -106,7 +113,7 @@ export function useHandTracking(
       stream?.getTracks().forEach((tr) => tr.stop());
       recognizer?.close();
     };
-  }, [videoRef, canvasRef]);
+  }, [videoRef, canvasRef, enabled]);
 
-  return status;
+  return enabled ? status : { state: "off" };
 }
