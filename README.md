@@ -12,9 +12,18 @@ Requirements: Node.js 22.13+ (tested on Node 24).
 npm install
 cp .env.example .env      # then fill in the keys
 npm run check-keys        # verifies every API key and lists available models
-npm run seed              # loads the 5 demo exhibits
-npm run dev               # http://localhost:3000
+npm run dev               # http://localhost:3000 (the 5 demo exhibits load automatically on first start)
 ```
+
+`npm run reset` deletes `storage/` (database + uploads) so the demo data reloads on the next start.
+
+| Page | What it is |
+|---|---|
+| `/` | Visitor home: collection in Kazakh / Russian / English |
+| `/e/<id>` | Exhibit card that the QR code opens |
+| `/admin` | Curator: list of exhibits, languages present, QR per exhibit |
+| `/admin/new` | Curator: digitize an exhibit (photo + name + description, optional LiDAR 3D scan) |
+| `/admin/<id>` | Printable Kazakh-styled QR label, verified by decoding |
 
 To open cards from a phone, set `PUBLIC_BASE_URL` in `.env` to your computer's LAN address (for example `http://192.168.1.50:3000`) and run `npm run dev -- -H 0.0.0.0`.
 
@@ -22,18 +31,22 @@ To open cards from a phone, set `PUBLIC_BASE_URL` in `.env` to your computer's L
 
 | Brief item | Feature | Where to check |
 |---|---|---|
-| 3.1 Upload photo, name, description | TODO | TODO |
-| 3.1 Digital card + unique QR, automatically | TODO | TODO |
-| 3.2 Card opens from QR, no app install, mobile | TODO | TODO |
+| 3.1 Upload photo, name, description | Curator form; photo checked by its bytes (JPG/PNG/WebP, ≤15 MB), readable errors per field | `/admin/new` |
+| 3.1 Digital card + unique QR, automatically | Saving creates the card and an 8-char id; the QR label is generated and **decoded back** to check it works (falls back to a safer style if the decorative one fails) | `/admin/<id>` |
+| 3.2 Card opens from QR, no app install, mobile | Server-rendered web page, mobile-first, KZ/RU/EN switch with fallback notice, sources and photo licence | `/e/yasawi-mausoleum` |
 | 3.3 Engaging story from museum data | TODO | TODO |
 | 3.3 Follow-up questions | TODO | TODO |
-| 3.3 Kazakh and Russian | TODO | TODO |
+| 3.3 Kazakh and Russian | Interface and texts in kk/ru/en; demo texts are original kk/ru/en Wikipedia articles, not translations | `/e/<id>?lang=kk` |
 | 3.3 Never invents facts | TODO | TODO |
 | 3.4 Voice narration | TODO | TODO |
 | 3.4 Interactive quiz | TODO | TODO |
 | 3.4 3D visualization | TODO | TODO |
 | 3.4 Story adapted to age | TODO | TODO |
 | Extra: gesture navigation | TODO | TODO |
+
+## Demo data
+
+Five objects of the Azret Sultan museum-reserve (Turkestan): the Khoja Ahmed Yasawi mausoleum, the underground Khilvet mosque, the Rabia Sultan Begim and Gauhar Ana mausoleums, and the Eastern bath. Texts come from Kazakh, Russian and English Wikipedia (CC BY-SA) and photos from Wikimedia Commons, with the author and licence shown on each card. `scripts/build-demo-data.mjs` rebuilds them; the organizers' exhibits replace them through `/admin/new`.
 
 ## How we used Claude Code
 
