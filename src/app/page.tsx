@@ -2,6 +2,10 @@ import Link from "next/link";
 import { headers } from "next/headers";
 import { LangSwitcher } from "@/components/i18n/LangSwitcher";
 import { HeroDemo } from "@/components/landing/HeroDemo";
+import { PassportHero, type PassportItem } from "@/components/passport/PassportHero";
+import { RouteComplete } from "@/components/passport/RouteComplete";
+import { SealBadge } from "@/components/passport/SealBadge";
+import { pl } from "@/lib/passport/labels";
 import { getDb } from "@/lib/db/app-db";
 import { listExhibits } from "@/lib/exhibits/repository";
 import { EXHIBIT_CATEGORIES, type Exhibit, type ExhibitCategory } from "@/lib/exhibits/types";
@@ -26,6 +30,10 @@ export default async function Home(props: PageProps<"/">) {
   const exhibits = listExhibits(getDb(), { status: "published" });
   const heroExhibit = exhibits.find((e) => e.id === "yasawi-mausoleum") ?? exhibits[0];
   const heroPhoto = heroExhibit ? mediaUrl(heroExhibit.photo) : null;
+  const items: PassportItem[] = exhibits.flatMap((ex) => {
+    const picked = textFor(ex, lang);
+    return picked ? [{ id: ex.id, name: picked.text.name, nameLang: picked.text.lang, href: `/e/${ex.id}?lang=${lang}` }] : [];
+  });
   const groups = EXHIBIT_CATEGORIES.map((c) => ({ category: c, items: exhibits.filter((e) => e.category === c) })).filter((g) => g.items.length > 0);
 
   return (
@@ -62,6 +70,14 @@ export default async function Home(props: PageProps<"/">) {
           </div>
         </div>
       </section>
+
+      {/* "Жолжазба" passport (Dako's immersive design): seals collected per visited exhibit */}
+      {items.length > 0 && (
+        <section className="pp-home mx-auto w-full max-w-6xl px-5 pt-10 sm:px-8">
+          <PassportHero items={items} lang={lang} />
+          <RouteComplete items={items.map(({ id, name }) => ({ id, name }))} lang={lang} />
+        </section>
+      )}
 
       {/* Collection: category chips + one rail per category */}
       <section id="collection" className="mx-auto w-full max-w-6xl scroll-mt-4 px-5 pt-12 sm:px-8">
@@ -152,18 +168,20 @@ function ExhibitTile({ ex, lang }: { ex: Exhibit; lang: Lang }) {
   const era = eraFor(ex, lang);
   return (
     <li className="w-[78%] shrink-0 snap-start sm:w-auto">
-      <Link href={`/e/${ex.id}?lang=${lang}`} className="group relative block aspect-[4/5] overflow-hidden rounded-3xl bg-lapis-deep">
+      {/* Card style shared with the passport (Dako's .pp-card in globals.css) */}
+      <Link href={`/e/${ex.id}?lang=${lang}`} className="pp-card group">
         {photo && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={photo} alt="" className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105" />
+          <img src={photo} alt="" loading="lazy" className="pp-card__img" />
         )}
-        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black/75" />
-        <div className="absolute inset-x-0 bottom-0 p-5 text-white">
-          {era && <p className="text-xs font-semibold text-white/75">{era}</p>}
-          <p lang={picked.text.lang} className="mt-1 font-serif text-2xl leading-tight font-semibold">
+        <span className="pp-card__shade" aria-hidden />
+        <SealBadge id={ex.id} label={pl("sealed", lang)} />
+        <span className="pp-card__text">
+          {era && <span className="pp-card__era">{era}</span>}
+          <span lang={picked.text.lang} className="pp-card__name">
             {picked.text.name}
-          </p>
-        </div>
+          </span>
+        </span>
       </Link>
     </li>
   );

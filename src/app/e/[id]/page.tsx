@@ -6,9 +6,19 @@ import { ExhibitDock } from "@/components/exhibit/ExhibitDock";
 import { ExhibitTabs, type ExhibitTab } from "@/components/exhibit/ExhibitTabs";
 import { ExpandableText } from "@/components/exhibit/ExpandableText";
 import { ListenChip } from "@/components/exhibit/ListenChip";
+import { EssentialsButton } from "@/components/exhibit/EssentialsButton";
+import { NextObjectCard } from "@/components/exhibit/NextObjectCard";
+import { TextSizeControl } from "@/components/exhibit/TextSizeControl";
 import { LangSwitcher } from "@/components/i18n/LangSwitcher";
+import { PassportStamp } from "@/components/passport/PassportStamp";
+import { PlayerSheet } from "@/components/player/PlayerSheet";
+import { ExhibitStories } from "@/components/stories/ExhibitStories";
+import { pickStoryFacts } from "@/lib/stories/pick-story-facts";
+import { quoteSourceOf } from "@/lib/stories/labels";
 import { getDb } from "@/lib/db/app-db";
-import { getExhibit } from "@/lib/exhibits/repository";
+import { nextExhibit } from "@/lib/exhibits/neighbors";
+import { getExhibit, listExhibits } from "@/lib/exhibits/repository";
+import type { ExhibitText } from "@/lib/exhibits/types";
 import { displayName, eraFor, textFor, tourUrl } from "@/lib/exhibits/view";
 import { LANG_NAME, t } from "@/lib/i18n/dictionary";
 import { pickLang } from "@/lib/i18n/locales";
@@ -37,6 +47,8 @@ export default async function ExhibitPage(props: PageProps<"/e/[id]">) {
   const photo = mediaUrl(ex.photo);
   const era = eraFor(ex, lang);
   const tour = tourUrl(ex.tourScene);
+  const next = nextExhibit(listExhibits(getDb(), { status: "published" }), ex.id);
+  const nextText = next ? textFor(next, lang)?.text : null;
 
   const tabs: ExhibitTab[] = [
     {
@@ -52,11 +64,28 @@ export default async function ExhibitPage(props: PageProps<"/e/[id]">) {
           {text.origin === "machine_translation" && !text.verified && (
             <p className="mb-4 rounded-xl bg-turquoise-soft px-4 py-3 text-sm text-ink">{t("machineNote", lang)}</p>
           )}
-          <ExpandableText key={`${ex.id}-${text.lang}`} text={text.description} more={t("readMore", lang)} less={t("readLess", lang)} />
+          <ExpandableText
+            key={`${ex.id}-${text.lang}`}
+            text={text.description}
+            heading={t(originalTextKey(text), lang)}
+            more={t("readFull", lang)}
+            less={t("readLess", lang)}
+          />
 
           {/* FEATURE SLOTS (story tab): replace only your own marker line */}
           {/* slot:quiz */}
           {/* END FEATURE SLOTS */}
+
+          {next && nextText && (
+            <NextObjectCard
+              href={`/e/${next.id}?lang=${lang}`}
+              label={t("nextObject", lang)}
+              name={nextText.name}
+              nameLang={nextText.lang}
+              era={eraFor(next, lang)}
+              photo={mediaUrl(next.photo)}
+            />
+          )}
         </>
       ),
     },
@@ -124,42 +153,70 @@ export default async function ExhibitPage(props: PageProps<"/e/[id]">) {
 
   return (
     <main lang={text.lang} className="mx-auto w-full max-w-2xl flex-1 bg-sand pb-40">
-      {/* Hero: full-bleed photo, title, era and the Listen chip on top of it */}
-      <header className="relative">
-        <div className="relative aspect-[4/5] max-h-[62vh] w-full overflow-hidden bg-lapis-deep sm:aspect-[4/3]">
+      {/* Hero: full-bleed photo with a slow Ken Burns drift, title block and the two main actions */}
+      <header className="card-hero">
+        <div className="card-hero__media">
           {photo && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={photo} alt={text.name} className="h-full w-full object-cover" />
+            <img src={photo} alt={text.name} className="card-hero__img" fetchPriority="high" />
           )}
-          <div className="absolute inset-0 bg-gradient-to-b from-black/45 via-transparent to-black/75" />
+          <div className="card-hero__shade" aria-hidden />
         </div>
-        <div className="absolute inset-x-0 top-0 flex items-center justify-between p-4">
+        <div className="absolute inset-x-0 top-0 z-10 flex items-center justify-between gap-2 p-4">
           <Link
             href={`/?lang=${lang}`}
             aria-label={t("allExhibits", lang)}
             title={t("allExhibits", lang)}
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur transition hover:bg-black/50"
+            className="card-glass flex h-11 w-11 items-center justify-center rounded-full text-white"
           >
             <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
               <path d="M15 18l-6-6 6-6" />
             </svg>
           </Link>
-          <LangSwitcher lang={lang} basePath={`/e/${ex.id}`} dark />
+          <div className="flex items-center gap-2">
+            <TextSizeControl
+              label={t("textSize", lang)}
+              names={{ m: t("textSizeM", lang), l: t("textSizeL", lang), xl: t("textSizeXl", lang) }}
+            />
+            <LangSwitcher lang={lang} basePath={`/e/${ex.id}`} dark />
+          </div>
         </div>
-        <div className="absolute inset-x-0 bottom-0 p-5 pb-9 text-white">
-          <ListenChip listen={t("listen", lang)} pause={t("pause", lang)} />
-          <h1 className="font-serif text-3xl leading-tight font-semibold sm:text-4xl">{text.name}</h1>
-          {era && <p className="mt-1 text-sm text-white/80">{era}</p>}
+        <div className="card-hero__body">
+          {era && (
+            <p className="card-hero__era">
+              <span className="card-hero__era-rule" aria-hidden />
+              {era}
+            </p>
+          )}
+          <h1 className="card-hero__title">{text.name}</h1>
+          <div className="card-hero__actions">
+            <ListenChip listen={t("listen", lang)} pause={t("pause", lang)} />
+            <EssentialsButton label={t("essentials30", lang)} />
+          </div>
         </div>
       </header>
 
       {/* Content sheet overlapping the hero, with tabs */}
-      <section className="relative -mt-5 rounded-t-3xl bg-sand px-5 pt-5">
+      <section className="relative z-10 -mt-6 rounded-t-[28px] bg-sand px-5 pt-5 sm:px-8">
         <ExhibitTabs tabs={tabs} />
       </section>
 
+      <PassportStamp exhibitId={ex.id} ids={listExhibits(getDb(), { status: "published" }).map((e) => e.id)} name={text.name} lang={lang} />
+
+      <ExhibitStories
+        facts={pickStoryFacts(text.description)}
+        photo={photo}
+        name={text.name}
+        era={era}
+        lang={lang}
+        textLang={text.lang}
+        source={quoteSourceOf(text.origin)}
+      />
+
       {/* Docked bar: mini player (slot:voice swaps the engine) + guide question bar (slot:guide) */}
       {/* slot:voice */}
+
+      <PlayerSheet title={text.name} era={era} photo={photo} lang={lang} />
 
       <ExhibitDock
         text={text.description}
@@ -173,6 +230,13 @@ export default async function ExhibitPage(props: PageProps<"/e/[id]">) {
       </ExhibitDock>
     </main>
   );
+}
+
+/** Honest heading for the source text: "museum" only when the museum or a curator wrote it. */
+function originalTextKey(text: ExhibitText) {
+  if (text.origin === "museum" || text.origin === "curator") return "originalMuseumText" as const;
+  if (text.origin === "wikipedia") return "originalWikipediaText" as const;
+  return "originalText" as const;
 }
 
 function Row({ label, value }: { label: string; value: React.ReactNode }) {

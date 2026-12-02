@@ -84,6 +84,15 @@ describe("kioskReducer", () => {
     expect(apply(empty, { type: "next" }, { type: "open" }, { type: "story" })).toEqual(empty);
   });
 
+  it("reset returns to a quiet overview for the next visitor", () => {
+    const busy = apply(start, { type: "open", index: 2 }, { type: "story" }, { type: "lang", lang: "en" });
+    const r = apply(busy, { type: "reset", lang: "kk", index: 1 });
+    expect(r).toMatchObject({ view: "overview", story: false, index: 1, lang: "kk", toast: null });
+    expect(apply(busy, { type: "reset" })).toMatchObject({ index: 2, lang: "en" });
+    expect(apply(start, { type: "reset", index: 99 }).index).toBe(2);
+    expect(apply(initialKioskState(0, "ru"), { type: "reset", index: 3 }).index).toBe(0);
+  });
+
   it("clamps an out-of-range open index", () => {
     expect(apply(start, { type: "open", index: 99 }).index).toBe(2);
   });
