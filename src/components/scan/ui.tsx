@@ -11,41 +11,79 @@ export const primaryButton =
 export const secondaryButton =
   "w-full rounded-2xl border border-sand-2 bg-white px-5 py-4 text-base font-semibold text-lapis transition hover:bg-sand disabled:opacity-50";
 
+function FileInput({ onFile, disabled, camera }: { onFile: (file: File) => void; disabled?: boolean; camera: boolean }) {
+  return (
+    <input
+      type="file"
+      accept="image/*"
+      {...(camera ? { capture: "environment" as const } : {})}
+      className="sr-only"
+      disabled={disabled}
+      onChange={(e) => {
+        const file = e.target.files?.[0];
+        e.target.value = ""; // the same file can be chosen again after "переснять"
+        if (file) onFile(file);
+      }}
+    />
+  );
+}
+
+/**
+ * Capture stage (pattern: DoorDash, LinkedIn, Cash App ID capture): a dark frame with corner guides
+ * and the instruction inside it, capture tips under it, a round shutter, and an upload fallback
+ * (Careem). The frame itself is also a tap target. On phones the shutter opens the rear camera.
+ */
 export function CaptureButton({
   label,
   hint,
   onFile,
   disabled,
+  kind = "object",
 }: {
   label: string;
   hint?: string;
   onFile: (file: File) => void;
   disabled?: boolean;
+  kind?: "object" | "document";
 }) {
   return (
-    <label
-      className={`flex min-h-36 cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl border-2 border-dashed border-turquoise/50 bg-white px-4 py-6 text-center hover:border-turquoise ${
-        disabled ? "pointer-events-none opacity-50" : ""
-      }`}
-    >
-      <span className="text-4xl" aria-hidden>
-        📷
-      </span>
-      <span className="text-lg font-semibold text-lapis">{label}</span>
-      {hint && <span className="text-xs text-ink-soft">{hint}</span>}
-      <input
-        type="file"
-        accept="image/*"
-        capture="environment"
-        className="sr-only"
-        disabled={disabled}
-        onChange={(e) => {
-          const file = e.target.files?.[0];
-          e.target.value = ""; // the same file can be chosen again after "переснять"
-          if (file) onFile(file);
-        }}
-      />
-    </label>
+    <div className={`overflow-hidden rounded-3xl bg-lapis-deep text-white ${disabled ? "pointer-events-none opacity-50" : ""}`}>
+      <label className="relative block cursor-pointer p-5 pb-3">
+        <div className={`relative mx-auto overflow-hidden rounded-2xl ring-1 ring-white/15 ${kind === "document" ? "aspect-[4/3]" : "aspect-square"}`}>
+          {/* corner guides */}
+          {["top-3 left-3 border-t-2 border-l-2 rounded-tl-lg", "top-3 right-3 border-t-2 border-r-2 rounded-tr-lg", "bottom-3 left-3 border-b-2 border-l-2 rounded-bl-lg", "bottom-3 right-3 border-b-2 border-r-2 rounded-br-lg"].map((c) => (
+            <span key={c} className={`absolute h-8 w-8 border-white/90 ${c}`} aria-hidden />
+          ))}
+          <div className="absolute inset-x-3 bottom-3 flex items-center gap-3 rounded-xl bg-white px-3 py-2.5 text-ink">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-turquoise-soft text-turquoise" aria-hidden>
+              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M4 8h3l2-3h6l2 3h3v11H4z" />
+                <circle cx="12" cy="13" r="3.5" />
+              </svg>
+            </span>
+            <span className="text-sm leading-snug font-semibold">{label}</span>
+          </div>
+        </div>
+        <FileInput onFile={onFile} disabled={disabled} camera />
+      </label>
+      {hint && (
+        <details className="px-5 text-center text-xs text-white/70">
+          <summary className="cursor-pointer list-none underline-offset-4 hover:underline">ⓘ Советы по съёмке</summary>
+          <p className="mx-auto mt-2 max-w-xs leading-relaxed">{hint}</p>
+        </details>
+      )}
+      <div className="flex items-center justify-between px-6 pt-4 pb-6">
+        <label className="cursor-pointer text-sm font-semibold text-white/80 hover:text-white">
+          Из галереи
+          <FileInput onFile={onFile} disabled={disabled} camera={false} />
+        </label>
+        <label className="flex h-16 w-16 cursor-pointer items-center justify-center rounded-full ring-4 ring-white/80" aria-label={label}>
+          <span className="h-12 w-12 rounded-full bg-white transition active:scale-90" />
+          <FileInput onFile={onFile} disabled={disabled} camera />
+        </label>
+        <span className="w-[5.5rem]" aria-hidden />
+      </div>
+    </div>
   );
 }
 

@@ -79,8 +79,9 @@ export function CardStep({
     <div className="space-y-4">
       {!value && (
         <CaptureButton
-          label="Сфотографировать карточку"
+          label="Поместите карточку целиком в рамку"
           hint="Инвентарная карточка или этикетка: весь лист в кадре, на тёмном фоне"
+          kind="document"
           onFile={onFile}
         />
       )}

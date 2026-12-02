@@ -98,28 +98,38 @@ export function ReviewStep({
         </select>
       </label>
 
-      {ORDER.map((field) => {
-        const extracted = extraction?.fields[field];
-        const fromDoc = extracted && value.fields[field].trim() === extracted.value;
-        const Input = field === "description" ? "textarea" : "input";
-        return (
-          <label key={field} className="block">
-            <span className="flex flex-wrap items-center gap-2 text-sm font-semibold">
-              {CARD_FIELD_LABEL[field]}
-              {(field === "name" || field === "description") && " *"}
-              {fromDoc && <span className="rounded-full bg-turquoise-soft px-2 py-0.5 text-[11px] font-semibold text-turquoise">из документа</span>}
-              {extracted && !fromDoc && <span className="rounded-full bg-sand px-2 py-0.5 text-[11px] text-ink-soft">изменено куратором</span>}
-            </span>
-            <Input
-              value={value.fields[field]}
-              onChange={(e) => setField(field, e.target.value)}
-              className={inputClass}
-              {...(field === "description" ? { rows: 6 } : {})}
-            />
-            {extracted && <span className="mt-1 block text-xs text-ink-soft">На карточке: «{extracted.snippet}»</span>}
-          </label>
-        );
-      })}
+      {/* Grouped read-back card (pattern: Kit "Did we get everything right?", Lloyds): small label over each value */}
+      <section className="overflow-hidden rounded-2xl bg-white ring-1 ring-sand-2">
+        <header className="flex items-center justify-between gap-3 border-b border-sand-2 px-4 py-3">
+          <h3 className="font-semibold">{extraction ? "Всё ли мы прочитали верно?" : "Данные экспоната"}</h3>
+          {extraction && <span className="rounded-full bg-turquoise-soft px-2.5 py-1 text-[11px] font-semibold text-turquoise">из карточки</span>}
+        </header>
+        <div className="divide-y divide-sand-2">
+          {ORDER.map((field) => {
+            const extracted = extraction?.fields[field];
+            const fromDoc = extracted && value.fields[field].trim() === extracted.value;
+            const Input = field === "description" ? "textarea" : "input";
+            return (
+              <label key={field} className="block px-4 py-3 focus-within:bg-sand/40">
+                <span className="flex flex-wrap items-center gap-2 text-xs font-medium text-ink-soft">
+                  {CARD_FIELD_LABEL[field]}
+                  {(field === "name" || field === "description") && " *"}
+                  {fromDoc && <span className="rounded-full bg-turquoise-soft px-2 py-0.5 text-[10px] font-semibold text-turquoise">из документа</span>}
+                  {extracted && !fromDoc && <span className="rounded-full bg-sand px-2 py-0.5 text-[10px] text-ink-soft">изменено куратором</span>}
+                </span>
+                <Input
+                  value={value.fields[field]}
+                  onChange={(e) => setField(field, e.target.value)}
+                  placeholder="—"
+                  className="mt-1 w-full resize-none bg-transparent text-[16px] font-medium text-ink outline-none placeholder:text-ink-soft/40"
+                  {...(field === "description" ? { rows: 6 } : {})}
+                />
+                {extracted && <span className="mt-1 block text-xs text-ink-soft">На карточке: «{extracted.snippet}»</span>}
+              </label>
+            );
+          })}
+        </div>
+      </section>
 
       {extraction && extraction.rejected.length > 0 && (
         <Notice tone="info">
