@@ -34,7 +34,19 @@ export type JourneyHandle = {
   back(): boolean;
 };
 
-type Props = { journey: ReadyJourney; exhibitName: string; lang: Lang; onExit: () => void; ref?: Ref<JourneyHandle> };
+type Props = {
+  journey: ReadyJourney;
+  exhibitName: string;
+  lang: Lang;
+  onExit: () => void;
+  /**
+   * The visitor arrived somewhere (drives the audio guide's script): "era" once an era has settled
+   * (after the title card or a trip along the timeline, not on every frame of a scrub), "scene" when
+   * they walk into a spot or step back out of it.
+   */
+  onPlace?: (eraIndex: number, sceneId: string, how: "era" | "scene") => void;
+  ref?: Ref<JourneyHandle>;
+};
 
 const L = {
   exit: { kk: "Саяхатты аяқтау", ru: "Выйти из путешествия", en: "Exit journey" },
@@ -158,7 +170,7 @@ function credit(scene: ReadyScene): string {
   return [`© ${author}${date ? `, ${date}` : ""}`, license, provider].join(" · ");
 }
 
-export function JourneyScene({ journey, exhibitName, lang, onExit, ref }: Props) {
+export function JourneyScene({ journey, exhibitName, lang, onExit, onPlace, ref }: Props) {
   const eras = journey.eras;
   const count = eras.length;
 
@@ -194,6 +206,23 @@ export function JourneyScene({ journey, exhibitName, lang, onExit, ref }: Props)
     const timer = setTimeout(() => setState((s) => ({ ...s, stage: "rest" })), state.stage === "intro" ? INTRO_MS : TRAVEL_MS);
     return () => clearTimeout(timer);
   }, [state.stage, state.index]);
+
+  // --- where the visitor is, for the audio guide -------------------------------------------------
+  const onPlaceRef = useRef(onPlace);
+  useEffect(() => {
+    onPlaceRef.current = onPlace;
+  });
+  const reported = useRef<string | null>(null);
+  const settled = state.stage === "rest";
+  const placeKey = `${state.index}:${scene.id}`;
+  useEffect(() => {
+    if (!settled) return;
+    const eraKey = `${state.index}:`;
+    const how = reported.current?.startsWith(eraKey) ? "scene" : "era";
+    if (reported.current === placeKey) return;
+    reported.current = placeKey;
+    onPlaceRef.current?.(state.index, scene.id, how);
+  }, [settled, placeKey, state.index, scene.id]);
 
   // --- presence parallax -----------------------------------------------------------------------
   const lookX = useMotionValue(0.5);

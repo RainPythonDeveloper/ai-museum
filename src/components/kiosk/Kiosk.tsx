@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useReducer, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { AnimatePresence, LayoutGroup, MotionConfig, motion, useMotionValue } from "motion/react";
 import type { Exhibit } from "@/lib/exhibits/types";
 import { textFor } from "@/lib/exhibits/view";
@@ -17,6 +17,12 @@ import { AttractScreen } from "@/components/kiosk/AttractScreen";
 import { HandCursor } from "@/components/kiosk/HandCursor";
 import { CameraBadge, GestureDock, HudPill, TopBar } from "@/components/kiosk/KioskChrome";
 import { JourneyScene, type JourneyHandle } from "@/components/kiosk/journey/JourneyScene";
+import { useNarrator } from "@/components/kiosk/narration/useNarrator";
+import { NarrationPill } from "@/components/kiosk/narration/NarrationPill";
+import { Subtitles } from "@/components/kiosk/narration/Subtitles";
+import { ChatSheet } from "@/components/kiosk/chat/ChatSheet";
+import { scriptFor, type ScriptEvent } from "@/lib/narration/script";
+import { transcriptCues } from "@/lib/exhibits/read-aloud";
 import type { ReadyJourney } from "@/lib/journey/schema";
 import { EASE_OUT, HOVER_ATTR, INTERACTIVE_ATTR, PRESS_ATTR, type Direction, type HudState } from "@/components/kiosk/kiosk-ui";
 
@@ -61,6 +67,8 @@ const createInputState = (): InputState => ({
 
 /** localStorage key for the visitor's input choice (a per-device convenience, not shared state). */
 const INPUT_KEY = "kiosk.input";
+/** The visitor must stay this long on a place before its narration is requested. */
+const NARRATION_SETTLE_MS = 650;
 /** A horizontal swipe of at least this many pixels, done within this time, flips to the next exhibit / era. */
 const SWIPE_PX = 60;
 const SWIPE_MAX_MS = 700;
@@ -146,6 +154,8 @@ export function Kiosk({
           return;
         }
       }
+      // The chat sheet is open: a palm swipe must not swap the exhibit under the conversation.
+      if (s.chat && (a.type === "next" || a.type === "prev")) return;
       if (a.type === "journey" && s.view !== "journey") {
         const ex = exhibits[s.index];
         if (s.view !== "exhibit" || !ex || !journeys[ex.id]) return;
@@ -391,6 +401,66 @@ export function Kiosk({
   }, [lang]);
 
   const exhibit = exhibits[index];
+
+  // --- Audio guide: the script follows the visitor --------------------------------------------------
+  // Where the visitor is inside a journey (reported by JourneyScene once an era settles or a spot is entered).
+  type Place = { exhibitId: string; eraIndex: number; sceneId: string; how: "era" | "scene" };
+  const [place, setPlace] = useState<Place | null>(null);
+  const [placeView, setPlaceView] = useState(view);
+  if (placeView !== view) {
+    setPlaceView(view);
+    if (place) setPlace(null); // a new visit to a journey starts from its title card, not where the last one ended
+  }
+  const storyTextOf = useCallback(
+    (id: string) => {
+      const ex = exhibits.find((e) => e.id === id);
+      return ex ? (textFor(ex, lang)?.text.description ?? null) : null;
+    },
+    [exhibits, lang],
+  );
+  const narrator = useNarrator({ lang, enabled: state.narration, storyText: storyTextOf });
+  const journey = exhibit ? journeys[exhibit.id] : undefined;
+  const scriptEvent: ScriptEvent | null =
+    !exhibit || state.chat
+      ? null
+      : view === "exhibit"
+        ? { type: story ? "story" : "exhibit", exhibit, hasJourney: Boolean(journey) }
+        : view === "journey" && journey && place?.exhibitId === exhibit.id
+          ? place.how === "era"
+            ? { type: "era", journey, eraIndex: place.eraIndex }
+            : { type: "scene", journey, eraIndex: place.eraIndex, sceneId: place.sceneId }
+          : null;
+  const scriptKey = !scriptEvent
+    ? "none"
+    : scriptEvent.type === "era"
+      ? `era:${exhibit?.id}:${place?.eraIndex}`
+      : scriptEvent.type === "scene"
+        ? `scene:${exhibit?.id}:${place?.eraIndex}:${place?.sceneId}`
+        : `${scriptEvent.type}:${exhibit?.id}`;
+  const latest = useRef({ scriptEvent, narrator });
+  useEffect(() => {
+    latest.current = { scriptEvent, narrator };
+  });
+  // Rerun only when the visitor arrives somewhere new (or switches language / turns the guide on),
+  // never on an ordinary re-render: each place has its own lines, and a new place cuts the old one off.
+  // The new place cuts the old line off at once, but its own lines start only once the visitor stays:
+  // flicking through the gallery must not order (and pay for) a voice for every exhibit passed.
+  useEffect(() => {
+    const { scriptEvent: event, narrator: n } = latest.current;
+    n.stop();
+    if (!state.narration || !event) return;
+    const timer = setTimeout(() => n.run(scriptFor(event, lang)), NARRATION_SETTLE_MS);
+    return () => clearTimeout(timer);
+  }, [scriptKey, state.narration, lang]);
+
+  const storyCues = useMemo(() => (exhibit ? transcriptCues(textFor(exhibit, lang)?.text.description ?? "") : []), [exhibit, lang]);
+  const storyParagraph =
+    narrator.state.kind === "story" && narrator.state.storyCue !== null ? (storyCues[narrator.state.storyCue]?.paragraph ?? null) : null;
+  const showSubtitles =
+    state.narration && !state.chat && (view === "exhibit" || view === "journey") && narrator.state.kind !== "story" && Boolean(narrator.state.caption);
+  const narrationPill = (
+    <NarrationPill lang={lang} narrator={narrator} enabled={state.narration} onToggle={() => dispatch({ type: "narration" })} />
+  );
   const notice = toast && !SILENT_TOASTS.has(toast.kind) ? { kind: toast.kind, seq: toast.seq } : null;
   const position = { index, count };
 
@@ -448,6 +518,8 @@ export function Kiosk({
                     dispatch={dispatch}
                     storyRef={storyRef}
                     hasJourney={Boolean(journeys[exhibit.id])}
+                    storyParagraph={storyParagraph}
+                    onChat={() => dispatch({ type: "chat" })}
                   />
                 </motion.div>
               )}
@@ -466,6 +538,7 @@ export function Kiosk({
                     exhibitName={textFor(exhibit, lang)?.text.name ?? ""}
                     lang={lang}
                     onExit={() => dispatch({ type: "journey" })}
+                    onPlace={(eraIndex, sceneId, how) => setPlace({ exhibitId: exhibit.id, eraIndex, sceneId, how })}
                   />
                 </motion.div>
               )}
@@ -474,9 +547,24 @@ export function Kiosk({
         )}
 
         <AnimatePresence>
-          {view !== "attract" && view !== "journey" && <TopBar key="top" lang={lang} view={view} position={position} input={inputMode} dispatch={dispatch} />}
+          {view !== "attract" && view !== "journey" && (
+            <TopBar key="top" lang={lang} view={view} position={position} input={inputMode} dispatch={dispatch} extra={narrationPill} />
+          )}
           {view !== "attract" && <GestureDock key="dock" lang={lang} view={view} story={story} tracking={status.state} />}
         </AnimatePresence>
+        {view === "journey" && !state.chat && (
+          <div className="absolute top-[clamp(6.25rem,12vh,8.5rem)] right-[clamp(1rem,2vw,2.5rem)] z-30">{narrationPill}</div>
+        )}
+        {exhibit && (view === "exhibit" || view === "journey") && (
+          <ChatSheet exhibit={exhibit} lang={lang} open={state.chat} canType={inputMode !== "gestures"} onClose={() => dispatch({ type: "chat", open: false })} />
+        )}
+        {showSubtitles && (
+          <Subtitles
+            caption={narrator.state.caption}
+            lang={lang}
+            className="pointer-events-none absolute inset-x-0 bottom-[calc(clamp(160px,14vw,280px)*0.75+5.5rem)] z-30 flex justify-center px-4 md:top-[clamp(5.5rem,10vh,7.5rem)] md:bottom-auto md:px-[24vw]"
+          />
+        )}
         <HudPill lang={lang} hud={hud} notice={notice} touch={inputMode !== "gestures"} />
         {inputMode === "gestures" && (
           <>

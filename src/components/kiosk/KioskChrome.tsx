@@ -1,6 +1,6 @@
 "use client";
 // Always-on chrome around the kiosk content: top bar, "Dynamic Island" HUD, gesture dock, camera badge.
-import { useEffect, useState, useSyncExternalStore, type JSX, type RefObject } from "react";
+import { useEffect, useState, useSyncExternalStore, type JSX, type ReactNode, type RefObject } from "react";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import {
   BookOpen,
@@ -130,12 +130,15 @@ export function TopBar({
   position,
   input = "gestures",
   dispatch,
+  extra,
 }: {
   lang: Lang;
   view: View;
   position: { index: number; count: number };
   input?: InputMode;
   dispatch: Dispatch;
+  /** Extra controls before the toggles on the right (the audio guide pill). */
+  extra?: ReactNode;
 }): JSX.Element | null {
   if (view === "attract" || view === "journey") return null; // the journey owns the top of the screen
   return (
@@ -174,6 +177,7 @@ export function TopBar({
       </div>
 
       <div className="pointer-events-auto flex shrink-0 items-center gap-[clamp(0.5rem,0.8vw,1rem)]">
+        {extra}
         <InputToggle lang={lang} input={input} dispatch={dispatch} />
         <LanguageSwitch lang={lang} dispatch={dispatch} />
         <FullscreenToggle lang={lang} />

@@ -51,6 +51,7 @@ scripts/
   check-keys.mjs              API key check
   eval.mjs                    AI guide honesty eval (facts in/not in the text, false premises, injection, kk) against /api/guide
   build-journeys.mjs          downloads journey photos (Commons or Openverse) and fills author/licence/date/source from their APIs
+  warm-narration.mjs          pre-generates the audio guide with ElevenLabs into data/narration + data/audio (needs npm run dev)
   pregen-tts.mjs              one-time: narration for the Azret Sultan exhibits → data/audio (needs a running dev server + key)
   make-live-portrait.mjs      one-time builder of public/live/<id>: OpenAI image edit → reconstruction, local depth map
 public/live/<id>/             live portrait assets (committed): portrait.png (team, author unknown), reconstruction.webp (AI), depth.png
@@ -66,6 +67,8 @@ src/app/                      routes only: parse input, call src/lib, render. No
   api/exhibits/route.ts       GET list, POST create (multipart form)
   api/exhibits/[id]/route.ts  GET one, DELETE
   api/tts/route.ts            GET ?exhibit&lang[&check=1] → MP3 narration (Range support for iOS); 503 + missingEnv → browser voice
+  api/kiosk/narration/route.ts   GET ?id&lang[&check=1] → MP3 of one audio-guide line rebuilt from museum data (never client text)
+  api/kiosk/narration/manifest/  GET → every line of the published exhibits, for npm run warm-narration
   api/quiz/route.ts           GET ?exhibit&lang → 3 verified quiz questions (cached); 503 + missingEnv without a key
   api/guide/route.ts          POST {exhibit, lang, mode: story|ask, age?, question?, history?} → verified claims or the not-in-data refusal
   media/[...path]/route.ts    serves storage/uploads safely
@@ -94,6 +97,8 @@ src/components/               React components grouped by feature; "use client" 
   live/                       LivePortrait (WebGL reveal + parallax, slider fallback), portrait-scene (Three.js, lazy),
                               RevealSlider, CroppedPainting, SpinningText (Magic UI via 21st.dev, MIT)
   kiosk/journey/              JourneyScene (immersive journey through time: eras, walk-in hotspots, parallax), TimeDial + YearCounter
+  kiosk/narration/            useNarrator (plays the audio-guide script: ElevenLabs clips, autoplay unlock, timed subtitles), NarrationPill, Subtitles
+  kiosk/chat/                 ChatSheet: "ask the guide" in the kiosk (POST /api/guide, quotes on tap, chips for gesture mode)
   scan/                       ScanWizard + PhotoStep, CardStep, ReviewStep, TranslateStep, ui (shared bits)
   visitor/                    kiosk-look visitor chrome: HomeGallery (kiosk Gallery on the home page), GestureToggle (the kiosk's
                               InputToggle + status; lazy GestureLayer = camera + HandPointer + HandCursor, pinch = click, pinch-drag =
@@ -157,6 +162,11 @@ src/lib/                      domain logic, no React; every module has a *.test.
   journey/schema.ts           journey through time: eras → scenes → hotspots (zod), credits filled from Commons
   journey/load.ts             loadJourneys(): validates data/journeys/*.json, requires every photo on disk
   journey/timeline.ts         timeline scrub / fling across eras, year labels (c. 1910, BC)
+  narration/script.ts         audio-guide SCRIPT: lines per moment (exhibit, story, era, scene) + invitations; segmentById, allSegments
+  narration/audio.ts          segment audio: committed data/narration → cache → ElevenLabs (≤2 parallel, 429 retried)
+  narration/player.ts         player queue, run tokens, engine choice, reading-time captions (pure)
+  narration/url.ts            /api/kiosk/narration URL and query parsing (client-safe)
+  kiosk-chat/thread.ts        kiosk chat thread reducer, API history, remaining question chips
   cv/quality.ts               sharpness/exposure thresholds → "переснимите: размыто / темно / пересвет"
   cv/quad.ts                  card corner ordering, warp size, plausibility (pure)
   cv/phash.ts                 dHash + Hamming distance for the duplicate warning (pure)

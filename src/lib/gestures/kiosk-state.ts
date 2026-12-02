@@ -15,6 +15,8 @@ export type KioskAction =
   | { type: "back" } // close the story if open, else go to the overview
   | { type: "story" } // toggle the story; in the overview it opens the selected exhibit
   | { type: "journey" } // exhibit ⇄ its journey through time (the kiosk only sends it when one exists)
+  | { type: "chat"; open?: boolean } // the "ask the guide" sheet; no `open` = toggle
+  | { type: "narration"; on?: boolean } // the audio guide; no `on` = toggle
   | { type: "input"; mode?: InputMode; silent?: boolean } // gestures ⇄ touch; no mode = toggle
   | { type: "lang"; lang?: Lang } // no lang = next in kk → ru → en
   | { type: "quiz"; answer: "yes" | "no" }
@@ -36,6 +38,10 @@ export type KioskState = {
   lang: Lang;
   input: InputMode;
   story: boolean;
+  /** The chat sheet is open (exhibit or journey). Story and chat share the right side: one at a time. */
+  chat: boolean;
+  /** The audio guide speaks the script as the visitor moves through the museum. */
+  narration: boolean;
   seq: number;
   toast: { kind: ToastKind; seq: number } | null;
 };
@@ -46,7 +52,7 @@ export function initialKioskState(
   view: KioskState["view"] = "attract",
   input: InputMode = "gestures",
 ): KioskState {
-  return { view, index: 0, count, lang, input, story: false, seq: 0, toast: null };
+  return { view, index: 0, count, lang, input, story: false, chat: false, narration: true, seq: 0, toast: null };
 }
 
 /**
@@ -103,6 +109,12 @@ export function actionForKey(key: string): KioskAction | null {
     case "g":
     case "G":
       return { type: "input" };
+    case "q":
+    case "Q":
+      return { type: "chat" };
+    case "a":
+    case "A":
+      return { type: "narration" };
     case "j":
     case "J":
     case "t":
@@ -132,12 +144,12 @@ export function kioskReducer(s: KioskState, a: KioskAction): KioskState {
       if (s.view === "attract") return kioskReducer(s, { type: "wake" });
       if (s.view === "journey") return s; // inside a journey, next/prev move between eras (handled by the scene)
       const step = a.type === "next" ? 1 : -1;
-      return { ...s, index: (s.index + step + s.count) % s.count, story: false, ...toast(a.type) };
+      return { ...s, index: (s.index + step + s.count) % s.count, story: false, chat: false, ...toast(a.type) };
     }
     case "open": {
       if (s.count === 0) return s;
       const index = a.index === undefined ? s.index : Math.min(Math.max(0, a.index), s.count - 1);
-      return { ...s, view: "exhibit", index, story: false, ...toast("open") };
+      return { ...s, view: "exhibit", index, story: false, chat: false, ...toast("open") };
     }
     case "goto": {
       if (s.count === 0) return s;
@@ -147,23 +159,33 @@ export function kioskReducer(s: KioskState, a: KioskAction): KioskState {
     case "wake":
       return s.view === "attract" ? { ...s, view: "overview" } : s;
     case "sleep":
-      return s.view === "attract" ? s : { ...s, view: "attract", story: false, toast: null };
+      return s.view === "attract" ? s : { ...s, view: "attract", story: false, chat: false, toast: null };
     case "overview":
       if (s.view === "overview") return s;
-      return { ...s, view: "overview", story: false, ...toast("overview") };
+      return { ...s, view: "overview", story: false, chat: false, ...toast("overview") };
     case "back":
       if (s.view === "attract") return s;
+      if (s.chat) return { ...s, chat: false };
       if (s.view === "journey") return { ...s, view: "exhibit" };
-      if (s.story) return { ...s, story: false, ...toast("storyClose") };
+      if (s.story) return { ...s, story: false, chat: false, ...toast("storyClose") };
       return kioskReducer(s, { type: "overview" });
     case "story":
       if (s.view === "attract") return kioskReducer(s, { type: "wake" });
       if (s.view === "overview") return kioskReducer(s, { type: "open" });
       if (s.view === "journey") return s;
-      return { ...s, story: !s.story, ...toast(s.story ? "storyClose" : "storyOpen") };
+      return { ...s, story: !s.story, chat: false, ...toast(s.story ? "storyClose" : "storyOpen") };
     case "journey":
       if (s.count === 0 || s.view === "attract") return s;
-      return { ...s, view: s.view === "journey" ? "exhibit" : "journey", story: false, toast: null };
+      return { ...s, view: s.view === "journey" ? "exhibit" : "journey", story: false, chat: false, toast: null };
+    case "chat": {
+      if (s.view !== "exhibit" && s.view !== "journey") return s;
+      const open = a.open ?? !s.chat;
+      return open === s.chat ? s : { ...s, chat: open, story: open ? false : s.story };
+    }
+    case "narration": {
+      const on = a.on ?? !s.narration;
+      return on === s.narration ? s : { ...s, narration: on };
+    }
     case "input": {
       const mode = a.mode ?? (s.input === "touch" ? "gestures" : "touch");
       if (mode === s.input) return s;
@@ -178,7 +200,7 @@ export function kioskReducer(s: KioskState, a: KioskAction): KioskState {
       return s.toast?.seq === a.seq ? { ...s, toast: null } : s;
     case "reset": {
       const index = s.count === 0 ? 0 : Math.min(Math.max(0, a.index ?? s.index), s.count - 1);
-      return { ...s, view: "overview", story: false, index, lang: a.lang ?? s.lang, toast: null };
+      return { ...s, view: "overview", story: false, chat: false, index, lang: a.lang ?? s.lang, toast: null };
     }
   }
 }

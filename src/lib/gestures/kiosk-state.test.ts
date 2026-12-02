@@ -211,3 +211,39 @@ describe("initialFromLink (deep link from the visitor card)", () => {
     expect(initialFromLink(ids, "kk", { exhibit: "../x", view: "journey" }, hasJourney)).toEqual(initialKioskState(3, "kk", "attract", "pending"));
   });
 });
+
+describe("chat sheet and audio guide", () => {
+  const exhibit = apply(initialKioskState(3, "ru", "overview"), { type: "open", index: 1 });
+
+  it("chat and story share the right side: opening one closes the other", () => {
+    const chat = apply(exhibit, { type: "story" }, { type: "chat" });
+    expect(chat).toMatchObject({ chat: true, story: false });
+    expect(apply(chat, { type: "story" })).toMatchObject({ chat: false, story: true });
+  });
+
+  it("back closes the chat first, also inside a journey", () => {
+    const j = apply(exhibit, { type: "journey" }, { type: "chat" });
+    expect(j).toMatchObject({ view: "journey", chat: true });
+    expect(apply(j, { type: "back" })).toMatchObject({ view: "journey", chat: false });
+  });
+
+  it("the chat only opens on an exhibit or a journey and closes on navigation", () => {
+    const overview = initialKioskState(3, "ru", "overview");
+    expect(apply(overview, { type: "chat" })).toBe(overview);
+    const chat = apply(exhibit, { type: "chat" });
+    expect(apply(chat, { type: "next" }).chat).toBe(false);
+    expect(apply(chat, { type: "sleep" }).chat).toBe(false);
+    expect(apply(chat, { type: "chat", open: true })).toBe(chat);
+  });
+
+  it("the audio guide is on by default and toggles", () => {
+    expect(exhibit.narration).toBe(true);
+    expect(apply(exhibit, { type: "narration" }).narration).toBe(false);
+    expect(apply(exhibit, { type: "narration", on: true })).toBe(exhibit);
+  });
+
+  it("Q opens the chat, A toggles the audio guide", () => {
+    expect(actionForKey("q")).toEqual({ type: "chat" });
+    expect(actionForKey("A")).toEqual({ type: "narration" });
+  });
+});
