@@ -48,3 +48,15 @@ body {
   .no-print { display: none !important; }
   body { background: #fff; }
 }
+
+/* ---- Per-feature style blocks (ui-fix/immersive-experience). Each builder edits ONLY its own block. ---- */
+/* == card == */
+/* == end card == */
+/* == stories == */
+/* == end stories == */
+/* == passport == */
+/* == end passport == */
+/* == player == */
+/* == end player == */
+/* == kiosk == */
+/* == end kiosk == */
