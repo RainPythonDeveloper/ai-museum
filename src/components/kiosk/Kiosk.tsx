@@ -221,7 +221,6 @@ function TopBar({ lang, view, position, dispatch }: { lang: Lang; view: string; 
 function Overview({ exhibits, lang, selected, onOpen }: { exhibits: Exhibit[]; lang: Lang; selected: number; onOpen: (i: number) => void }) {
   return (
     <section className="h-full overflow-y-auto bg-lapis-deep px-[3vw] pt-28 pb-10 lg:pr-[calc(var(--panel)+4vw)]">
-      <div className="ornament-band mb-8 h-5 w-full opacity-60" aria-hidden />
       <h1 className="mb-6 font-serif text-[clamp(1.75rem,3vw,3.25rem)] font-semibold">{t("allExhibits", lang)}</h1>
       <ul className="grid grid-cols-1 gap-[2vw] sm:grid-cols-2 xl:grid-cols-3">
         {exhibits.map((ex, i) => {
@@ -286,7 +285,7 @@ function ExhibitView({ exhibit, lang, story, dispatch }: { exhibit: Exhibit; lan
               <span className="mb-4 self-start rounded-full bg-gold/90 px-4 py-1.5 text-[clamp(0.9rem,1.1vw,1.25rem)] font-semibold">{era}</span>
             )}
             <h1 className="font-serif text-[clamp(2.25rem,4.5vw,5rem)] leading-[1.05] font-semibold">{text.name}</h1>
-            <div className="ornament-band my-6 h-4 w-64 opacity-80" aria-hidden />
+            <div className="my-6 h-1 w-16 rounded-full bg-gold" aria-hidden />
             <div className="space-y-4 text-[clamp(1rem,1.35vw,1.5rem)] leading-relaxed text-white/90">
               {introParagraphs(text.description).map((p, i) => (
                 <p key={i}>{p}</p>

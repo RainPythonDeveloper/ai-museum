@@ -40,6 +40,48 @@ const dict = {
     ru: "В этом браузере озвучка недоступна",
     en: "Read-aloud is not available in this browser",
   },
+  heroEyebrow: { kk: "Қазақстан мұрасы · цифрлық музей", ru: "Наследие Казахстана · цифровой музей", en: "Kazakhstan's heritage · digital museum" },
+  heroTitle: { kk: "Тарихты тыңда", ru: "Услышь историю", en: "Hear history" },
+  heroLead: {
+    kk: "Экспонат жанындағы QR-ды сканерлеңіз: тарихын өз тіліңізде оқыңыз, тыңдаңыз және гидтен сұраңыз. Қосымша орнатудың қажеті жоқ.",
+    ru: "Отсканируйте QR рядом с экспонатом: читайте и слушайте его историю на своём языке и задавайте вопросы гиду. Без установки приложения.",
+    en: "Scan the QR next to an exhibit to read and hear its story in your language and ask the guide. No app to install.",
+  },
+  ctaExplore: { kk: "Коллекцияны ашу", ru: "Смотреть коллекцию", en: "Explore the collection" },
+  ctaHow: { kk: "Қалай жұмыс істейді", ru: "Как это работает", en: "How it works" },
+  catAll: { kk: "Барлығы", ru: "Все", en: "All" },
+  catMonument: { kk: "Ескерткіштер", ru: "Памятники", en: "Monuments" },
+  catBatyr: { kk: "Батырлар", ru: "Батыры", en: "Batyrs" },
+  catNature: { kk: "Табиғат", ru: "Природа", en: "Nature" },
+  catArtifact: { kk: "Жәдігерлер", ru: "Артефакты", en: "Artifacts" },
+  step1Title: { kk: "Сканерлеңіз", ru: "Сканируйте", en: "Scan" },
+  step1Body: {
+    kk: "Экспонат жанындағы QR-ды телефон камерасымен ашыңыз.",
+    ru: "Наведите камеру телефона на QR рядом с экспонатом.",
+    en: "Point your phone camera at the QR next to the exhibit.",
+  },
+  step2Title: { kk: "Тыңдаңыз", ru: "Слушайте", en: "Listen" },
+  step2Body: {
+    kk: "Тарихын қазақ, орыс не ағылшын тілінде оқыңыз немесе тыңдаңыз.",
+    ru: "Читайте или слушайте историю на казахском, русском или английском.",
+    en: "Read or listen to the story in Kazakh, Russian or English.",
+  },
+  step3Title: { kk: "Сұраңыз", ru: "Спросите", en: "Ask" },
+  step3Body: {
+    kk: "ИИ-гид тек музей деректеріне сүйеніп жауап береді және әр деректің дереккөзін көрсетеді.",
+    ru: "ИИ-гид отвечает только по данным музея и показывает источник каждого факта.",
+    en: "The AI guide answers only from the museum's data and shows the source of every fact.",
+  },
+  forMuseums: { kk: "Музейлерге", ru: "Для музеев", en: "For museums" },
+  forMuseumsBody: {
+    kk: "Экспонатты телефонмен бірнеше минутта цифрландырыңыз: фото, түгендеу карточкасы, аударма және QR-этикетка.",
+    ru: "Оцифруйте экспонат с телефона за пару минут: фото, инвентарная карточка, перевод и QR-этикетка.",
+    en: "Digitize an exhibit from a phone in minutes: photo, inventory card, translation and a QR label.",
+  },
+  startDigitizing: { kk: "Цифрландыруды бастау", ru: "Начать оцифровку", en: "Start digitizing" },
+  gestureKiosk: { kk: "Жест киоскі", ru: "Киоск с жестами", en: "Gesture kiosk" },
+  curatorAdmin: { kk: "Куратор кабинеті", ru: "Кабинет куратора", en: "Curator admin" },
+  exhibitsCount: { kk: "экспонат", ru: "экспонатов", en: "exhibits" },
 } satisfies Record<string, Record<Lang, string>>;
 
 export type Key = keyof typeof dict;

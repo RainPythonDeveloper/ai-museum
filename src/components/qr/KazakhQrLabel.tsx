@@ -26,15 +26,6 @@ const QR_SIZE = 720;
 const W = 1200;
 const H = 1650;
 
-function loadImage(src: string): Promise<HTMLImageElement> {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.onload = () => resolve(img);
-    img.onerror = reject;
-    img.src = src;
-  });
-}
-
 function wrapLines(ctx: CanvasRenderingContext2D, text: string, maxWidth: number, maxLines: number): string[] {
   const words = text.split(/\s+/);
   const lines: string[] = [];
@@ -66,7 +57,7 @@ function decode(canvas: HTMLCanvasElement, scale: number): string | null {
 }
 
 /**
- * Printable exhibit label: Kazakh-styled QR (ornament frame, shanyrak, tile colours) that is
+ * Printable exhibit label: Kazakh-styled QR (shanyrak centre, Yasawi tile colours, double frame) that is
  * verified by decoding the finished label at full size and at 25% (a small print / far phone).
  */
 export function KazakhQrLabel({ url, title, subtitle, fileName }: { url: string; title: string; subtitle?: string | null; fileName: string }) {
@@ -96,7 +87,6 @@ export function KazakhQrLabel({ url, title, subtitle, fileName }: { url: string;
         });
         return createImageBitmap((await qr.getRawData("png")) as Blob);
       };
-      const ornament = await loadImage("/ornament.svg");
       await document.fonts.ready;
       if (cancelled || !canvasRef.current) return;
 
@@ -121,12 +111,10 @@ export function KazakhQrLabel({ url, title, subtitle, fileName }: { url: string;
       ctx.lineWidth = 4;
       ctx.strokeRect(54, 54, W - 108, H - 108);
 
-      // Ornament bands (qoshqar muiz) top and bottom
-      const bandH = 48;
-      const tileW = (ornament.width / ornament.height) * bandH;
-      for (const y of [80, H - 80 - bandH]) {
-        for (let x = 80; x + tileW <= W - 80; x += tileW) ctx.drawImage(ornament, x, y, tileW, bandH);
-      }
+      // Short gold rules under the title area and above the footer: a museum-label accent, no clip-art ornament.
+      ctx.fillStyle = "#b8872a";
+      ctx.fillRect(W / 2 - 60, 110, 120, 4);
+      ctx.fillRect(W / 2 - 60, H - 114, 120, 4);
 
       // Title
       ctx.fillStyle = "#1c1a17";
