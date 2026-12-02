@@ -118,6 +118,12 @@ const dict = {
   textSizeM: { kk: "Қалыпты", ru: "Обычный", en: "Normal" },
   textSizeL: { kk: "Ірі", ru: "Крупный", en: "Large" },
   textSizeXl: { kk: "Өте ірі", ru: "Очень крупный", en: "Extra large" },
+  liveOpen: { kk: "Портретті жандандыру", ru: "Оживить портрет", en: "Bring the portrait to life" },
+  liveTeaser: {
+    kk: "Суреттің үстінен сипап өтіңіз: астынан Абылай ханның ИИ-реконструкциясы көрінеді.",
+    ru: "Проведите по картине: под ней проступит ИИ-реконструкция Абылай хана.",
+    en: "Drag across the painting to uncover an AI reconstruction of Abylai Khan.",
+  },
 } satisfies Record<string, Record<Lang, string>>;
 
 export type Key = keyof typeof dict;

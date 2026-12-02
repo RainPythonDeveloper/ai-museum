@@ -71,6 +71,26 @@ export default async function Home(props: PageProps<"/">) {
         </div>
       </section>
 
+      {/* Live portrait teaser: Abylai Khan drag-to-reveal (/live/abylai-khan) */}
+      <section className="mx-auto w-full max-w-6xl px-5 pt-10 sm:px-8">
+        <Link
+          href={`/live/abylai-khan?lang=${lang}`}
+          className="group grid overflow-hidden rounded-3xl bg-lapis-deep text-white sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]"
+        >
+          <div className="relative aspect-[4/5] overflow-hidden sm:aspect-auto">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/live/abylai-khan/portrait.png" alt="" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
+          </div>
+          <div className="flex flex-col justify-end gap-4 p-6 sm:p-10">
+            <p className="text-xs font-semibold tracking-[0.22em] text-gold-soft uppercase">{t("liveEyebrow", lang)}</p>
+            <p className="font-serif text-4xl leading-tight font-semibold">Абылай хан</p>
+            <p className="max-w-md text-white/80">{t("liveTeaser", lang)}</p>
+            <span className="inline-flex w-fit items-center rounded-full bg-white px-5 py-3 font-semibold text-lapis-deep">{t("liveOpen", lang)} →</span>
+            <p className="text-xs text-white/60">{t("liveAiLabel", lang)}</p>
+          </div>
+        </Link>
+      </section>
+
       {/* "Жолжазба" passport (Dako's immersive design): seals collected per visited exhibit */}
       {items.length > 0 && (
         <section className="pp-home mx-auto w-full max-w-6xl px-5 pt-10 sm:px-8">

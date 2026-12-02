@@ -6,6 +6,7 @@ import { ExhibitDock } from "@/components/exhibit/ExhibitDock";
 import { ExhibitTabs, type ExhibitTab } from "@/components/exhibit/ExhibitTabs";
 import { ExpandableText } from "@/components/exhibit/ExpandableText";
 import { ListenChip } from "@/components/exhibit/ListenChip";
+import { getLivePortrait } from "@/lib/live/portraits";
 import { EssentialsButton } from "@/components/exhibit/EssentialsButton";
 import { NextObjectCard } from "@/components/exhibit/NextObjectCard";
 import { TextSizeControl } from "@/components/exhibit/TextSizeControl";
@@ -192,6 +193,14 @@ export default async function ExhibitPage(props: PageProps<"/e/[id]">) {
           <div className="card-hero__actions">
             <ListenChip listen={t("listen", lang)} pause={t("pause", lang)} />
             <EssentialsButton label={t("essentials30", lang)} />
+            {getLivePortrait(ex.id) && (
+              <Link
+                href={`/live/${ex.id}?lang=${lang}`}
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-gold px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:brightness-110"
+              >
+                {t("liveOpen", lang)} →
+              </Link>
+            )}
           </div>
         </div>
       </header>
