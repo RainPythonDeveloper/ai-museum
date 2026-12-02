@@ -3,6 +3,7 @@
   "category": "artifact",
   "era": null,
   "tourScene": null,
+  "model": "saka-dagger.glb",
   "photo": {
     "file": "photo.jpg",
     "credit": "Nurken",
