@@ -158,6 +158,32 @@ const dict = {
     ru: "Тур загрузится прямо на этой странице",
     en: "The tour loads right on this page",
   },
+  // AI guide (feat/guide)
+  guideAsk: { kk: "Гидтен сұраңыз", ru: "Спросите гида", en: "Ask the guide" },
+  guideTitle: { kk: "ЖИ-гид", ru: "ИИ-гид", en: "AI guide" },
+  guideNote: {
+    kk: "Гид тек музей деректерінен жауап береді. Әр сөйлемнің дереккөзі бар.",
+    ru: "Гид отвечает только по данным музея. У каждой фразы есть источник.",
+    en: "The guide answers only from the museum's data. Every sentence has a source.",
+  },
+  guideStory: { kk: "Әңгімелеп бер", ru: "Расскажи историю", en: "Tell the story" },
+  guideAge: { kk: "Кімге айтамыз?", ru: "Для кого рассказ?", en: "Who is listening?" },
+  guideAgeChild: { kk: "Балаға", ru: "Ребёнку", en: "Child" },
+  guideAgeAdult: { kk: "Ересекке", ru: "Взрослому", en: "Adult" },
+  guideSuggest1: { kk: "Бұл немен әйгілі?", ru: "Чем это знаменито?", en: "What is it famous for?" },
+  guideSuggest2: { kk: "Бұл қашан пайда болды?", ru: "Когда это появилось?", en: "When did it appear?" },
+  guideSuggest3: { kk: "Мұны кім жасаған?", ru: "Кто это создал?", en: "Who created it?" },
+  guidePlaceholder: { kk: "Сұрағыңызды жазыңыз…", ru: "Напишите вопрос…", en: "Type your question…" },
+  guideSend: { kk: "Жіберу", ru: "Отправить", en: "Send" },
+  guideClose: { kk: "Жабу", ru: "Закрыть", en: "Close" },
+  guideTyping: { kk: "Гид жазып жатыр…", ru: "Гид печатает…", en: "The guide is typing…" },
+  guideStoryRequest: { kk: "Әңгімелеп беріңізші", ru: "Расскажите историю", en: "Tell me the story" },
+  guideSource: { kk: "Дереккөз", ru: "Источник", en: "Source" },
+  guideNetworkError: {
+    kk: "Байланыс жоқ. Қайтадан көріңіз.",
+    ru: "Нет связи. Попробуйте ещё раз.",
+    en: "No connection. Please try again.",
+  },
 } satisfies Record<string, Record<Lang, string>>;
 
 export type Key = keyof typeof dict;

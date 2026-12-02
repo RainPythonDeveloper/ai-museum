@@ -12,6 +12,7 @@
     "test:watch": "vitest",
     "verify": "npm run lint && npm run typecheck && npm test",
     "check-keys": "node --env-file-if-exists=.env scripts/check-keys.mjs",
+    "eval": "node scripts/eval.mjs",
     "reset": "node -e \"require('fs').rmSync('storage',{recursive:true,force:true});console.log('storage cleared: demo exhibits reload on next start')\""
   },
   "dependencies": {
