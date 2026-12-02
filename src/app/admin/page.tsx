@@ -18,9 +18,14 @@ export default async function AdminHome() {
             {exhibits.length} в каталоге. У каждого есть карточка для посетителей и QR-этикетка.
           </p>
         </div>
-        <Link href="/admin/new" className="rounded-xl bg-lapis px-5 py-3 text-sm font-semibold text-white hover:bg-lapis-deep">
-          Оцифровать экспонат
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/scan" className="rounded-xl bg-turquoise px-5 py-3 text-sm font-semibold text-white hover:opacity-90">
+            📱 С телефона за 60 секунд
+          </Link>
+          <Link href="/admin/new" className="rounded-xl bg-lapis px-5 py-3 text-sm font-semibold text-white hover:bg-lapis-deep">
+            Оцифровать экспонат
+          </Link>
+        </div>
       </div>
       <ul className="divide-y divide-sand-2 overflow-hidden rounded-2xl bg-white shadow-sm">
         {exhibits.map((ex) => {
