@@ -1,8 +1,8 @@
 "use client";
 // "Ask the guide" and "Quiz" on the card hero, next to the Listen chip, plus the one-time hint that points
-// at them. Ask hands off to whatever the guide feature put in the dock (slot:guide): it focuses the first
-// field or button there; until the guide lands, it says where the guide will appear. Quiz brings the
-// story tab forward and scrolls to the quiz block.
+// at them. Ask opens the guide's own sheet by pressing its question bar (GuideBar, rendered in the dock's
+// slot:guide; src/components/guide is another owner's area and stays untouched), so there is no second chat.
+// Quiz brings the story tab forward and scrolls to the quiz block.
 import { useState, useSyncExternalStore } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ListChecks, MessageCircleQuestion } from "lucide-react";
