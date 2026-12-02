@@ -39,6 +39,8 @@ docs/
   BRIEF.md                    the brief
   PLAN.md                     plan, priorities, timeline
   CLAUDE_CODE_LOG.md          Claude Code contributions and corrections (scored, 20 pts)
+  UI_VISION.md                visitor UX analysis and redesign options (branch ui-fix/visitor-experience)
+  ui/current/                 screenshots of the UI the analysis refers to
 data/exhibits/<id>/           demo exhibits: exhibit.json + photo. Format: data/exhibits/README.md
 scripts/
   build-demo-data.mjs         one-time builder of data/exhibits from Wikipedia/Commons
