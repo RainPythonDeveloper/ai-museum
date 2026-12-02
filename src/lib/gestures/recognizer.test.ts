@@ -36,3 +36,15 @@ describe("model assets", () => {
     expect(MODEL_URL).toMatch(/^https:\/\/storage\.googleapis\.com\/mediapipe-models\/gesture_recognizer\//);
   });
 });
+
+describe("toHandFrame pinch landmarks", () => {
+  it("adds the mirrored thumb tip and the hand size", () => {
+    const lm = Array.from({ length: 21 }, () => ({ x: 0.5, y: 0.5, z: 0, visibility: 1 }));
+    lm[0] = { x: 0.5, y: 0.8, z: 0, visibility: 1 }; // wrist
+    lm[9] = { x: 0.5, y: 0.6, z: 0, visibility: 1 }; // middle-finger knuckle
+    lm[4] = { x: 0.3, y: 0.5, z: 0, visibility: 1 }; // thumb tip
+    const f = toHandFrame(result([lm], [[{ categoryName: "None", score: 0.9 }]]), 0)!;
+    expect(f.thumbTip!.x).toBeCloseTo(0.7);
+    expect(f.scale).toBeCloseTo(0.2);
+  });
+});

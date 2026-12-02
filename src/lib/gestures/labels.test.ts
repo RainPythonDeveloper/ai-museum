@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { LANGS } from "@/lib/i18n/locales";
 import { CANNED_GESTURES } from "@/lib/gestures/interpreter";
-import { CAMERA_ERROR, GESTURE_NAME, K, LEGEND, TOAST } from "@/lib/gestures/labels";
+import { CAMERA_ERROR, GESTURE_NAME, K, TOAST } from "@/lib/gestures/labels";
 
 describe("kiosk labels", () => {
   it("every string exists in kk, ru and en", () => {
@@ -10,7 +10,6 @@ describe("kiosk labels", () => {
       ...Object.values(CAMERA_ERROR),
       ...Object.values(TOAST).map((x) => x.text),
       ...Object.values(GESTURE_NAME).map((x) => x.text),
-      ...LEGEND.map((x) => x.text),
     ];
     for (const entry of all) for (const lang of LANGS) expect(entry[lang]?.trim()).toBeTruthy();
   });

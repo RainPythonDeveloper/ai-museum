@@ -69,7 +69,9 @@ src/components/               React components grouped by feature; "use client" 
                               read-aloud-store (shared browser read-aloud state)
   i18n/                       LangSwitcher
   qr/                         KazakhQrLabel (styled QR, decoded back with jsQR to verify)
-  kiosk/                      Kiosk (gesture kiosk UI), useHandTracking (webcam + MediaPipe loop)
+  kiosk/                      Kiosk (orchestrator: hand → cursor/pinch/gestures → reducer), useHandTracking (webcam + MediaPipe loop),
+                              AttractScreen, Gallery (3D cover flow), ExhibitScene (hero + story sheet), KioskChrome (TopBar, HudPill,
+                              GestureDock, CameraBadge), HandCursor, kiosk-ui.ts (shared springs, glass styles, component contracts)
   scan/                       ScanWizard + PhotoStep, CardStep, ReviewStep, TranslateStep, ui (shared bits)
 
 src/lib/                      domain logic, no React; every module has a *.test.ts next to it
@@ -100,7 +102,10 @@ src/lib/                      domain logic, no React; every module has a *.test.
   i18n/dictionary.ts          UI strings t(key, lang), LANG_NAME
   gestures/interpreter.ts     MediaPipe frames → swipe / hold / air-pointer events (debounce, flicker tolerance)
   gestures/dwell.ts           dwell-to-click timer for the air cursor
-  gestures/kiosk-state.ts     kiosk reducer; gesture and key → action mapping
+  gestures/hand-pointer.ts    visionOS-style hover + pinch: cursor from thumb/index midpoint, pinch tap / drag / release velocity
+  gestures/one-euro.ts        One Euro filter: jitter-free cursor that still follows fast moves
+  gestures/carousel.ts        cover-flow math: ring offsets, nearest index, fling target
+  gestures/kiosk-state.ts     kiosk reducer (attract → overview → exhibit, goto/wake/sleep); gesture and key → action mapping
   gestures/recognizer.ts      lazy MediaPipe GestureRecognizer (GPU → CPU fallback), pinned wasm/model URLs
   gestures/draw.ts            hand skeleton on the camera preview
   gestures/labels.ts          kiosk UI strings kk/ru/en (kept out of the shared dict to avoid merge conflicts)

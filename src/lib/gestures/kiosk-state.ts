@@ -8,6 +8,9 @@ export type KioskAction =
   | { type: "next" }
   | { type: "prev" }
   | { type: "open"; index?: number }
+  | { type: "goto"; index: number } // focus a gallery card without opening it
+  | { type: "wake" } // a visitor arrived: leave the attract screen
+  | { type: "sleep" } // nobody around: back to the attract screen
   | { type: "overview" }
   | { type: "back" } // close the story if open, else go to the overview
   | { type: "story" } // toggle the story; in the overview it opens the selected exhibit
@@ -16,7 +19,8 @@ export type KioskAction =
   | { type: "hideToast"; seq: number };
 
 export type KioskState = {
-  view: "overview" | "exhibit";
+  /** attract = idle slideshow, overview = gallery, exhibit = one exhibit full screen. */
+  view: "attract" | "overview" | "exhibit";
   index: number;
   count: number;
   lang: Lang;
@@ -25,12 +29,11 @@ export type KioskState = {
   toast: { kind: ToastKind; seq: number } | null;
 };
 
-export function initialKioskState(count: number, lang: Lang): KioskState {
-  return { view: "overview", index: 0, count, lang, story: false, seq: 0, toast: null };
+export function initialKioskState(count: number, lang: Lang, view: KioskState["view"] = "attract"): KioskState {
+  return { view, index: 0, count, lang, story: false, seq: 0, toast: null };
 }
 
 const HOLD_ACTION: Record<HoldGesture, KioskAction> = {
-  Open_Palm: { type: "story" },
   Victory: { type: "lang" },
   Closed_Fist: { type: "overview" },
   Thumb_Up: { type: "quiz", answer: "yes" },
@@ -85,6 +88,7 @@ export function kioskReducer(s: KioskState, a: KioskAction): KioskState {
     case "next":
     case "prev": {
       if (s.count === 0) return s;
+      if (s.view === "attract") return kioskReducer(s, { type: "wake" });
       const step = a.type === "next" ? 1 : -1;
       return { ...s, index: (s.index + step + s.count) % s.count, story: false, ...toast(a.type) };
     }
@@ -93,13 +97,24 @@ export function kioskReducer(s: KioskState, a: KioskAction): KioskState {
       const index = a.index === undefined ? s.index : Math.min(Math.max(0, a.index), s.count - 1);
       return { ...s, view: "exhibit", index, story: false, ...toast("open") };
     }
+    case "goto": {
+      if (s.count === 0) return s;
+      const index = ((Math.trunc(a.index) % s.count) + s.count) % s.count;
+      return index === s.index ? s : { ...s, index };
+    }
+    case "wake":
+      return s.view === "attract" ? { ...s, view: "overview" } : s;
+    case "sleep":
+      return s.view === "attract" ? s : { ...s, view: "attract", story: false, toast: null };
     case "overview":
       if (s.view === "overview") return s;
       return { ...s, view: "overview", story: false, ...toast("overview") };
     case "back":
+      if (s.view === "attract") return s;
       if (s.story) return { ...s, story: false, ...toast("storyClose") };
       return kioskReducer(s, { type: "overview" });
     case "story":
+      if (s.view === "attract") return kioskReducer(s, { type: "wake" });
       if (s.view === "overview") return kioskReducer(s, { type: "open" });
       return { ...s, story: !s.story, ...toast(s.story ? "storyClose" : "storyOpen") };
     case "lang":

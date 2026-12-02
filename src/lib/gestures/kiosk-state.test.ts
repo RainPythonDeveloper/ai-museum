@@ -15,7 +15,6 @@ describe("gesture → action", () => {
   it("maps every gesture of the kiosk", () => {
     expect(actionForGesture({ type: "swipe", dir: "left" })).toEqual({ type: "next" });
     expect(actionForGesture({ type: "swipe", dir: "right" })).toEqual({ type: "prev" });
-    expect(actionForGesture({ type: "hold", gesture: "Open_Palm" })).toEqual({ type: "story" });
     expect(actionForGesture({ type: "hold", gesture: "Victory" })).toEqual({ type: "lang" });
     expect(actionForGesture({ type: "hold", gesture: "Closed_Fist" })).toEqual({ type: "overview" });
     expect(actionForGesture({ type: "hold", gesture: "Thumb_Up" })).toEqual({ type: "quiz", answer: "yes" });
@@ -35,7 +34,7 @@ describe("gesture → action", () => {
 });
 
 describe("kioskReducer", () => {
-  const start = initialKioskState(3, "kk");
+  const start = initialKioskState(3, "kk", "overview");
 
   it("starts on the overview and opens the selected exhibit", () => {
     expect(start.view).toBe("overview");
@@ -81,7 +80,7 @@ describe("kioskReducer", () => {
   });
 
   it("does nothing harmful with an empty collection", () => {
-    const empty = initialKioskState(0, "ru");
+    const empty = initialKioskState(0, "ru", "overview");
     expect(apply(empty, { type: "next" }, { type: "open" }, { type: "story" })).toEqual(empty);
   });
 
@@ -103,5 +102,31 @@ describe("introParagraphs", () => {
 
   it("handles empty text", () => {
     expect(introParagraphs("")).toEqual([]);
+  });
+});
+
+describe("attract screen and gallery focus", () => {
+  const idle = initialKioskState(3, "kk");
+
+  it("starts on the attract screen; any input wakes it into the gallery without skipping a card", () => {
+    expect(idle.view).toBe("attract");
+    for (const a of [{ type: "wake" }, { type: "next" }, { type: "prev" }, { type: "story" }] as KioskAction[]) {
+      expect(apply(idle, a)).toMatchObject({ view: "overview", index: 0 });
+    }
+  });
+
+  it("back does nothing on the attract screen; sleep returns to it from anywhere and closes the story", () => {
+    expect(apply(idle, { type: "back" })).toBe(idle);
+    const reading = apply(idle, { type: "wake" }, { type: "open", index: 2 }, { type: "story" });
+    expect(reading).toMatchObject({ view: "exhibit", story: true });
+    expect(apply(reading, { type: "sleep" })).toMatchObject({ view: "attract", story: false, toast: null, index: 2 });
+  });
+
+  it("goto focuses a card, wrapping out-of-range indexes, and keeps state when nothing changes", () => {
+    const gallery = apply(idle, { type: "wake" });
+    expect(apply(gallery, { type: "goto", index: 4 }).index).toBe(1);
+    expect(apply(gallery, { type: "goto", index: -1 }).index).toBe(2);
+    expect(apply(gallery, { type: "goto", index: 0 })).toBe(gallery);
+    expect(apply(gallery, { type: "goto", index: 2 }).view).toBe("overview");
   });
 });
