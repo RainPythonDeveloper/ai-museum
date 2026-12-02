@@ -55,12 +55,14 @@ src/app/                      routes only: parse input, call src/lib, render. No
   api/exhibits/route.ts       GET list, POST create (multipart form)
   api/exhibits/[id]/route.ts  GET one, DELETE
   media/[...path]/route.ts    serves storage/uploads safely
+  kiosk/page.tsx              /kiosk       touchless gesture kiosk for a big screen (extra)
 
 src/components/               React components grouped by feature; "use client" where interactive
   admin/                      NewExhibitForm, DeleteExhibitButton
   exhibit/                    ExpandableText (visitor card pieces)
   i18n/                       LangSwitcher
   qr/                         KazakhQrLabel (styled QR, decoded back with jsQR to verify)
+  kiosk/                      Kiosk (gesture kiosk UI), useHandTracking (webcam + MediaPipe loop)
 
 src/lib/                      domain logic, no React; every module has a *.test.ts next to it
   result.ts                   Result<T, E> for expected failures
@@ -88,6 +90,12 @@ src/lib/                      domain logic, no React; every module has a *.test.
   ai/openai.ts                OpenAI client factory and model name
   i18n/locales.ts             LANGS (kk/ru/en), Lang, pickLang, parseLang
   i18n/dictionary.ts          UI strings t(key, lang), LANG_NAME
+  gestures/interpreter.ts     MediaPipe frames → swipe / hold / air-pointer events (debounce, flicker tolerance)
+  gestures/dwell.ts           dwell-to-click timer for the air cursor
+  gestures/kiosk-state.ts     kiosk reducer; gesture and key → action mapping
+  gestures/recognizer.ts      lazy MediaPipe GestureRecognizer (GPU → CPU fallback), pinned wasm/model URLs
+  gestures/draw.ts            hand skeleton on the camera preview
+  gestures/labels.ts          kiosk UI strings kk/ru/en (kept out of the shared dict to avoid merge conflicts)
 
 src/test/
   helpers.ts                  createTestDb, useTempDir, FAKE_FILES, newExhibit, curatorForm

@@ -56,6 +56,7 @@ export default async function Home(props: PageProps<"/">) {
 
       <footer className="mt-14 flex flex-wrap gap-4 text-sm text-ink-soft">
         <Link href="/admin" className="underline underline-offset-4 hover:text-ink">Админка куратора</Link>
+        <Link href={`/kiosk?lang=${lang}`} className="underline underline-offset-4 hover:text-ink">Kiosk 🖐</Link>
       </footer>
     </main>
   );
