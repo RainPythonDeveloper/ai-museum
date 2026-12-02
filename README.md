@@ -1,7 +1,7 @@
 # AI Museum — Bring History to Life
 
 Prototype for the Astana Innovations case: digitize any exhibit from a phone, get a Kazakh-styled QR code automatically, and let visitors hear the exhibit's story from an AI guide that never invents facts. Kazakh, Russian, English.
-
+ 
 > Work in progress. Sections marked TODO are filled in as features land. Brief: [docs/BRIEF.md](docs/BRIEF.md). Plan: [docs/PLAN.md](docs/PLAN.md).
 
 ## Run it
