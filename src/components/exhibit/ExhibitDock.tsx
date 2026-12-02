@@ -40,7 +40,7 @@ export function ExhibitDock({
   const open = () => window.dispatchEvent(new CustomEvent(OPEN_PLAYER_EVENT));
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-20 mx-auto w-full max-w-2xl px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+    <div data-dock className="pointer-events-none fixed inset-x-0 bottom-0 z-20 mx-auto w-full max-w-2xl px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
       <div className="pointer-events-auto space-y-2">
         <div className="player-mini" data-playing={playing || undefined}>
           <button type="button" onClick={open} aria-label={`${pl.openPlayer}: ${title}`} aria-haspopup="dialog" className="player-mini__open">

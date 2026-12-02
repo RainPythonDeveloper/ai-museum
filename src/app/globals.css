@@ -1567,12 +1567,9 @@ button.player-line:focus-visible { outline: 2px solid var(--gold-soft); outline-
   --kl-bg: #0a1222;
   --kl-glass: rgb(16 24 42 / 0.58);
   --kl-glass-line: rgb(255 255 255 / 0.14);
-  --sand: #0e1729;
   --sand-2: rgb(255 255 255 / 0.14);
   --ink: #f3f5f8;
   --ink-soft: rgb(236 240 247 / 0.74);
-  --lapis: #e9c77a;
-  --lapis-deep: #0a1222;
   --turquoise: #e9c77a;
   --turquoise-soft: rgb(233 199 122 / 0.14);
   position: relative;
@@ -1608,8 +1605,14 @@ button.player-line:focus-visible { outline: 2px solid var(--gold-soft); outline-
 @media (min-width: 640px) { .kl-topbar { padding: 18px 28px; } }
 .kl-topbar--sticky {
   position: sticky; top: 0;
-  background: linear-gradient(to bottom, rgb(8 14 28 / 0.75), rgb(8 14 28 / 0));
+  background: rgb(8 14 28 / 0.55);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent);
+  mask-image: linear-gradient(to bottom, #000 78%, transparent);
 }
+/* The kiosk gallery's 16 page dots wrap into rows on a phone; swipe and the arrows do that job there */
+@media (max-width: 640px) { .kl-stage [data-gesture-drag] nav { display: none; } }
 .kl-wordmark { font-family: var(--font-lora), Georgia, serif; font-size: 19px; font-weight: 600; color: #fff; letter-spacing: 0.01em; }
 
 /* Glass materials */
@@ -1641,16 +1644,12 @@ button.player-line:focus-visible { outline: 2px solid var(--gold-soft); outline-
 .kl-icon-btn--lg { width: 52px; height: 52px; }
 
 .kl-pill { display: inline-flex; align-items: center; min-height: 44px; border-radius: 999px; }
-.kl-gesture-pill { gap: 8px; padding: 0 14px 0 6px; font-size: 14px; font-weight: 600; white-space: nowrap; transition: background-color 0.2s ease; }
-.kl-gesture-pill:hover { background: rgb(255 255 255 / 0.18); }
-.kl-gesture-pill__icon { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 999px; background: rgb(255 255 255 / 0.12); transition: background-color 0.25s ease, color 0.25s ease; }
-.kl-gesture-pill__value { font-weight: 500; color: rgb(255 255 255 / 0.72); }
-.kl-gesture-pill[data-state="on"] .kl-gesture-pill__icon { background: var(--kl-accent); color: var(--kl-on-accent); }
-.kl-gesture-pill[data-state="on"] .kl-gesture-pill__value { color: var(--kl-accent); }
-.kl-gesture-pill[data-state="starting"] .kl-gesture-pill__icon { animation: kl-pulse 1.2s ease-in-out infinite; }
-.kl-gesture-pill[data-state="error"] .kl-gesture-pill__value { color: #ffb4a8; }
-@media (max-width: 420px) { .kl-gesture-pill__value { max-width: 7.5rem; overflow: hidden; text-overflow: ellipsis; } }
-@keyframes kl-pulse { 50% { background: rgb(233 199 122 / 0.45); } }
+/* Status next to the shared Gestures/Touch toggle: why the camera is not running, or that it is starting */
+.kl-status { display: inline-flex; align-items: center; min-height: 32px; max-width: 11rem; padding: 0 12px; border-radius: 999px; font-size: 13px; font-weight: 600; line-height: 1.2; background: rgb(16 24 42 / 0.7); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); box-shadow: inset 0 0 0 1px var(--kl-glass-line); color: rgb(255 255 255 / 0.85); }
+.kl-status[data-state="error"] { color: #ffc9bf; box-shadow: inset 0 0 0 1px rgb(255 160 140 / 0.45); }
+.kl-status[data-state="starting"] { animation: kl-pulse 1.4s ease-in-out infinite; }
+@keyframes kl-pulse { 50% { opacity: 0.6; } }
+@media (max-width: 480px) { .kl-topbar .kl-status { position: absolute; top: calc(100% - 4px); right: 12px; max-width: 70vw; } }
 
 .kl-lang { padding: 4px; gap: 2px; font-size: 12.5px; font-weight: 600; }
 .kl-lang__item { display: grid; place-items: center; min-width: 36px; height: 36px; padding: 0 8px; border-radius: 999px; color: rgb(255 255 255 / 0.8); transition: background-color 0.2s ease, color 0.2s ease; }
@@ -1720,6 +1719,11 @@ button.player-line:focus-visible { outline: 2px solid var(--gold-soft); outline-
 .kl-passport .pp-hero, .kl-passport .pp-complete { background: var(--kl-glass); border-color: rgb(255 255 255 / 0.12); -webkit-backdrop-filter: blur(28px); backdrop-filter: blur(28px); }
 .kl-passport .pp-hero::before, .kl-passport .pp-hero::after, .kl-passport .pp-complete::before { display: none; }
 .kl-passport .pp-hero { --pp-gold-text: #e9c77a; }
+
+/* Docked player: under the content column on wide screens, so it never covers the hero actions */
+@media (min-width: 1024px) {
+  .kl [data-dock] { margin-left: auto; margin-right: max(2rem, calc((100vw - 72rem) / 2 + 2rem)); max-width: calc((min(100vw, 72rem) - 7rem) * 0.525); padding-inline: 0; }
+}
 
 /* Hand cursor targets */
 .kl [data-hover] { outline: 2px solid var(--kl-accent); outline-offset: 3px; }

@@ -1,10 +1,13 @@
 /**
- * Visitor-site gesture control on/off. Off is the default and means the camera is fully stopped.
- * On asks for the camera; the tracker reports ready or a reason (denied, no camera, …) and the pill
- * shows it. Pure: the component persists `storedValue(state)` to localStorage.
+ * Visitor-site gesture control, sharing ONE choice with the kiosk's Gestures ⇄ Touch toggle: same
+ * localStorage key and values as Kiosk.tsx (`kiosk.input` = "gestures" | "touch"), so a choice made on the
+ * site carries over to /kiosk and back. On the site, touch (camera fully stopped) is the default when
+ * nothing is stored. Gestures asks for the camera; the tracker reports ready or a reason (denied, no
+ * camera, …) shown next to the toggle. Pure: the component persists `storedValue(state)`.
  */
 
-export const GESTURES_KEY = "aim.gestures.v1";
+/** Same key as INPUT_KEY in src/components/kiosk/Kiosk.tsx. */
+export const INPUT_MODE_KEY = "kiosk.input";
 
 export type GestureError = "denied" | "no-camera" | "busy" | "insecure" | "model" | "unknown";
 export type GestureToggleState =
@@ -24,10 +27,13 @@ export const initialGestureToggle: GestureToggleState = { status: "off" };
 /** Whether the camera and hand tracker should be mounted. */
 export const wantsCamera = (s: GestureToggleState) => s.status === "starting" || s.status === "on";
 
+/** The kiosk's input mode for this state (drives the shared InputToggle). */
+export const inputModeOf = (s: GestureToggleState): "gestures" | "touch" => (wantsCamera(s) ? "gestures" : "touch");
+
 export function gestureToggleReducer(state: GestureToggleState, action: GestureToggleAction): GestureToggleState {
   switch (action.type) {
     case "hydrate":
-      if (action.stored !== "on") return state;
+      if (action.stored !== "gestures") return state;
       return action.supported ? { status: "starting" } : { status: "error", error: "no-camera" };
     case "toggle":
       if (state.status !== "off") return { status: "off" };
@@ -40,9 +46,9 @@ export function gestureToggleReducer(state: GestureToggleState, action: GestureT
 }
 
 /**
- * What to remember. A failed start is remembered as "off": a visitor who was denied once should not
- * get a permission prompt on every page; they turn it on again when they want to.
+ * What to remember, in the kiosk's vocabulary. A failed start is remembered as "touch": a visitor who was
+ * denied once should not get a permission prompt on every page; they switch gestures on again when they want.
  */
-export function storedValue(state: GestureToggleState): "on" | "off" {
-  return state.status === "starting" || state.status === "on" ? "on" : "off";
+export function storedValue(state: GestureToggleState): "gestures" | "touch" {
+  return inputModeOf(state);
 }

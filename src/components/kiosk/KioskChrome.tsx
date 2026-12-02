@@ -268,7 +268,18 @@ function subscribeFullscreen(onChange: () => void) {
  * Gestures ⇄ touch, like a Control Center toggle: glass when gestures drive the kiosk, solid white when
  * the camera is off and the screen is used by touch. The icon morphs, the label slides (hidden on phones).
  */
-function InputToggle({ lang, input, dispatch }: { lang: Lang; input: InputMode; dispatch: Dispatch }) {
+export function InputToggle({
+  lang,
+  input,
+  dispatch,
+  compact = false,
+}: {
+  lang: Lang;
+  input: InputMode;
+  dispatch: Dispatch;
+  /** Visitor-site top bar size (44 px) instead of the big-screen size. Same behaviour and look. */
+  compact?: boolean;
+}) {
   const touchOn = input === "touch";
   const label = touchOn ? L.modeTouch[lang] : L.modeGestures[lang];
   const action = touchOn ? L.switchToGestures[lang] : L.switchToTouch[lang];
@@ -283,7 +294,7 @@ function InputToggle({ lang, input, dispatch }: { lang: Lang; input: InputMode; 
       title={action}
       onClick={() => dispatch({ type: "input" })}
       style={{ borderRadius: 999 }}
-      className={`${CONTROL_H} flex min-w-[clamp(4rem,4.2vw,5.5rem)] items-center justify-center gap-[0.55em] px-[clamp(1rem,1.3vw,1.6rem)] text-[clamp(0.9rem,1vw,1.2rem)] font-semibold tracking-[-0.01em] transition-colors duration-300 ${
+      className={`${compact ? "h-11 min-w-11 px-3.5 text-sm" : `${CONTROL_H} min-w-[clamp(4rem,4.2vw,5.5rem)] px-[clamp(1rem,1.3vw,1.6rem)] text-[clamp(0.9rem,1vw,1.2rem)]`} flex items-center justify-center gap-[0.55em] font-semibold tracking-[-0.01em] transition-colors duration-300 ${
         touchOn ? "bg-white text-lapis shadow-[0_8px_28px_rgba(255,255,255,0.18)]" : `${GLASS} text-white hover:bg-white/20`
       }`}
     >
@@ -304,7 +315,7 @@ function InputToggle({ lang, input, dispatch }: { lang: Lang; input: InputMode; 
       <AnimatePresence mode="popLayout" initial={false}>
         <motion.span
           key={label}
-          className="hidden whitespace-nowrap md:inline"
+          className={compact ? "whitespace-nowrap" : "hidden whitespace-nowrap md:inline"}
           initial={{ opacity: 0, y: 8, filter: "blur(6px)" }}
           animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
           exit={{ opacity: 0, y: -8, filter: "blur(6px)" }}

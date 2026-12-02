@@ -24,33 +24,32 @@ export default async function Home(props: PageProps<"/">) {
   const sp = await props.searchParams;
   const lang = pickLang(sp.lang, (await headers()).get("accept-language"));
   const exhibits = listExhibits(getDb(), { status: "published" });
+  // The collection opens on the Yasawi mausoleum (the museum's centrepiece) as card 1, so the pager starts at 1.
   const start = Math.max(0, exhibits.findIndex((e) => e.id === "yasawi-mausoleum"));
+  const ordered = [...exhibits.slice(start), ...exhibits.slice(0, start)];
   const items: PassportItem[] = exhibits.flatMap((ex) => {
     const picked = textFor(ex, lang);
     return picked ? [{ id: ex.id, name: picked.text.name, nameLang: picked.text.lang, href: `/e/${ex.id}?lang=${lang}` }] : [];
   });
   const journeys = loadJourneys(undefined, undefined, () => {});
-  const journeyExhibit = exhibits.find((e) => journeys[e.id]);
+  const journeyExhibit = exhibits.find((e) => e.id === "yasawi-mausoleum" && journeys[e.id]) ?? exhibits.find((e) => journeys[e.id]);
   const journeyName = journeyExhibit ? textFor(journeyExhibit, lang)?.text.name : null;
 
   return (
     <main className="kl flex-1">
       {/* Stage: the cover flow fills the first screen */}
-      <section className="relative h-[100svh] min-h-[600px] overflow-hidden" aria-label={t("homeTitle", lang)}>
-        <HomeGallery exhibits={exhibits} lang={lang} startIndex={start} />
-        <header className="kl-topbar">
-          <Link href={`/?lang=${lang}`} className="kl-wordmark">
+      <section className="kl-stage relative h-[100svh] min-h-[600px] overflow-hidden" aria-label={t("homeTitle", lang)}>
+        <HomeGallery exhibits={ordered} lang={lang} />
+        <header className="kl-topbar max-[429px]:justify-end">
+          <Link href={`/?lang=${lang}`} className="kl-wordmark hidden min-[430px]:block">
             AI Museum
           </Link>
           <div className="flex items-center gap-2">
-            <GestureToggle lang={lang} compact />
+            <GestureToggle lang={lang} />
             <Onboarding lang={lang} />
             <LangSwitcher lang={lang} basePath="/" dark />
           </div>
         </header>
-        <p className="pointer-events-none absolute inset-x-0 top-[4.75rem] z-10 px-6 text-center text-[13px] text-white/75 sm:top-[5.25rem] sm:text-sm">
-          {t("homeLead", lang)}
-        </p>
       </section>
 
       <div className="mx-auto w-full max-w-6xl px-4 pt-14 pb-20 sm:px-8">

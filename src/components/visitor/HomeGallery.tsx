@@ -54,6 +54,10 @@ export function HomeGallery({ exhibits, lang, startIndex = 0 }: { exhibits: Exhi
   return (
     <div className="absolute inset-0" {...{ [DRAG_ATTR]: "" }} onKeyDown={onKeyDown}>
       <Gallery ref={gallery} exhibits={exhibits} lang={lang} index={index} dispatch={dispatch} />
+      {/* Phones: a counter instead of the gallery's page dots (hidden there, see .kl-stage in globals.css) */}
+      <p className="absolute inset-x-0 bottom-[calc(max(1.75rem,env(safe-area-inset-bottom))+4.25rem)] z-10 text-center text-sm font-semibold text-white/75 tabular-nums sm:hidden" aria-hidden>
+        {index + 1} / {n}
+      </p>
       <div className="absolute inset-x-0 bottom-[max(1.75rem,env(safe-area-inset-bottom))] z-10 flex items-center justify-center gap-3 px-4">
         <button type="button" onClick={() => dispatch({ type: "prev" })} aria-label={t("prevExhibit", lang)} className="kl-icon-btn kl-icon-btn--lg">
           <ChevronLeft className="h-6 w-6" aria-hidden />

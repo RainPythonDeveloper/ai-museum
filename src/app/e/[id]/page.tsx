@@ -180,7 +180,7 @@ export default async function ExhibitPage(props: PageProps<"/e/[id]">) {
           <ChevronLeft className="h-5 w-5" aria-hidden />
         </Link>
         <div className="flex items-center gap-2">
-          <GestureToggle lang={lang} compact />
+          <GestureToggle lang={lang} />
           <TextSizeControl
             label={t("textSize", lang)}
             names={{ m: t("textSizeM", lang), l: t("textSizeL", lang), xl: t("textSizeXl", lang) }}

@@ -4,7 +4,7 @@
 // localStorage and React (useSyncExternalStore), the same pattern as exhibit/text-size-store.ts.
 import { useSyncExternalStore } from "react";
 import {
-  GESTURES_KEY,
+  INPUT_MODE_KEY,
   gestureToggleReducer,
   initialGestureToggle,
   storedValue,
@@ -18,7 +18,7 @@ const listeners = new Set<() => void>();
 
 function read(): string | null {
   try {
-    return localStorage.getItem(GESTURES_KEY);
+    return localStorage.getItem(INPUT_MODE_KEY);
   } catch {
     return null;
   }
@@ -29,7 +29,7 @@ export function dispatchGestures(action: GestureToggleAction) {
   if (next === state) return;
   state = next;
   try {
-    localStorage.setItem(GESTURES_KEY, storedValue(state));
+    localStorage.setItem(INPUT_MODE_KEY, storedValue(state));
   } catch {
     // private mode: the choice just isn't remembered
   }

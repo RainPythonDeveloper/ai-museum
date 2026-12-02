@@ -159,9 +159,6 @@ const dict = {
     en: "The tour loads right on this page",
   },
   // Kiosk-look visitor site (feat/kiosk-look): gesture toggle, onboarding, card actions, home entry points
-  gestures: { kk: "Қимыл", ru: "Жесты", en: "Gestures" },
-  gesturesOn: { kk: "қосулы", ru: "вкл", en: "on" },
-  gesturesOff: { kk: "өшірулі", ru: "выкл", en: "off" },
   gesturesStarting: { kk: "камера қосылуда…", ru: "включаем камеру…", en: "starting camera…" },
   gesturesDenied: { kk: "камераға рұқсат жоқ", ru: "нет доступа к камере", en: "camera blocked" },
   gesturesNoCamera: { kk: "камера жоқ", ru: "камеры нет", en: "no camera" },
@@ -216,11 +213,6 @@ const dict = {
   },
   cardHintOk: { kk: "Түсінікті", ru: "Понятно", en: "Got it" },
   homeTitle: { kk: "Экспонатты таңдаңыз", ru: "Выберите экспонат", en: "Pick an exhibit" },
-  homeLead: {
-    kk: "Фотоны сырғытыңыз немесе экспонат жанындағы QR-ды сканерлеңіз.",
-    ru: "Листайте фото или отсканируйте QR рядом с экспонатом.",
-    en: "Swipe through the photos, or scan the QR next to an exhibit.",
-  },
   prevExhibit: { kk: "Алдыңғы экспонат", ru: "Предыдущий экспонат", en: "Previous exhibit" },
   nextExhibit: { kk: "Келесі экспонат", ru: "Следующий экспонат", en: "Next exhibit" },
   openCard: { kk: "Карточканы ашу", ru: "Открыть карточку", en: "Open the card" },
