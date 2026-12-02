@@ -21,7 +21,7 @@ export function TourEmbed({
   const [open, setOpen] = useState(false);
   return (
     <figure className="mt-6">
-      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-ink">
+      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-[#0a1222] ring-1 ring-white/10">
         {open ? (
           <iframe
             src={url}
@@ -36,7 +36,7 @@ export function TourEmbed({
           <button
             type="button"
             onClick={() => setOpen(true)}
-            className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[radial-gradient(circle_at_50%_40%,var(--lapis),var(--ink))] text-white"
+            className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[radial-gradient(circle_at_50%_40%,#22406e,#0a1222)] text-white"
           >
             <span
               aria-hidden

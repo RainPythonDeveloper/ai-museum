@@ -35,7 +35,7 @@ export function ExhibitMedia({
           />
           <p className="mt-2 text-xs text-ink-soft">{t("model3dHint", lang)}</p>
           {credit && (
-            <figcaption className="mt-3 rounded-xl bg-gold-soft px-4 py-3 text-sm text-ink">
+            <figcaption className="mt-3 rounded-xl bg-[#e9c77a]/10 px-4 py-3 text-sm text-ink ring-1 ring-[#e9c77a]/25">
               <p>{credit.caption[lang]}</p>
               <p className="mt-1 text-xs text-ink-soft">
                 {t("model3dCredit", lang)}:{" "}

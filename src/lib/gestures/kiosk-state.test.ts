@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   actionForGesture,
   actionForKey,
+  initialFromLink,
   initialKioskState,
   introParagraphs,
   kioskReducer,
@@ -187,5 +188,26 @@ describe("input mode (gestures ⇄ touch)", () => {
 
   it("G toggles from the keyboard", () => {
     expect(actionForKey("g")).toEqual({ type: "input" });
+  });
+});
+
+describe("initialFromLink (deep link from the visitor card)", () => {
+  const ids = ["a", "b", "c"];
+  const hasJourney = (id: string) => id === "b";
+
+  it("opens the journey of a known exhibit that has one", () => {
+    const s = initialFromLink(ids, "ru", { exhibit: "b", view: "journey" }, hasJourney);
+    expect(s).toMatchObject({ view: "journey", index: 1, count: 3, lang: "ru", story: false });
+  });
+
+  it("opens the exhibit itself for view=exhibit or when there is no journey", () => {
+    expect(initialFromLink(ids, "en", { exhibit: "c", view: "exhibit" }, hasJourney)).toMatchObject({ view: "exhibit", index: 2 });
+    expect(initialFromLink(ids, "en", { exhibit: "c", view: "journey" }, hasJourney)).toMatchObject({ view: "exhibit", index: 2 });
+    expect(initialFromLink(ids, "en", { exhibit: "a" }, hasJourney)).toMatchObject({ view: "exhibit", index: 0 });
+  });
+
+  it("falls back to the attract screen for a missing or unknown exhibit", () => {
+    expect(initialFromLink(ids, "kk", {}, hasJourney)).toEqual(initialKioskState(3, "kk", "attract", "pending"));
+    expect(initialFromLink(ids, "kk", { exhibit: "../x", view: "journey" }, hasJourney)).toEqual(initialKioskState(3, "kk", "attract", "pending"));
   });
 });

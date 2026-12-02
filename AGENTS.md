@@ -58,8 +58,8 @@ public/landing/yasawi.jpg     landing demo photo (Petar Milošević, CC BY-SA 3.
 storage/                      runtime data, gitignored: museum.db, uploads/<exhibit id>/…
 
 src/app/                      routes only: parse input, call src/lib, render. No SQL or business rules here
-  page.tsx                    /            visitor home: photo hero + hook, category rails, how it works, for museums (Mobbin refs in the file header); `{/* slot:hero-demo */}` takes the stageshow demo
-  e/[id]/page.tsx             /e/<id>      visitor card opened by the QR code (brief 3.2)
+  page.tsx                    /            visitor home in the kiosk look: cover-flow stage (kiosk Gallery), scan QR + how it works, more to explore (live portrait, journey, kiosk, curators), passport
+  e/[id]/page.tsx             /e/<id>      visitor card opened by the QR code (brief 3.2), kiosk look: blurred photo ambient, glass panels, Listen / Ask / Quiz
   admin/page.tsx              /admin       curator list
   admin/new/page.tsx          /admin/new   digitization form (brief 3.1)
   admin/[id]/page.tsx         /admin/<id>  printable QR label (brief 3.1)
@@ -95,6 +95,9 @@ src/components/               React components grouped by feature; "use client" 
                               RevealSlider, CroppedPainting, SpinningText (Magic UI via 21st.dev, MIT)
   kiosk/journey/              JourneyScene (immersive journey through time: eras, walk-in hotspots, parallax), TimeDial + YearCounter
   scan/                       ScanWizard + PhotoStep, CardStep, ReviewStep, TranslateStep, ui (shared bits)
+  visitor/                    kiosk-look visitor chrome: HomeGallery (kiosk Gallery on the home page), GestureToggle (the kiosk's
+                              InputToggle + status; lazy GestureLayer = camera + HandPointer + HandCursor, pinch = click, pinch-drag =
+                              scroll / cover flow), gesture-store + gesture-bus, Onboarding (3 steps, "?"), CardActions (Ask / Quiz, card hint)
   landing/                    HeroDemo: animated phone demo for the landing page (QR → card → Listen → guide answer),
                               hero-demo-copy (kk/ru/en strings, answers tested verbatim against exhibit.json), REHEARSAL.md
   stageshow/                  vendored stageshow kit (MIT, see its LICENSE/NOTICE), used by landing/; lint-ignored
@@ -137,6 +140,8 @@ src/lib/                      domain logic, no React; every module has a *.test.
   voice/range.ts              HTTP Range parsing and 206 responses for audio
   i18n/locales.ts             LANGS (kk/ru/en), Lang, pickLang, parseLang
   i18n/dictionary.ts          UI strings t(key, lang), LANG_NAME
+  ui/onboarding.ts            first-visit onboarding + card hint state (pure reducer, localStorage keys)
+  ui/gesture-toggle.ts        visitor gesture on/off reducer; shares `kiosk.input` ("gestures" | "touch") with the kiosk
   gestures/interpreter.ts     MediaPipe frames → swipe / hold / air-pointer events (debounce, flicker tolerance)
   gestures/dwell.ts           dwell-to-click timer for the air cursor
   gestures/hand-pointer.ts    visionOS-style hover + pinch: cursor from thumb/index midpoint, pinch tap / drag / release velocity

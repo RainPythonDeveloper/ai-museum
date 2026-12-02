@@ -1556,3 +1556,182 @@ button.player-line:focus-visible { outline: 2px solid var(--gold-soft); outline-
   .kiosk-card { transition: none; }
 }
 /* == end kiosk == */
+
+/* == kiosk-look == */
+/* Visitor site (/ and /e/[id]) in the kiosk's visual language: dark imagery, glass, one accent (gold #e9c77a).
+   References: src/components/kiosk/kiosk-ui.ts (GLASS / GLASS_DARK, springs), visionOS glass windows,
+   pills and segmented pickers. The token remap turns the shared card components dark without forking them. */
+.kl {
+  --kl-accent: #e9c77a;
+  --kl-on-accent: #1f1707;
+  --kl-bg: #0a1222;
+  --kl-glass: rgb(16 24 42 / 0.58);
+  --kl-glass-line: rgb(255 255 255 / 0.14);
+  --sand-2: rgb(255 255 255 / 0.14);
+  --ink: #f3f5f8;
+  --ink-soft: rgb(236 240 247 / 0.74);
+  --turquoise: #e9c77a;
+  --turquoise-soft: rgb(233 199 122 / 0.14);
+  position: relative;
+  isolation: isolate;
+  min-height: 100svh;
+  background: var(--kl-bg);
+  color: var(--ink);
+  color-scheme: dark;
+}
+.kl-card { background: transparent; }
+.kl ::selection { background: rgb(233 199 122 / 0.35); }
+.kl :focus-visible { outline: 2px solid var(--kl-accent); outline-offset: 3px; }
+
+/* Ambient photo: small image blurred and scaled up (cheap), darkened for contrast */
+.kl-ambient { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: var(--kl-bg); }
+.kl-ambient img {
+  position: absolute; inset: 30%; width: 40%; height: 40%; object-fit: cover;
+  transform: scale(3.4); filter: blur(22px) saturate(1.5); opacity: 0.85;
+}
+.kl-ambient::after {
+  content: ""; position: absolute; inset: 0;
+  background:
+    linear-gradient(180deg, rgb(8 14 28 / 0.72) 0%, rgb(8 14 28 / 0.5) 30%, rgb(8 14 28 / 0.82) 100%),
+    radial-gradient(120% 80% at 50% 30%, transparent 0%, rgb(6 10 22 / 0.6) 100%);
+}
+
+/* Top bar */
+.kl-topbar {
+  position: absolute; inset: 0 0 auto; z-index: 30;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: max(12px, env(safe-area-inset-top)) 12px 12px;
+}
+@media (min-width: 640px) { .kl-topbar { padding: 18px 28px; } }
+.kl-topbar--sticky {
+  position: sticky; top: 0;
+  background: rgb(8 14 28 / 0.55);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent);
+  mask-image: linear-gradient(to bottom, #000 78%, transparent);
+}
+/* The kiosk gallery's 16 page dots wrap into rows on a phone; swipe and the arrows do that job there */
+@media (max-width: 640px) { .kl-stage [data-gesture-drag] nav { display: none; } }
+.kl-wordmark { font-family: var(--font-lora), Georgia, serif; font-size: 19px; font-weight: 600; color: #fff; letter-spacing: 0.01em; }
+
+/* Glass materials */
+.kl-pill, .kl-icon-btn, .kl-chip, .kl-btn--glass, .kl-segmented {
+  background: rgb(255 255 255 / 0.1);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  backdrop-filter: blur(24px) saturate(150%);
+  box-shadow: inset 0 0 0 1px var(--kl-glass-line), 0 8px 32px rgb(0 0 0 / 0.3);
+  color: #fff;
+}
+.kl-panel, .kl-sheet, .kl-hint {
+  background: var(--kl-glass);
+  -webkit-backdrop-filter: blur(28px) saturate(150%);
+  backdrop-filter: blur(28px) saturate(150%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.11), 0 24px 60px -20px rgb(0 0 0 / 0.6);
+  border-radius: 28px;
+  color: #fff;
+}
+.kl-sheet { background: rgb(18 26 44 / 0.86); border-radius: 32px; }
+.kl-tile { transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease; }
+.kl-tile:hover { background: rgb(24 34 56 / 0.66); transform: translateY(-2px); }
+
+.kl-icon-btn {
+  display: inline-grid; place-items: center; width: 44px; height: 44px; flex-shrink: 0;
+  border-radius: 999px; transition: background-color 0.2s ease, transform 0.2s ease;
+}
+.kl-icon-btn:hover { background: rgb(255 255 255 / 0.18); }
+.kl-icon-btn:active { transform: scale(0.94); }
+.kl-icon-btn--lg { width: 52px; height: 52px; }
+
+.kl-pill { display: inline-flex; align-items: center; min-height: 44px; border-radius: 999px; }
+/* Status next to the shared Gestures/Touch toggle: why the camera is not running, or that it is starting */
+.kl-status { display: inline-flex; align-items: center; min-height: 32px; max-width: 11rem; padding: 0 12px; border-radius: 999px; font-size: 13px; font-weight: 600; line-height: 1.2; background: rgb(16 24 42 / 0.7); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); box-shadow: inset 0 0 0 1px var(--kl-glass-line); color: rgb(255 255 255 / 0.85); }
+.kl-status[data-state="error"] { color: #ffc9bf; box-shadow: inset 0 0 0 1px rgb(255 160 140 / 0.45); }
+.kl-status[data-state="starting"] { animation: kl-pulse 1.4s ease-in-out infinite; }
+@keyframes kl-pulse { 50% { opacity: 0.6; } }
+@media (max-width: 480px) { .kl-topbar .kl-status { position: absolute; top: calc(100% - 4px); right: 12px; max-width: 70vw; } }
+
+.kl-lang { padding: 4px; gap: 2px; font-size: 12.5px; font-weight: 600; }
+.kl-lang__item { display: grid; place-items: center; min-width: 36px; height: 36px; padding: 0 8px; border-radius: 999px; color: rgb(255 255 255 / 0.8); transition: background-color 0.2s ease, color 0.2s ease; }
+.kl-lang__item:hover { color: #fff; }
+.kl-lang__item[aria-current="true"] { background: #fff; color: #0a1222; }
+
+.kl-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 48px; padding: 0 22px; border-radius: 999px;
+  font-size: 15px; font-weight: 600; white-space: nowrap;
+  transition: transform 0.2s ease, background-color 0.2s ease, filter 0.2s ease;
+}
+.kl-btn:active { transform: scale(0.97); }
+.kl-btn--accent { background: var(--kl-accent); color: var(--kl-on-accent); box-shadow: 0 10px 30px -10px rgb(233 199 122 / 0.45); }
+.kl-btn--accent:hover { filter: brightness(1.06); }
+.kl-btn--glass:hover { background: rgb(255 255 255 / 0.18); }
+.kl-text-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 10px; border-radius: 999px; font-size: 14px; font-weight: 600; color: rgb(255 255 255 / 0.78); }
+.kl-text-btn:hover { color: #fff; background: rgb(255 255 255 / 0.08); }
+.kl-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 999px; font-size: 14px; font-weight: 600; transition: background-color 0.2s ease; }
+.kl-chip:hover { background: rgb(255 255 255 / 0.18); }
+
+/* Type */
+.kl-h2 { font-family: var(--font-lora), Georgia, serif; font-size: clamp(26px, 3.4vw, 36px); line-height: 1.12; font-weight: 600; color: #fff; text-wrap: balance; }
+.kl-sheet__title { font-family: var(--font-lora), Georgia, serif; font-size: 26px; line-height: 1.15; font-weight: 600; text-wrap: balance; }
+.kl-sheet__body { margin-top: 12px; font-size: 16px; line-height: 1.6; color: rgb(255 255 255 / 0.82); }
+.kl-title { font-family: var(--font-lora), Georgia, serif; font-size: clamp(32px, 4.4vw, 52px); line-height: 1.06; font-weight: 600; letter-spacing: -0.012em; text-wrap: balance; color: #fff; }
+.kl-era { display: inline-flex; align-items: center; min-height: 30px; padding: 0 14px; border-radius: 999px; background: rgb(233 199 122 / 0.16); box-shadow: inset 0 0 0 1px rgb(233 199 122 / 0.35); font-size: 14px; font-weight: 600; color: var(--kl-accent); }
+.kl-link { color: var(--kl-accent); text-decoration: underline; text-underline-offset: 3px; }
+.kl-note { border-radius: 16px; padding: 12px 16px; font-size: 14px; line-height: 1.5; background: rgb(233 199 122 / 0.12); box-shadow: inset 0 0 0 1px rgb(233 199 122 / 0.28); color: #fff; }
+.kl-row-link { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 18px; border-radius: 20px; background: rgb(255 255 255 / 0.08); box-shadow: inset 0 0 0 1px var(--kl-glass-line); color: #fff; transition: background-color 0.2s ease; }
+.kl-row-link:hover { background: rgb(255 255 255 / 0.14); }
+
+/* Card hero */
+.kl-photo { position: relative; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 28px; background: rgb(255 255 255 / 0.06); box-shadow: 0 40px 90px -30px rgb(0 0 0 / 0.85); }
+.kl-photo::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.15); pointer-events: none; }
+.kl-photo img { width: 100%; height: 100%; object-fit: cover; }
+.kl-actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.kl-actions__listen { grid-column: 1 / -1; display: grid; }
+.kl-actions__listen:empty { display: none; }
+.kl .card-action { min-height: 60px; border-radius: 22px; }
+.kl .card-action--primary { background: var(--kl-accent); color: var(--kl-on-accent); font-size: 17px; justify-content: flex-start; }
+.kl .card-action--primary:hover { background: #f0d38f; }
+.kl .card-action--primary .card-action__icon { background: var(--kl-on-accent); color: var(--kl-accent); }
+.kl .card-action--glass { background: rgb(255 255 255 / 0.1); box-shadow: inset 0 0 0 1px var(--kl-glass-line); }
+.kl .card-action--glass .card-action__icon { color: var(--kl-accent); background: rgb(255 255 255 / 0.1); }
+.kl [data-open-stories] { min-height: 44px; padding: 0 16px 0 6px; border-radius: 999px; font-size: 14px; }
+.kl [data-open-stories] .card-action__icon { width: 32px; height: 32px; }
+.kl .card-glass { background: rgb(255 255 255 / 0.1); box-shadow: inset 0 0 0 1px var(--kl-glass-line); }
+.kl-hint { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; padding: 10px 10px 10px 16px; border-radius: 18px; font-size: 14px; line-height: 1.4; box-shadow: inset 0 0 0 1px rgb(233 199 122 / 0.45), 0 12px 30px -12px rgb(0 0 0 / 0.6); }
+.kl-hint__ok { flex-shrink: 0; min-height: 36px; padding: 0 14px; border-radius: 999px; background: rgb(255 255 255 / 0.14); font-weight: 600; }
+
+/* Segmented control */
+.kl-segmented { display: flex; gap: 2px; padding: 4px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--kl-glass-line); }
+.kl-segmented__item { position: relative; flex: 1; min-height: 42px; padding: 0 14px; border-radius: 999px; font-size: 15px; font-weight: 600; color: rgb(255 255 255 / 0.74); transition: color 0.2s ease; }
+.kl-segmented__item[aria-selected="true"] { color: #0a1222; }
+.kl-segmented__thumb { position: absolute; inset: 0; border-radius: 999px; background: #fff; box-shadow: 0 4px 14px rgb(0 0 0 / 0.25); }
+
+/* Shared card pieces on dark */
+.kl .card-prose > p:first-child::first-letter { color: var(--kl-accent); }
+.kl .card-more { background: rgb(255 255 255 / 0.1); color: #fff; box-shadow: inset 0 0 0 1px var(--kl-glass-line); }
+.kl .card-original__heading { color: var(--kl-accent); letter-spacing: 0.04em; text-transform: none; font-size: 14px; }
+.kl .card-original__rule { display: none; }
+.kl .stories-end__ornament { display: none; }
+.kl .player-mini { background: rgb(16 24 42 / 0.82); }
+
+/* Passport on the home page: same content, glass instead of paper; no guilloche or ornament bands */
+.kl-passport .pp-hero, .kl-passport .pp-complete { background: var(--kl-glass); border-color: rgb(255 255 255 / 0.12); -webkit-backdrop-filter: blur(28px); backdrop-filter: blur(28px); }
+.kl-passport .pp-hero::before, .kl-passport .pp-hero::after, .kl-passport .pp-complete::before { display: none; }
+.kl-passport .pp-hero { --pp-gold-text: #e9c77a; }
+
+/* Docked player: under the content column on wide screens, so it never covers the hero actions */
+@media (min-width: 1024px) {
+  .kl [data-dock] { margin-left: auto; margin-right: max(2rem, calc((100vw - 72rem) / 2 + 2rem)); max-width: calc((min(100vw, 72rem) - 7rem) * 0.525); padding-inline: 0; }
+}
+
+/* Hand cursor targets */
+.kl [data-hover] { outline: 2px solid var(--kl-accent); outline-offset: 3px; }
+.kl [data-pressed] { transform: scale(0.97); }
+.kl-cam { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.2), 0 12px 30px rgb(0 0 0 / 0.5); background: #000; opacity: 0.55; transition: opacity 0.3s ease; }
+.kl-cam[data-ready] { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .kl *, .kl *::before, .kl *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+/* == end kiosk-look == */
