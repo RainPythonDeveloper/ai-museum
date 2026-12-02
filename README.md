@@ -52,7 +52,7 @@ To open cards from a phone, set `PUBLIC_BASE_URL` in `.env` to your computer's L
 | 3.3 Follow-up questions | TODO | TODO |
 | 3.3 Kazakh and Russian | Interface and texts in kk/ru/en; demo texts are original kk/ru/en Wikipedia articles, not translations | `/e/<id>?lang=kk` |
 | 3.3 Never invents facts | TODO | TODO |
-| 3.4 Voice narration | TODO | TODO |
+| 3.4 Voice narration | **ElevenLabs `eleven_v3` reads the card aloud in Kazakh** (browsers have no Kazakh voice) and Russian/English. Listen (hero chip, docked player, karaoke sheet) plays `/api/tts?exhibit=<id>&lang=<kk\|ru\|en>`: the description capped at ~1500 characters on a sentence boundary (credits), native narrator per language (kk Adi, ru Stanislav, en George; `ELEVENLABS_VOICE_ID` overrides). Audio is cached in `storage/uploads/<id>/audio/<sha1>.mp3`; demo narration is committed in `data/audio/<id>/<lang>.mp3` and served first, so it plays **without a key or credits**. Karaoke highlight follows the audio (timing by each sentence's share of characters); seek, speed and pause work. No key, no credits or an error → 503 with the reason (`missingEnv`) and the card falls back to the browser voice | `/e/yasawi-mausoleum?lang=kk` → Тыңдау (also `rabia-sultan-begim?lang=kk`, `yasawi-mausoleum?lang=ru`) |
 | 3.4 Interactive quiz | TODO | TODO |
 | 3.4 3D visualization | TODO | TODO |
 | 3.4 Story adapted to age | TODO | TODO |
