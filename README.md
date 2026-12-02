@@ -1,8 +1,10 @@
 # AI Museum — Bring History to Life
 
 Prototype for the Astana Innovations case: digitize any exhibit from a phone, get a Kazakh-styled QR code automatically, and let visitors hear the exhibit's story from an AI guide that never invents facts. Kazakh, Russian, English.
- 
-> Work in progress. Sections marked TODO are filled in as features land. Brief: [docs/BRIEF.md](docs/BRIEF.md). Plan: [docs/PLAN.md](docs/PLAN.md).
+
+**Live demo (open it on a phone):** https://azhensio-hackathonaza.gitlabapp.alem.ai. Start with the card of the Khoja Ahmed Yasawi mausoleum: `/e/yasawi-mausoleum`. Listen, ask the guide a question, then ask something the museum texts don't cover (a ticket price, for example) and see it refuse.
+
+Brief: [docs/BRIEF.md](docs/BRIEF.md) · plan: [docs/PLAN.md](docs/PLAN.md) · how Claude Code was used and corrected: [docs/CLAUDE_CODE_LOG.md](docs/CLAUDE_CODE_LOG.md).
 
 ## Run it
 
@@ -19,7 +21,7 @@ npm run dev               # http://localhost:3000 (the demo exhibits load automa
 Check that everything works:
 
 ```bash
-npm test                  # 221 unit tests, ~2 s, no API keys needed
+npm test                  # ~685 unit tests, a few seconds, no API keys needed
 npm run verify            # lint + typecheck + tests
 ```
 
@@ -27,13 +29,13 @@ npm run verify            # lint + typecheck + tests
 
 | Page | What it is |
 |---|---|
-| `/` | Visitor home: collection in Kazakh / Russian / English |
+| `/` | Visitor home: cover-flow of the collection (swipe, arrows), a 3-step onboarding on the first visit (re-open with "?"), one Gestures ⇄ Touch toggle shared with the kiosk. Kazakh / Russian / English |
 | `/e/<id>` | Exhibit card that the QR code opens |
 | `/admin` | Curator: list of exhibits, languages present, QR per exhibit |
 | `/scan` | Curator, from a phone: "exhibit in 60 seconds" wizard (photo check → inventory card scan → review → translation → publish) |
 | `/admin/new` | Curator: digitize an exhibit (photo + name + description, optional LiDAR 3D scan) |
 | `/admin/<id>` | Printable Kazakh-styled QR label, verified by decoding |
-| `/kiosk` | Touchless kiosk for a big screen with a webcam: hand gestures, air cursor, KZ/RU/EN |
+| `/kiosk` | Touchless kiosk for a big screen with a webcam: hand gestures, air cursor, KZ/RU/EN. Deep link into an exhibit's journey through time: `/kiosk?exhibit=yasawi-mausoleum&view=journey` |
 | `/live/abylai-khan` | Live portrait: drag to uncover an AI reconstruction under the painting (3D parallax from a depth map) |
 
 To open cards from a phone, set `PUBLIC_BASE_URL` in `.env` to your computer's LAN address (for example `http://192.168.1.50:3000`) and run `npm run dev -- -H 0.0.0.0`.
