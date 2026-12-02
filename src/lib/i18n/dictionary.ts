@@ -1,6 +1,5 @@
-export const LANGS = ["kk", "ru", "en"] as const;
-export type Lang = (typeof LANGS)[number];
-export const LANG_LABEL: Record<Lang, string> = { kk: "ҚАЗ", ru: "РУС", en: "ENG" };
+/** Visitor UI strings in kk/ru/en. Add a key here instead of hard-coding text in components. */
+import type { Lang } from "@/lib/i18n/locales";
 
 const dict = {
   museum: { kk: "Цифрлық музей", ru: "Цифровой музей", en: "Digital museum" },
@@ -44,15 +43,3 @@ export const LANG_NAME: Record<Lang, Record<Lang, string>> = {
   ru: { kk: "орыс тілінде", ru: "на русском", en: "in Russian" },
   en: { kk: "ағылшын тілінде", ru: "на английском", en: "in English" },
 };
-
-/** Picks the visitor language: ?lang= wins, then Accept-Language, then Kazakh. */
-export function pickLang(param: string | string[] | undefined, acceptLanguage: string | null): Lang {
-  const p = Array.isArray(param) ? param[0] : param;
-  if (p && (LANGS as readonly string[]).includes(p)) return p as Lang;
-  const al = (acceptLanguage || "").toLowerCase();
-  for (const part of al.split(",")) {
-    const code = part.trim().slice(0, 2);
-    if ((LANGS as readonly string[]).includes(code)) return code as Lang;
-  }
-  return "kk";
-}

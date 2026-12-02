@@ -2,16 +2,19 @@ import Link from "next/link";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { getExhibit } from "@/lib/db";
-import { LANG_NAME, pickLang, t } from "@/lib/i18n";
-import { eraFor, mediaUrl, textFor, tourUrl } from "@/lib/exhibit-view";
-import { LangSwitcher } from "@/components/LangSwitcher";
-import { ExpandableText } from "@/components/ExpandableText";
+import { ExpandableText } from "@/components/exhibit/ExpandableText";
+import { LangSwitcher } from "@/components/i18n/LangSwitcher";
+import { getDb } from "@/lib/db/app-db";
+import { getExhibit } from "@/lib/exhibits/repository";
+import { displayName, eraFor, textFor, tourUrl } from "@/lib/exhibits/view";
+import { LANG_NAME, t } from "@/lib/i18n/dictionary";
+import { pickLang } from "@/lib/i18n/locales";
+import { mediaUrl } from "@/lib/storage/media";
 
 export async function generateMetadata(props: PageProps<"/e/[id]">): Promise<Metadata> {
   const { id } = await props.params;
-  const ex = getExhibit(id);
-  const name = ex ? (ex.texts.kk ?? ex.texts.ru ?? ex.texts.en)?.name : null;
+  const ex = getExhibit(getDb(), id);
+  const name = ex ? displayName(ex) : null;
   return { title: name ? `${name} · AI Museum` : "AI Museum" };
 }
 
@@ -20,7 +23,7 @@ export default async function ExhibitPage(props: PageProps<"/e/[id]">) {
   const { id } = await props.params;
   const sp = await props.searchParams;
   const lang = pickLang(sp.lang, (await headers()).get("accept-language"));
-  const ex = getExhibit(id);
+  const ex = getExhibit(getDb(), id);
   if (!ex || ex.status !== "published") notFound();
   const picked = textFor(ex, lang);
   if (!picked) notFound();

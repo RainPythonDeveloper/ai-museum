@@ -1,15 +1,16 @@
-import { rm } from "node:fs/promises";
-import path from "node:path";
-import { createExhibit, isLang, listExhibits, newExhibitId, UPLOADS_DIR } from "@/lib/db";
-import { InputError, saveModel, savePhoto } from "@/lib/uploads";
+import { getDb } from "@/lib/db/app-db";
+import { InputError } from "@/lib/errors";
+import { newExhibitId } from "@/lib/exhibits/id";
+import { parseNewExhibitFields } from "@/lib/exhibits/input";
+import { createExhibit, listExhibits } from "@/lib/exhibits/repository";
+import { removeExhibitUploads } from "@/lib/storage/files";
+import { saveModel, savePhoto } from "@/lib/storage/uploads";
+
+const badRequest = (error: InputError) =>
+  Response.json({ error: { field: error.field, message: error.message } }, { status: 400 });
 
 export async function GET() {
-  return Response.json({ exhibits: listExhibits() });
-}
-
-function text(form: FormData, key: string): string {
-  const v = form.get(key);
-  return typeof v === "string" ? v.trim() : "";
+  return Response.json({ exhibits: listExhibits(getDb()) });
 }
 
 /**
@@ -21,24 +22,17 @@ export async function POST(req: Request) {
   try {
     form = await req.formData();
   } catch {
-    return Response.json({ error: { field: null, message: "Ожидается форма multipart/form-data" } }, { status: 400 });
+    return badRequest(new InputError(null, "Ожидается форма multipart/form-data"));
   }
+  const fields = parseNewExhibitFields(form);
+  if (!fields.ok) return badRequest(fields.error);
+  const { lang, name, description, era, inventoryNo } = fields.value;
+
   const id = newExhibitId();
   try {
-    const lang = text(form, "lang") || "ru";
-    if (!isLang(lang)) throw new InputError("lang", "Язык должен быть kk, ru или en");
-    const name = text(form, "name");
-    if (name.length < 2) throw new InputError("name", "Укажите название экспоната");
-    if (name.length > 200) throw new InputError("name", "Название длиннее 200 символов");
-    const description = text(form, "description");
-    if (description.length < 30) throw new InputError("description", "Описание слишком короткое: нужно хотя бы 30 символов, гид рассказывает только по нему");
-    if (description.length > 20000) throw new InputError("description", "Описание длиннее 20 000 символов");
-    const era = text(form, "era").slice(0, 80);
-    const inventoryNo = text(form, "inventoryNo").slice(0, 50) || null;
-
     const photo = await savePhoto(id, form.get("photo"));
     const model = await saveModel(id, form.get("model"));
-    createExhibit({
+    createExhibit(getDb(), {
       id,
       status: "published",
       era: era ? { [lang]: era } : null,
@@ -49,10 +43,10 @@ export async function POST(req: Request) {
       texts: [{ lang, name, description, origin: "curator", verified: true }],
     });
     return Response.json({ id }, { status: 201 });
-  } catch (e) {
-    await rm(path.join(UPLOADS_DIR, id), { recursive: true, force: true });
-    if (e instanceof InputError) return Response.json({ error: { field: e.field, message: e.message } }, { status: 400 });
-    console.error("create exhibit failed", e);
+  } catch (error) {
+    removeExhibitUploads(id);
+    if (error instanceof InputError) return badRequest(error);
+    console.error("create exhibit failed", error);
     return Response.json({ error: { field: null, message: "Не удалось сохранить экспонат. Попробуйте ещё раз." } }, { status: 500 });
   }
 }

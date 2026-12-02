@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { LANGS, LANG_LABEL, type Lang } from "@/lib/i18n";
+import { LANGS, LANG_LABEL, type Lang } from "@/lib/i18n/locales";
 
 export function LangSwitcher({ lang, basePath, dark = false }: { lang: Lang; basePath: string; dark?: boolean }) {
   return (
