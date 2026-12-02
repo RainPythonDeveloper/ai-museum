@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 // Always-on chrome around the kiosk content: top bar, "Dynamic Island" HUD, gesture dock, camera badge.
 import { useEffect, useState, useSyncExternalStore, type JSX, type ReactNode, type RefObject } from "react";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
@@ -25,6 +26,7 @@ import {
   MoveHorizontal,
   MoveVertical,
   Pointer,
+  ScanLine,
   ShieldCheck,
   ThumbsDown,
   ThumbsUp,
@@ -63,6 +65,8 @@ const L = {
   waveEra: { kk: "Алақанмен сілтеу ← →: дәуір", ru: "Взмах ладонью ← →: эпоха", en: "Wave palm ← →: era" },
   pinchStep: { kk: "Жарқыраған нүктені шымшыңыз: ішке кіру", ru: "Щипок по светящейся точке: войти", en: "Pinch a glowing point: step inside" },
   fistBack: { kk: "Жұдырық: артқа", ru: "Кулак: назад", en: "Fist: back" },
+  scan: { kk: "Экспонатты телефонмен цифрландыру", ru: "Оцифровать экспонат с телефона", en: "Digitize an exhibit with a phone" },
+  scanShort: { kk: "Цифрландыру", ru: "Оцифровать", en: "Digitize" },
   modeGestures: { kk: "Қимыл", ru: "Жесты", en: "Gestures" },
   modeTouch: { kk: "Түрту", ru: "Касания", en: "Touch" },
   switchToTouch: {
@@ -178,11 +182,28 @@ export function TopBar({
 
       <div className="pointer-events-auto flex shrink-0 items-center gap-[clamp(0.5rem,0.8vw,1rem)]">
         {extra}
+        {view === "overview" && <ScanLink lang={lang} />}
         <InputToggle lang={lang} input={input} dispatch={dispatch} />
         <LanguageSwitch lang={lang} dispatch={dispatch} />
         <FullscreenToggle lang={lang} />
       </div>
     </motion.header>
+  );
+}
+
+/** The curator's entry: digitize a new exhibit from a phone (/scan). Only on the collection overview. */
+function ScanLink({ lang }: { lang: Lang }) {
+  return (
+    <Link
+      href="/scan"
+      data-dwell
+      aria-label={L.scan[lang]}
+      title={L.scan[lang]}
+      className={`${GLASS} ${CONTROL_H} flex min-w-[clamp(4rem,4.2vw,5.5rem)] items-center justify-center gap-[0.55em] rounded-full px-[clamp(1rem,1.3vw,1.6rem)] text-[clamp(0.9rem,1vw,1.2rem)] font-semibold tracking-[-0.01em] text-white transition-colors duration-200 hover:bg-white/20`}
+    >
+      <ScanLine aria-hidden className="size-[1.45em]" strokeWidth={2} />
+      <span className="hidden xl:inline">{L.scanShort[lang]}</span>
+    </Link>
   );
 }
 

@@ -20,7 +20,6 @@ import {
   type Direction,
   type Dispatch,
 } from "@/components/kiosk/kiosk-ui";
-import { KioskListen } from "@/components/kiosk/KioskListen";
 
 export type StoryHandle = {
   /** Hand pinch-drag on the story. dy = TOTAL vertical displacement since the pinch started, in screen heights (positive = hand moved down → content follows the hand, i.e. scrolls up). */
@@ -341,7 +340,6 @@ export function ExhibitScene({
                     <BookOpen className="h-[1.2em] w-[1.2em] text-gold" strokeWidth={2} aria-hidden />
                     {t("story", lang)}
                   </button>
-                  <KioskListen exhibitId={exhibit.id} textLang={text.lang} uiLang={lang} />
                   {hasJourney && (
                     <button
                       type="button"
