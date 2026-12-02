@@ -42,9 +42,11 @@ docs/
   UI_VISION.md                visitor UX analysis and redesign options (branch ui-fix/visitor-experience)
   ui/current/                 screenshots of the UI the analysis refers to
 data/exhibits/<id>/           demo exhibits: exhibit.json + photo. Format: data/exhibits/README.md
+data/audio/<id>/<lang>.mp3    committed ElevenLabs narration for demo exhibits, served by /api/tts before the cache
 scripts/
   build-demo-data.mjs         one-time builder of data/exhibits from Wikipedia/Commons
   check-keys.mjs              API key check
+  pregen-tts.mjs              one-time: narration for the Azret Sultan exhibits → data/audio (needs a running dev server + key)
   make-live-portrait.mjs      one-time builder of public/live/<id>: OpenAI image edit → reconstruction, local depth map
 public/live/<id>/             live portrait assets (committed): portrait.png (team, author unknown), reconstruction.webp (AI), depth.png
 public/landing/yasawi.jpg     landing demo photo (Petar Milošević, CC BY-SA 3.0; copy of the exhibit photo)
@@ -58,6 +60,7 @@ src/app/                      routes only: parse input, call src/lib, render. No
   admin/[id]/page.tsx         /admin/<id>  printable QR label (brief 3.1)
   api/exhibits/route.ts       GET list, POST create (multipart form)
   api/exhibits/[id]/route.ts  GET one, DELETE
+  api/tts/route.ts            GET ?exhibit&lang[&check=1] → MP3 narration (Range support for iOS); 503 + missingEnv → browser voice
   media/[...path]/route.ts    serves storage/uploads safely
   kiosk/page.tsx              /kiosk       touchless gesture kiosk for a big screen (extra)
   live/[id]/page.tsx          /live/<id>   live portrait: drag to reveal an AI reconstruction under a painting (brief 3.4)
@@ -109,6 +112,11 @@ src/lib/                      domain logic, no React; every module has a *.test.
   guide/verify-claims.ts      anti-hallucination gate: each claim needs a verbatim quote from the source
   guide/messages.ts           "not in the museum's data" in kk/ru/en
   ai/openai.ts                OpenAI client factory and model name
+  voice/narration.ts          narration cap (~1500 chars at a sentence), tts URL/query, audio ↔ cue timing (client-safe)
+  voice/elevenlabs.ts         voice/model per language (env overrides), synthesize() with injectable fetch
+  voice/cache.ts              sha1 cache key, uploads/<id>/audio/<hash>.mp3, committed data/audio lookup
+  voice/narrate.ts            committed → cache → ElevenLabs (deduped in flight) → saved; check mode spends no credits
+  voice/range.ts              HTTP Range parsing and 206 responses for audio
   i18n/locales.ts             LANGS (kk/ru/en), Lang, pickLang, parseLang
   i18n/dictionary.ts          UI strings t(key, lang), LANG_NAME
   gestures/interpreter.ts     MediaPipe frames → swipe / hold / air-pointer events (debounce, flicker tolerance)

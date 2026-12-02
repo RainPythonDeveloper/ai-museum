@@ -14,11 +14,14 @@ import {
   type Rate,
 } from "@/lib/exhibits/read-aloud";
 import type { Lang } from "@/lib/i18n/locales";
+import { cueAtFraction, cueStartFraction, exhibitIdFromPath, narrationCueCount, pickEngine, ttsUrl } from "@/lib/voice/narration";
 
 /**
  * One read-aloud session per page, shared by the hero "Listen" button, the docked mini player
  * and the full-screen player. Engine: the browser's Web Speech API, one utterance per transcript
- * cue (sentence). feat/voice swaps in ElevenLabs audio behind the same API.
+ * cue (sentence). feat/voice: ElevenLabs audio from /api/tts is tried first (an <audio> element,
+ * cue timing approximated by each sentence's share of the characters); when the server cannot
+ * serve it (no key, no credits, error) the Web Speech path below runs unchanged.
  *
  * Backward compatible: `load / toggle / stop`, `useReadAloud().status / progress` keep their
  * meaning. New: `cues`, `index`, `spoken`, `rate`, `voice` and `seek / prev / next / setRate`.
@@ -51,6 +54,142 @@ let token = 0;
 let rateLoaded = false;
 let watchingVoices = false;
 
+// ---- ElevenLabs audio engine ----
+/** "unknown" until the /api/tts check answers; "failed" switches the card to the browser voice. */
+let audioState: "unknown" | "available" | "failed" = "failed";
+let audioUrl: string | null = null;
+let audio: HTMLAudioElement | null = null;
+/** Full transcript; in audio mode `chunks` is its prefix that the narration covers. */
+let fullCues: Cue[] = [];
+let narratedCount = 0;
+/** Fraction to seek to once the audio's duration is known. */
+let pendingFraction: number | null = null;
+let loadId = 0;
+let frame = 0;
+
+const audioMode = () => pickEngine(audioState) === "audio" && audioUrl !== null;
+
+function narratedCues() {
+  const cues = fullCues.slice(0, narratedCount);
+  chunks = cues.map((c) => c.text);
+  return cues;
+}
+
+function teardownAudio() {
+  cancelAnimationFrame(frame);
+  if (!audio) return;
+  const el = audio;
+  audio = null;
+  el.pause();
+  el.removeAttribute("src");
+  el.load();
+}
+
+function trackAudio() {
+  const el = audio;
+  if (!el || !audioMode()) return;
+  const d = el.duration;
+  if (Number.isFinite(d) && d > 0 && state.status === "playing") {
+    const f = Math.min(1, el.currentTime / d);
+    const { index, spoken } = cueAtFraction(chunks, f);
+    if (index !== state.index || spoken !== state.spoken || Math.abs(f - state.progress) > 0.002) {
+      set({ index, spoken, wordTiming: true, progress: f });
+    }
+  }
+  cancelAnimationFrame(frame);
+  if (state.status === "playing") frame = requestAnimationFrame(trackAudio);
+}
+
+function applyFraction(f: number) {
+  const el = audio;
+  if (el && el.readyState >= 1 && Number.isFinite(el.duration) && el.duration > 0) {
+    el.currentTime = f * el.duration;
+    pendingFraction = null;
+  } else pendingFraction = f;
+}
+
+/** The server could not give audio: switch this card to the browser voice. */
+function audioFailed(my: number, resume: boolean) {
+  if (my !== loadId || audioState === "failed") return;
+  audioState = "failed";
+  const at = state.index;
+  const wasPlaying = state.status === "playing";
+  teardownAudio();
+  chunks = fullCues.map((c) => c.text);
+  const voice = supported() ? voiceAvailability(window.speechSynthesis.getVoices(), source?.lang ?? "en") : "none";
+  if (!supported() || voice === "none") {
+    set({ cues: fullCues, voice, status: "unsupported", index: 0, spoken: 0, wordTiming: false, progress: 0 });
+    return;
+  }
+  set({ cues: fullCues, voice, wordTiming: false, spoken: 0 });
+  if (resume && wasPlaying) speakFrom(clampIndex(at, chunks.length));
+}
+
+/** Creates the <audio> element synchronously (iOS Safari needs play() inside the tap). */
+function ensureAudio(): HTMLAudioElement {
+  if (audio) return audio;
+  const my = loadId;
+  const el = new Audio();
+  el.preload = "auto";
+  el.addEventListener("loadedmetadata", () => {
+    if (my !== loadId || audio !== el) return;
+    if (pendingFraction !== null) applyFraction(pendingFraction);
+  });
+  el.addEventListener("playing", () => {
+    if (my !== loadId || audio !== el) return;
+    if (audioState === "unknown") audioState = "available";
+    trackAudio();
+  });
+  el.addEventListener("pause", () => {
+    // paused by the system (call, other tab, headphones out)
+    if (my === loadId && audio === el && !el.ended && state.status === "playing") set({ status: "paused" });
+  });
+  el.addEventListener("ended", () => {
+    if (my !== loadId || audio !== el) return;
+    cancelAnimationFrame(frame);
+    set({ status: "idle", index: 0, spoken: 0, progress: 1 });
+  });
+  el.addEventListener("error", () => {
+    if (audio === el) audioFailed(my, true);
+  });
+  el.src = audioUrl!;
+  audio = el;
+  return el;
+}
+
+function playAudio(fromFraction: number | null) {
+  const el = ensureAudio();
+  const my = loadId;
+  if (fromFraction !== null) applyFraction(fromFraction);
+  el.playbackRate = state.rate;
+  set({ status: "playing" });
+  const p = el.play();
+  p?.catch((e: unknown) => {
+    if (my !== loadId || audio !== el) return;
+    if (e instanceof DOMException && e.name === "AbortError") return; // paused before it started
+    if (e instanceof DOMException && e.name === "NotAllowedError") return set({ status: "paused" });
+    audioFailed(my, true);
+  });
+}
+
+/** Asks the server (free, no credits) whether narration audio exists for this card. */
+function probeAudio(my: number) {
+  if (!audioUrl || typeof fetch === "undefined") return;
+  fetch(`${audioUrl}&check=1`)
+    .then((r) => r.ok)
+    .catch(() => false)
+    .then((ok) => {
+      if (my !== loadId || audioState !== "unknown") return;
+      if (!ok) return audioFailed(my, false);
+      audioState = "available";
+      set({ voice: "ok" });
+    });
+}
+
+function exhibitFromLocation(): string | null {
+  return typeof window === "undefined" ? null : exhibitIdFromPath(window.location.pathname);
+}
+
 function set(next: Partial<ReadAloudState>) {
   state = { ...state, ...next };
   listeners.forEach((l) => l());
@@ -72,7 +211,7 @@ function loadRate() {
 
 /** Re-checks the voice list; Chrome fills it asynchronously and fires `voiceschanged`. */
 function checkVoice() {
-  if (!supported() || !source) return;
+  if (!supported() || !source || audioMode()) return;
   const voice = voiceAvailability(window.speechSynthesis.getVoices(), source.lang);
   if (voice === state.voice) return;
   if (voice === "none") {
@@ -124,6 +263,12 @@ function speakFrom(i: number) {
 function seekTo(i: number) {
   if (!source || state.status === "unsupported" || chunks.length === 0) return;
   const index = clampIndex(i, chunks.length);
+  if (audioMode()) {
+    const f = cueStartFraction(chunks, index);
+    applyFraction(f);
+    set({ index, spoken: 0, progress: f, status: state.status === "playing" ? "playing" : "paused" });
+    return;
+  }
   if (state.status === "playing") {
     window.speechSynthesis.cancel();
     speakFrom(index);
@@ -134,13 +279,29 @@ function seekTo(i: number) {
 }
 
 export const readAloud = {
-  load(text: string, lang: Lang) {
+  /** `exhibitId` enables ElevenLabs audio; by default it is read from a /e/<id> URL. */
+  load(text: string, lang: Lang, exhibitId: string | null = exhibitFromLocation()) {
     if (source?.text === text && source.lang === lang) return;
     if (supported()) window.speechSynthesis.cancel();
     token++;
+    const my = ++loadId;
+    teardownAudio();
+    pendingFraction = null;
     source = { text, lang };
     const cues = transcriptCues(text);
+    fullCues = cues;
+    narratedCount = narrationCueCount(cues);
     chunks = cues.map((c) => c.text);
+    audioUrl = exhibitId ? ttsUrl(exhibitId, lang) : null;
+    audioState = audioUrl ? "unknown" : "failed";
+    if (audioMode()) {
+      // The karaoke transcript shows exactly what the narration reads (capped to save credits).
+      if (typeof window !== "undefined") loadRate();
+      set({ status: "idle", cues: narratedCues(), index: 0, spoken: 0, wordTiming: false, progress: 0, voice: "unknown" });
+      watchVoices();
+      probeAudio(my);
+      return;
+    }
     if (!supported()) return set({ status: "unsupported", cues, index: 0, spoken: 0, progress: 0, voice: "none" });
     loadRate();
     watchVoices();
@@ -148,6 +309,16 @@ export const readAloud = {
     set({ status: voice === "none" ? "unsupported" : "idle", cues, index: 0, spoken: 0, progress: 0, voice });
   },
   toggle() {
+    if (source && audioMode()) {
+      if (state.status === "playing") {
+        audio?.pause();
+        cancelAnimationFrame(frame);
+        return set({ status: "paused" });
+      }
+      // Resume where the audio stopped; from idle start over; a seek while paused set the spot.
+      const from = state.status === "paused" ? (audio ? null : cueStartFraction(chunks, state.index)) : 0;
+      return playAudio(from);
+    }
     if (!supported() || !source) return set({ status: "unsupported" });
     checkVoice();
     if (state.status === "unsupported") return;
@@ -162,6 +333,11 @@ export const readAloud = {
     }
   },
   stop() {
+    if (audio) {
+      audio.pause();
+      cancelAnimationFrame(frame);
+      applyFraction(0);
+    }
     if (supported()) window.speechSynthesis.cancel();
     token++;
     set({ status: state.status === "unsupported" ? "unsupported" : "idle", index: 0, spoken: 0, progress: 0 });
@@ -173,7 +349,12 @@ export const readAloud = {
     seekTo(state.index - 1);
   },
   next() {
-    if (state.index >= chunks.length - 1 && state.status === "playing") {
+    if (audioMode() && state.index >= chunks.length - 1 && state.status === "playing") {
+      audio?.pause();
+      cancelAnimationFrame(frame);
+      applyFraction(0);
+      set({ status: "idle", index: 0, spoken: 0, progress: 1 });
+    } else if (state.index >= chunks.length - 1 && state.status === "playing") {
       window.speechSynthesis.cancel();
       speakFrom(chunks.length);
     } else seekTo(state.index + 1);
@@ -186,6 +367,10 @@ export const readAloud = {
       // storage blocked: the rate still applies to this page
     }
     set({ rate: r });
+    if (audioMode()) {
+      if (audio) audio.playbackRate = r; // audio changes speed without restarting
+      return;
+    }
     if (state.status === "playing") {
       window.speechSynthesis.cancel();
       speakFrom(state.index); // a running utterance cannot change speed
