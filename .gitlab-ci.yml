@@ -25,6 +25,8 @@ build_image:
     # Built-in job credentials: always valid for this project's own registry (the stored
     # CONTAINER_REGISTRY_* login was rejected: "HTTP Basic: Access denied").
     - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+    # Diagnostics only: prints whether each key variable is set, never its value.
+    - 'echo "OPENAI_API_KEY set: ${OPENAI_API_KEY:+yes}"; echo "ELEVENLABS_API_KEY set: ${ELEVENLABS_API_KEY:+yes}"; echo "NVIDIA_API_KEY set: ${NVIDIA_API_KEY:+yes}"'
     - docker build -t "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA" .
     - docker push "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA"
 
@@ -37,6 +39,7 @@ deploy:
   services: []
   script:
     - apk add --no-cache curl
+    - 'echo "deploy sees OPENAI_API_KEY: ${OPENAI_API_KEY:+yes}"'
     - |
       echo "Triggering AlemPlus deploy pipeline..."
 
