@@ -9,7 +9,7 @@ import { z } from "zod";
 import type { Database } from "@/lib/db/client";
 import { EXHIBIT_ID_PATTERN } from "@/lib/exhibits/id";
 import { countExhibits, createExhibit } from "@/lib/exhibits/repository";
-import { TEXT_ORIGINS, type NewExhibit } from "@/lib/exhibits/types";
+import { EXHIBIT_CATEGORIES, TEXT_ORIGINS, type NewExhibit } from "@/lib/exhibits/types";
 import { LANGS } from "@/lib/i18n/locales";
 import { writeUpload } from "@/lib/storage/files";
 import { validatePhoto } from "@/lib/storage/image-type";
@@ -21,6 +21,7 @@ const perLang = <T extends z.ZodType>(schema: T) => z.partialRecord(z.enum(LANGS
 
 const DemoExhibitSchema = z.object({
   id: z.string().regex(EXHIBIT_ID_PATTERN, "id: lowercase latin letters, digits and '-', 3–64 chars"),
+  category: z.enum(EXHIBIT_CATEGORIES).nullish(),
   era: perLang(nonEmpty).nullish(),
   inventoryNo: nonEmpty.nullish(),
   tourScene: nonEmpty.nullish(),
@@ -78,6 +79,7 @@ function readEntry(folderPath: string, folder: string): DemoEntry | SeedProblem 
   return {
     exhibit: {
       id: data.id,
+      category: data.category ?? "monument",
       era: data.era ?? null,
       inventoryNo: data.inventoryNo ?? null,
       tourScene: data.tourScene ?? null,
