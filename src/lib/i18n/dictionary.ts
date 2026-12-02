@@ -40,6 +40,18 @@ const dict = {
     ru: "В этом браузере озвучка недоступна",
     en: "Read-aloud is not available in this browser",
   },
+  // Visitor card (ui-fix/immersive-experience, builder "card")
+  //   keeps "30 s" on one line when the label wraps.
+  essentials30: { kk: "30 секундта ең бастысы", ru: "Главное за 30 секунд", en: "The essentials in 30 s" },
+  originalMuseumText: { kk: "Музейдің түпнұсқа мәтіні", ru: "Оригинальный текст музея", en: "Original museum text" },
+  originalWikipediaText: { kk: "Түпнұсқа мәтін · Уикипедия", ru: "Исходный текст · Википедия", en: "Original text · Wikipedia" },
+  originalText: { kk: "Түпнұсқа мәтін", ru: "Исходный текст", en: "Original text" },
+  readFull: { kk: "Толық мәтінді оқу", ru: "Читать полностью", en: "Read the full text" },
+  nextObject: { kk: "Келесі нысан", ru: "Следующий объект", en: "Next object" },
+  textSize: { kk: "Мәтін өлшемі", ru: "Размер текста", en: "Text size" },
+  textSizeM: { kk: "Қалыпты", ru: "Обычный", en: "Normal" },
+  textSizeL: { kk: "Ірі", ru: "Крупный", en: "Large" },
+  textSizeXl: { kk: "Өте ірі", ru: "Очень крупный", en: "Extra large" },
 } satisfies Record<string, Record<Lang, string>>;
 
 export type Key = keyof typeof dict;

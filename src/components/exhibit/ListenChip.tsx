@@ -1,29 +1,34 @@
 "use client";
 import { readAloud, useReadAloud } from "./read-aloud-store";
 
-/** "Listen" chip on the hero photo (pattern: Mindtrip's "Listening" chip). Drives the docked player. */
+/** Primary "Listen" action on the hero photo. Drives the same read-aloud session as the docked player. */
 export function ListenChip({ listen, pause }: { listen: string; pause: string }) {
   const { status } = useReadAloud();
   if (status === "unsupported") return null;
   const playing = status === "playing";
   return (
     <button
+      type="button"
       onClick={() => readAloud.toggle()}
       aria-pressed={playing}
-      className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1.5 text-xs font-semibold text-ink backdrop-blur transition hover:bg-white"
+      data-listen
+      className="card-action card-action--primary"
     >
-      <HeadphonesIcon />
-      {playing ? pause : listen}
+      <span className="card-action__icon" aria-hidden>
+        {playing ? (
+          <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" /></svg>
+        ) : (
+          <svg viewBox="0 0 24 24" className="h-4 w-4 translate-x-[1px]" fill="currentColor"><path d="M8 5.5v13a.8.8 0 0 0 1.2.7l10.4-6.5a.8.8 0 0 0 0-1.4L9.2 4.8A.8.8 0 0 0 8 5.5z" /></svg>
+        )}
+      </span>
+      <span className="card-action__label">{playing ? pause : listen}</span>
+      {playing && (
+        <span className="card-eq" aria-hidden>
+          <i />
+          <i />
+          <i />
+        </span>
+      )}
     </button>
-  );
-}
-
-function HeadphonesIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
-      <path d="M4 15v-3a8 8 0 0 1 16 0v3" />
-      <rect x="3" y="14" width="4" height="6" rx="1.5" />
-      <rect x="17" y="14" width="4" height="6" rx="1.5" />
-    </svg>
   );
 }

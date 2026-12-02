@@ -1,11 +1,14 @@
 "use client";
 import { useEffect } from "react";
+import { PLAYER_LABELS } from "@/lib/exhibits/player-labels";
 import type { Lang } from "@/lib/i18n/locales";
+import { OPEN_PLAYER_EVENT } from "@/lib/ui/source-anchor";
 import { readAloud, useReadAloud } from "./read-aloud-store";
 
 /**
- * Docked bar at the bottom of the card (pattern: Mindtrip): a mini player for the story and,
- * below it, the guide's question bar passed in as `children` by feat/guide.
+ * Docked bar at the bottom of the card (pattern: Spotify / Apple Music mini player, museum
+ * palette): tap the bar to open the full-screen player with the karaoke transcript, tap the
+ * round button to play or pause. Below it sits the guide's question bar, passed in as `children`.
  */
 export function ExhibitDock({
   text,
@@ -24,43 +27,104 @@ export function ExhibitDock({
   labels: { listen: string; pause: string; noVoice: string };
   children?: React.ReactNode;
 }) {
-  const { status, progress } = useReadAloud();
+  const { status, progress, index, cues } = useReadAloud();
   useEffect(() => {
     readAloud.load(text, lang);
     return () => readAloud.stop();
   }, [text, lang]);
 
   const playing = status === "playing";
+  const noVoice = status === "unsupported";
+  const active = playing || status === "paused";
+  const pl = PLAYER_LABELS[lang];
+  const open = () => window.dispatchEvent(new CustomEvent(OPEN_PLAYER_EVENT));
+
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-0 z-20 mx-auto w-full max-w-2xl px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
       <div className="pointer-events-auto space-y-2">
-        <div className="flex items-center gap-3 rounded-2xl bg-white p-2.5 shadow-lg ring-1 ring-sand-2">
-          {photo && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={photo} alt="" className="h-11 w-11 shrink-0 rounded-lg object-cover" />
-          )}
-          <div className="min-w-0 flex-1">
-            <p className="text-xs text-ink-soft">{status === "unsupported" ? labels.noVoice : eyebrow}</p>
-            <p className="truncate text-sm font-semibold">{title}</p>
-            <div className="mt-1.5 h-1 rounded bg-sand-2" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)}>
-              <div className="h-1 rounded bg-lapis transition-[width] duration-500" style={{ width: `${Math.round(progress * 100)}%` }} />
-            </div>
-          </div>
-          <button
-            onClick={() => readAloud.toggle()}
-            disabled={status === "unsupported"}
-            aria-label={playing ? labels.pause : labels.listen}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-lapis text-white transition hover:bg-lapis-deep disabled:opacity-40"
-          >
-            {playing ? (
-              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden><path d="M7 5h4v14H7zM13 5h4v14h-4z" /></svg>
-            ) : (
-              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden><path d="M8 5v14l11-7z" /></svg>
-            )}
+        <div className="player-mini" data-playing={playing || undefined}>
+          <button type="button" onClick={open} aria-label={`${pl.openPlayer}: ${title}`} aria-haspopup="dialog" className="player-mini__open">
+            <span className="player-mini__art" aria-hidden>
+              {photo ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={photo} alt="" />
+              ) : (
+                <span className="player-mini__art-fallback" />
+              )}
+              <span className="player-mini__eq">
+                <i />
+                <i />
+                <i />
+              </span>
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className={noVoice ? "player-mini__note" : "player-mini__eyebrow"}>
+                {noVoice ? labels.noVoice : eyebrow}
+                {active && cues.length > 0 && !noVoice && (
+                  <span className="player-mini__count">
+                    {index + 1} / {cues.length}
+                  </span>
+                )}
+              </span>
+              <span className="player-mini__title">{title}</span>
+            </span>
+            <svg viewBox="0 0 24 24" className="player-mini__chevron" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M6 15l6-6 6 6" />
+            </svg>
           </button>
+          {noVoice ? (
+            <button type="button" onClick={open} aria-label={pl.transcript} className="player-mini__play player-mini__play--text">
+              <TextIcon />
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => readAloud.toggle()}
+              aria-label={playing ? labels.pause : labels.listen}
+              aria-pressed={playing}
+              className="player-mini__play"
+            >
+              <PlayPauseIcon playing={playing} />
+            </button>
+          )}
+          {!noVoice && (
+            <span
+              className="player-mini__progress"
+              role="progressbar"
+              aria-label={eyebrow}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(progress * 100)}
+            >
+              <span style={{ transform: `scaleX(${progress})` }} />
+            </span>
+          )}
         </div>
         {children}
       </div>
     </div>
+  );
+}
+
+/** Play and pause glyphs cross-fade and scale (transform/opacity only). */
+export function PlayPauseIcon({ playing, className = "h-6 w-6" }: { playing: boolean; className?: string }) {
+  return (
+    <span className={`player-pp ${className}`} data-playing={playing || undefined} aria-hidden>
+      <svg viewBox="0 0 24 24" fill="currentColor" className="player-pp__play">
+        <path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" />
+      </svg>
+      <svg viewBox="0 0 24 24" fill="currentColor" className="player-pp__pause">
+        <rect x="6.5" y="5" width="4" height="14" rx="1.2" />
+        <rect x="13.5" y="5" width="4" height="14" rx="1.2" />
+      </svg>
+    </span>
+  );
+}
+
+function TextIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+      <path d="M5 6h14M5 10.5h14M5 15h9M5 19.5h6" />
+    </svg>
   );
 }

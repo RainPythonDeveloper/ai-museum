@@ -13,7 +13,9 @@ export type KioskAction =
   | { type: "story" } // toggle the story; in the overview it opens the selected exhibit
   | { type: "lang"; lang?: Lang } // no lang = next in kk → ru → en
   | { type: "quiz"; answer: "yes" | "no" }
-  | { type: "hideToast"; seq: number };
+  | { type: "hideToast"; seq: number }
+  // Attract mode starts or ends: back to the overview, no toast, story closed (the next visitor starts fresh).
+  | { type: "reset"; index?: number; lang?: Lang };
 
 export type KioskState = {
   view: "overview" | "exhibit";
@@ -108,6 +110,10 @@ export function kioskReducer(s: KioskState, a: KioskAction): KioskState {
       return { ...s, ...toast(a.answer === "yes" ? "quizUp" : "quizDown") };
     case "hideToast":
       return s.toast?.seq === a.seq ? { ...s, toast: null } : s;
+    case "reset": {
+      const index = s.count === 0 ? 0 : Math.min(Math.max(0, a.index ?? s.index), s.count - 1);
+      return { ...s, view: "overview", story: false, index, lang: a.lang ?? s.lang, toast: null };
+    }
   }
 }
 
