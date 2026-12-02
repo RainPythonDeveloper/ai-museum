@@ -56,6 +56,12 @@ src/app/                      routes only: parse input, call src/lib, render. No
   api/exhibits/[id]/route.ts  GET one, DELETE
   media/[...path]/route.ts    serves storage/uploads safely
   kiosk/page.tsx              /kiosk       touchless gesture kiosk for a big screen (extra)
+  scan/page.tsx               /scan        phone wizard "exhibit in 60 seconds" (brief 3.1, PLAN 4.1)
+  api/scan/extract/route.ts   POST card image → verbatim transcript + fields backed by snippets
+  api/scan/suggest/route.ts   POST exhibit photo → AI keywords (suggestions only)
+  api/scan/translate/route.ts POST text → the other two of kk/ru/en (machine_translation)
+  api/scan/publish/route.ts   POST wizard result → exhibit + photo + card scan
+  api/scan/opencv/route.ts    GET OpenCV.js from node_modules, loaded lazily by the wizard
 
 src/components/               React components grouped by feature; "use client" where interactive
   admin/                      NewExhibitForm, DeleteExhibitButton
@@ -65,6 +71,7 @@ src/components/               React components grouped by feature; "use client" 
   i18n/                       LangSwitcher
   qr/                         KazakhQrLabel (styled QR, decoded back with jsQR to verify)
   kiosk/                      Kiosk (gesture kiosk UI), useHandTracking (webcam + MediaPipe loop)
+  scan/                       ScanWizard + PhotoStep, CardStep, ReviewStep, TranslateStep, ui (shared bits)
 
 src/lib/                      domain logic, no React; every module has a *.test.ts next to it
   result.ts                   Result<T, E> for expected failures
@@ -98,6 +105,20 @@ src/lib/                      domain logic, no React; every module has a *.test.
   gestures/recognizer.ts      lazy MediaPipe GestureRecognizer (GPU → CPU fallback), pinned wasm/model URLs
   gestures/draw.ts            hand skeleton on the camera preview
   gestures/labels.ts          kiosk UI strings kk/ru/en (kept out of the shared dict to avoid merge conflicts)
+  cv/quality.ts               sharpness/exposure thresholds → "переснимите: размыто / темно / пересвет"
+  cv/quad.ts                  card corner ordering, warp size, plausibility (pure)
+  cv/phash.ts                 dHash + Hamming distance for the duplicate warning (pure)
+  cv/opencv-ops.ts            OpenCV.js ops (cv passed in): Laplacian, card contour → warp → adaptive threshold, 9×8 thumb.
+                              Tested against the real WASM build in Node
+  cv/load-opencv.ts           lazy browser loader for /api/scan/opencv; cv/browser-image.ts: File/URL ↔ RGBA ↔ Blob
+  scan/json-chat.ts           JsonChat seam (prompt + image → JSON text) so tests stub the model
+  scan/providers.ts           OpenAI strict JSON schema; NVIDIA VL fallback for reading cards (server-only)
+  scan/extraction.ts          card fields; each field's snippet must be in the model's transcript, else dropped
+  scan/suggest.ts             photo → object type / material / tags (never facts until the curator accepts)
+  scan/translate.ts           kk/ru/en translation with a fixed target set
+  scan/compose.ts             reviewed fields → the description the guide reads (client-safe)
+  scan/publish.ts             validation of the final form → NewExhibit (curator text + labelled translations)
+  scan/http.ts                image → data URL, errors → readable responses (names the missing env var)
 
 src/test/
   helpers.ts                  createTestDb, useTempDir, FAKE_FILES, newExhibit, curatorForm
@@ -109,7 +130,7 @@ src/test/
 | Area | Branch | Files |
 |---|---|---|
 | Core: storage, card, admin, QR | `main` (done) | `src/lib/{db,exhibits,storage,qr,config,i18n}/**`, `src/app/{e,admin,api/exhibits,media}/**`, `src/components/{admin,exhibit,qr,i18n}/**` |
-| Digitization from phone + OpenCV | `feat/scan` | `src/app/scan/**`, `src/app/api/scan/**`, `src/lib/cv/**`, `src/components/scan/**` |
+| Digitization from phone + OpenCV | `feat/scan` | `src/app/scan/**`, `src/app/api/scan/**`, `src/lib/cv/**`, `src/lib/scan/**`, `src/components/scan/**` |
 | Gesture kiosk (MediaPipe) | `feat/kiosk` | `src/app/kiosk/**`, `src/lib/gestures/**`, `src/components/kiosk/**` |
 | AI guide: story, chat, quote check, eval, age | `feat/guide` | `src/lib/guide/**`, `src/lib/ai/**`, `src/app/api/guide/**`, `src/components/guide/**`, `scripts/eval.mjs` |
 | Voice: ElevenLabs narration + cache, voice questions | `feat/voice` | `src/lib/voice/**`, `src/app/api/tts/**`, `src/app/api/stt/**`, `src/components/voice/**` |
