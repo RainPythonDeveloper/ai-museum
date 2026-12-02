@@ -14,13 +14,14 @@ export type KioskAction =
   | { type: "overview" }
   | { type: "back" } // close the story if open, else go to the overview
   | { type: "story" } // toggle the story; in the overview it opens the selected exhibit
+  | { type: "journey" } // exhibit ⇄ its journey through time (the kiosk only sends it when one exists)
   | { type: "lang"; lang?: Lang } // no lang = next in kk → ru → en
   | { type: "quiz"; answer: "yes" | "no" }
   | { type: "hideToast"; seq: number };
 
 export type KioskState = {
-  /** attract = idle slideshow, overview = gallery, exhibit = one exhibit full screen. */
-  view: "attract" | "overview" | "exhibit";
+  /** attract = idle slideshow, overview = gallery, exhibit = one exhibit, journey = its journey through time. */
+  view: "attract" | "overview" | "exhibit" | "journey";
   index: number;
   count: number;
   lang: Lang;
@@ -67,6 +68,11 @@ export function actionForKey(key: string): KioskAction | null {
     case "l":
     case "L":
       return { type: "lang" };
+    case "j":
+    case "J":
+    case "t":
+    case "T":
+      return { type: "journey" };
     case "1":
       return { type: "lang", lang: "kk" };
     case "2":
@@ -89,6 +95,7 @@ export function kioskReducer(s: KioskState, a: KioskAction): KioskState {
     case "prev": {
       if (s.count === 0) return s;
       if (s.view === "attract") return kioskReducer(s, { type: "wake" });
+      if (s.view === "journey") return s; // inside a journey, next/prev move between eras (handled by the scene)
       const step = a.type === "next" ? 1 : -1;
       return { ...s, index: (s.index + step + s.count) % s.count, story: false, ...toast(a.type) };
     }
@@ -111,12 +118,17 @@ export function kioskReducer(s: KioskState, a: KioskAction): KioskState {
       return { ...s, view: "overview", story: false, ...toast("overview") };
     case "back":
       if (s.view === "attract") return s;
+      if (s.view === "journey") return { ...s, view: "exhibit" };
       if (s.story) return { ...s, story: false, ...toast("storyClose") };
       return kioskReducer(s, { type: "overview" });
     case "story":
       if (s.view === "attract") return kioskReducer(s, { type: "wake" });
       if (s.view === "overview") return kioskReducer(s, { type: "open" });
+      if (s.view === "journey") return s;
       return { ...s, story: !s.story, ...toast(s.story ? "storyClose" : "storyOpen") };
+    case "journey":
+      if (s.count === 0 || s.view === "attract") return s;
+      return { ...s, view: s.view === "journey" ? "exhibit" : "journey", story: false, toast: null };
     case "lang":
       return { ...s, lang: a.lang ?? nextLang(s.lang), ...toast("lang") };
     case "quiz":

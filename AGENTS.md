@@ -40,9 +40,12 @@ docs/
   PLAN.md                     plan, priorities, timeline
   CLAUDE_CODE_LOG.md          Claude Code contributions and corrections (scored, 20 pts)
 data/exhibits/<id>/           demo exhibits: exhibit.json + photo. Format: data/exhibits/README.md
+data/journeys/<id>.json       journey through time per exhibit (eras, scenes, hotspots, captions kk/ru/en + sources)
+public/journeys/<id>/         its photos from Wikimedia Commons (free licences), downloaded by scripts/build-journeys.mjs
 scripts/
   build-demo-data.mjs         one-time builder of data/exhibits from Wikipedia/Commons
   check-keys.mjs              API key check
+  build-journeys.mjs          downloads journey photos (Commons or Openverse) and fills author/licence/date/source from their APIs
 storage/                      runtime data, gitignored: museum.db, uploads/<exhibit id>/…
 
 src/app/                      routes only: parse input, call src/lib, render. No SQL or business rules here
@@ -72,6 +75,7 @@ src/components/               React components grouped by feature; "use client" 
   kiosk/                      Kiosk (orchestrator: hand → cursor/pinch/gestures → reducer), useHandTracking (webcam + MediaPipe loop),
                               AttractScreen, Gallery (3D cover flow), ExhibitScene (hero + story sheet), KioskChrome (TopBar, HudPill,
                               GestureDock, CameraBadge), HandCursor, kiosk-ui.ts (shared springs, glass styles, component contracts)
+  kiosk/journey/              JourneyScene (immersive journey through time: eras, walk-in hotspots, parallax), TimeDial + YearCounter
   scan/                       ScanWizard + PhotoStep, CardStep, ReviewStep, TranslateStep, ui (shared bits)
 
 src/lib/                      domain logic, no React; every module has a *.test.ts next to it
@@ -109,6 +113,9 @@ src/lib/                      domain logic, no React; every module has a *.test.
   gestures/recognizer.ts      lazy MediaPipe GestureRecognizer (GPU → CPU fallback), pinned wasm/model URLs
   gestures/draw.ts            hand skeleton on the camera preview
   gestures/labels.ts          kiosk UI strings kk/ru/en (kept out of the shared dict to avoid merge conflicts)
+  journey/schema.ts           journey through time: eras → scenes → hotspots (zod), credits filled from Commons
+  journey/load.ts             loadJourneys(): validates data/journeys/*.json, requires every photo on disk
+  journey/timeline.ts         timeline scrub / fling across eras, year labels (c. 1910, BC)
   cv/quality.ts               sharpness/exposure thresholds → "переснимите: размыто / темно / пересвет"
   cv/quad.ts                  card corner ordering, warp size, plausibility (pure)
   cv/phash.ts                 dHash + Hamming distance for the duplicate warning (pure)
@@ -135,7 +142,7 @@ src/test/
 |---|---|---|
 | Core: storage, card, admin, QR | `main` (done) | `src/lib/{db,exhibits,storage,qr,config,i18n}/**`, `src/app/{e,admin,api/exhibits,media}/**`, `src/components/{admin,exhibit,qr,i18n}/**` |
 | Digitization from phone + OpenCV | `feat/scan` | `src/app/scan/**`, `src/app/api/scan/**`, `src/lib/cv/**`, `src/lib/scan/**`, `src/components/scan/**` |
-| Gesture kiosk (MediaPipe) | `feat/kiosk` | `src/app/kiosk/**`, `src/lib/gestures/**`, `src/components/kiosk/**` |
+| Gesture kiosk (MediaPipe) + journey through time | `feat/kiosk*` | `src/app/kiosk/**`, `src/lib/gestures/**`, `src/lib/journey/**`, `src/components/kiosk/**`, `data/journeys/**`, `public/journeys/**`, `scripts/build-journeys.mjs` |
 | AI guide: story, chat, quote check, eval, age | `feat/guide` | `src/lib/guide/**`, `src/lib/ai/**`, `src/app/api/guide/**`, `src/components/guide/**`, `scripts/eval.mjs` |
 | Voice: ElevenLabs narration + cache, voice questions | `feat/voice` | `src/lib/voice/**`, `src/app/api/tts/**`, `src/app/api/stt/**`, `src/components/voice/**` |
 | 3D/AR viewer, 360° embed, quiz | `feat/media` | `src/lib/quiz/**`, `src/components/media/**`, `src/app/api/quiz/**` |

@@ -130,3 +130,33 @@ describe("attract screen and gallery focus", () => {
     expect(apply(gallery, { type: "goto", index: 2 }).view).toBe("overview");
   });
 });
+
+describe("journey through time", () => {
+  const exhibit = apply(initialKioskState(3, "ru"), { type: "wake" }, { type: "open", index: 1 }, { type: "story" });
+
+  it("opens from an exhibit (closing the story) and toggles back", () => {
+    const j = apply(exhibit, { type: "journey" });
+    expect(j).toMatchObject({ view: "journey", index: 1, story: false });
+    expect(apply(j, { type: "journey" }).view).toBe("exhibit");
+  });
+
+  it("back leaves the journey to its exhibit; next/prev and story belong to the journey scene", () => {
+    const j = apply(exhibit, { type: "journey" });
+    expect(apply(j, { type: "back" })).toMatchObject({ view: "exhibit", index: 1 });
+    expect(apply(j, { type: "next" })).toBe(j);
+    expect(apply(j, { type: "prev" })).toBe(j);
+    expect(apply(j, { type: "story" })).toBe(j);
+  });
+
+  it("idles back to the attract screen and ignores the journey key there", () => {
+    const j = apply(exhibit, { type: "journey" });
+    expect(apply(j, { type: "sleep" }).view).toBe("attract");
+    const idle = initialKioskState(3, "ru");
+    expect(apply(idle, { type: "journey" })).toBe(idle);
+  });
+
+  it("J or T opens it from the keyboard", () => {
+    expect(actionForKey("j")).toEqual({ type: "journey" });
+    expect(actionForKey("T")).toEqual({ type: "journey" });
+  });
+});

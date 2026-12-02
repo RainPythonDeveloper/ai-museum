@@ -1,0 +1,270 @@
+{
+  "exhibitId": "eastern-bath",
+  "captionsBy": "ai",
+  "eras": [
+    {
+      "id": "album-1872",
+      "year": 1872,
+      "circa": true,
+      "name": {
+        "kk": "Түркістан альбомы",
+        "ru": "Туркестанский альбом",
+        "en": "Turkestan Album"
+      },
+      "summary": {
+        "kk": "XX ғасырдың басына дейін монша ортағасырлық қаланың тығыз тұрғын үйлерінің ортасында тұрды. Бұл — 1865–1872 жылдардағы Түркістан қаласы; моншаның өзі суреттерде белгіленбеген.",
+        "ru": "До начала XX века баня стояла среди плотной жилой застройки средневекового города. Это Туркестан в 1865–1872 годах; сама баня на снимках не обозначена.",
+        "en": "Until the early 20th century the bath stood amid the dense housing of the medieval city. This is Turkestan in 1865–1872; the bath itself is not identified in these photos."
+      },
+      "sources": [
+        "https://ru.wikipedia.org/wiki/%D0%91%D0%B0%D0%BD%D1%8F_%D0%B2%D0%BE%D1%81%D1%82%D0%BE%D1%87%D0%BD%D0%B0%D1%8F_(%D0%A2%D1%83%D1%80%D0%BA%D0%B5%D1%81%D1%82%D0%B0%D0%BD)",
+        "https://commons.wikimedia.org/wiki/File:Syr_Darya_Oblast._City_of_Turkestan._Bazaar_Bashi,_a_Section_of_the_City_WDL10956.png",
+        "https://commons.wikimedia.org/wiki/File:Syr_Darya_Oblast._City_of_Turkestan._Khodzhalik,_a_Section_of_the_City_WDL10957.png"
+      ],
+      "scenes": [
+        {
+          "id": "bazaar-bashi",
+          "commonsFile": "Syr Darya Oblast. City of Turkestan. Bazaar Bashi, a Section of the City WDL10956.png",
+          "title": {
+            "kk": "Базар басы",
+            "ru": "Базар-баши",
+            "en": "Bazaar Bashi"
+          },
+          "caption": {
+            "kk": "Түркістан қаласының Базар басы бөлігі: жалпақ шатырлы саз және кірпіш үйлер бір-біріне тығыз жабысып тұр.",
+            "ru": "Базар-баши, часть города Туркестана: плоскокровельные дома из глины и кирпича тесно прижаты друг к другу.",
+            "en": "Bazaar Bashi, a section of the city of Turkestan: flat-roofed houses of clay and brick packed tightly together."
+          },
+          "focus": {
+            "x": 0.5,
+            "y": 0.45
+          },
+          "hotspots": [
+            {
+              "x": 0.62,
+              "y": 0.31,
+              "to": "khodzhalik",
+              "label": {
+                "kk": "Қаланың ішіне",
+                "ru": "Дальше в город",
+                "en": "Further into the city"
+              }
+            }
+          ],
+          "image": {
+            "src": "/journeys/eastern-bath/album-1872-bazaar-bashi.jpg",
+            "width": 1920,
+            "height": 1518,
+            "author": "Kun, Aleksandr L., 1840-1888",
+            "license": "Public domain",
+            "licenseUrl": null,
+            "source": "https://commons.wikimedia.org/wiki/File:Syr_Darya_Oblast._City_of_Turkestan._Bazaar_Bashi,_a_Section_of_the_City_WDL10956.png",
+            "date": "1865–1872"
+          }
+        },
+        {
+          "id": "khodzhalik",
+          "commonsFile": "Syr Darya Oblast. City of Turkestan. Khodzhalik, a Section of the City WDL10957.png",
+          "title": {
+            "kk": "Қожалық",
+            "ru": "Ходжалык",
+            "en": "Khodzhalik"
+          },
+          "caption": {
+            "kk": "Түркістан қаласының Қожалық бөлігі, «Түркістан альбомы» үшін түсірілген. Commons авторы ретінде Александр Кунды атайды.",
+            "ru": "Ходжалык, часть города Туркестана, снимок для «Туркестанского альбома». Commons указывает автором Александра Куна.",
+            "en": "Khodzhalik, a section of the city of Turkestan, photographed for the Turkestan Album. Commons credits Aleksandr L. Kun."
+          },
+          "focus": {
+            "x": 0.55,
+            "y": 0.68
+          },
+          "image": {
+            "src": "/journeys/eastern-bath/album-1872-khodzhalik.jpg",
+            "width": 1920,
+            "height": 1511,
+            "author": "Kun, Aleksandr L., 1840-1888",
+            "license": "Public domain",
+            "licenseUrl": null,
+            "source": "https://commons.wikimedia.org/wiki/File:Syr_Darya_Oblast._City_of_Turkestan._Khodzhalik,_a_Section_of_the_City_WDL10957.png",
+            "date": "1865–1872"
+          }
+        }
+      ]
+    },
+    {
+      "id": "five-domes-2007",
+      "year": 2007,
+      "name": {
+        "kk": "Бес күмбез",
+        "ru": "Пять куполов",
+        "en": "Five domes"
+      },
+      "summary": {
+        "kk": "Монша 1580–1590 жж. Абдулла хан тұсында зияратшыларға арналып салынған. Жергілікті халық оны 1975 жылға дейін монша ретінде пайдаланды, 1979 жылы мұражай болды.",
+        "ru": "Баня построена, предположительно, в 1580–1590 годах при Абдулла-хане для паломников. До 1975 года ею пользовались местные жители, в 1979 году она стала музеем.",
+        "en": "The bath was built for pilgrims, probably in 1580–1590 under Abdullah Khan. Local people used it until 1975; in 1979 it became a museum."
+      },
+      "sources": [
+        "https://kk.wikipedia.org/wiki/%D0%A8%D1%8B%D2%93%D1%8B%D1%81_%D0%BC%D0%BE%D0%BD%D1%88%D0%B0%D1%81%D1%8B_(%D0%A2%D2%AF%D1%80%D0%BA%D1%96%D1%81%D1%82%D0%B0%D0%BD)",
+        "https://ru.wikipedia.org/wiki/%D0%91%D0%B0%D0%BD%D1%8F_%D0%B2%D0%BE%D1%81%D1%82%D0%BE%D1%87%D0%BD%D0%B0%D1%8F_(%D0%A2%D1%83%D1%80%D0%BA%D0%B5%D1%81%D1%82%D0%B0%D0%BD)"
+      ],
+      "scenes": [
+        {
+          "id": "domes",
+          "commonsFile": "Баня восточная, XVI-XVIII вв. Город Туркестан.jpg",
+          "title": {
+            "kk": "Күмбездер",
+            "ru": "Купола",
+            "en": "The domes"
+          },
+          "caption": {
+            "kk": "Мұндай моншалар ыстықты ұзақ сақтау үшін жартылай жерге көміліп салынған, сондықтан қарапайым кірпіш қабырғалардың үстінен тек күмбездері көрінеді.",
+            "ru": "Полуподземная постройка из жжёного кирпича: над простыми стенами без украшений видна лишь группа куполов.",
+            "en": "Built half underground to hold the heat, the bath shows only its group of domes above plain brick walls."
+          },
+          "focus": {
+            "x": 0.38,
+            "y": 0.52
+          },
+          "image": {
+            "src": "/journeys/eastern-bath/five-domes-2007-domes.jpg",
+            "width": 1920,
+            "height": 1440,
+            "author": "Yuriy75",
+            "license": "CC BY-SA 3.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+            "source": "https://commons.wikimedia.org/wiki/File:%D0%91%D0%B0%D0%BD%D1%8F_%D0%B2%D0%BE%D1%81%D1%82%D0%BE%D1%87%D0%BD%D0%B0%D1%8F,_XVI-XVIII_%D0%B2%D0%B2._%D0%93%D0%BE%D1%80%D0%BE%D0%B4_%D0%A2%D1%83%D1%80%D0%BA%D0%B5%D1%81%D1%82%D0%B0%D0%BD.jpg",
+            "date": "2007"
+          }
+        }
+      ]
+    },
+    {
+      "id": "today",
+      "year": 2025,
+      "name": {
+        "kk": "Бүгін",
+        "ru": "Сегодня",
+        "en": "Today"
+      },
+      "summary": {
+        "kk": "Бүгін монша — мұражай. Ол тоғыз бөлмеден тұрады, ал орталық жуыну бөлмесі «миан сарай» сегіз бұрышты.",
+        "ru": "Сегодня баня — музей. В ней девять помещений; главный моечный зал восьмигранный, с восьмигранной суфой в центре.",
+        "en": "Today the bath is a museum. It has nine rooms; the main washing hall is octagonal, with an octagonal platform (suffa) in the centre."
+      },
+      "sources": [
+        "https://ru.wikipedia.org/wiki/%D0%91%D0%B0%D0%BD%D1%8F_%D0%B2%D0%BE%D1%81%D1%82%D0%BE%D1%87%D0%BD%D0%B0%D1%8F_(%D0%A2%D1%83%D1%80%D0%BA%D0%B5%D1%81%D1%82%D0%B0%D0%BD)",
+        "https://kk.wikipedia.org/wiki/%D0%A8%D1%8B%D2%93%D1%8B%D1%81_%D0%BC%D0%BE%D0%BD%D1%88%D0%B0%D1%81%D1%8B_(%D0%A2%D2%AF%D1%80%D0%BA%D1%96%D1%81%D1%82%D0%B0%D0%BD)"
+      ],
+      "scenes": [
+        {
+          "id": "main-hall",
+          "commonsFile": "Oriental Bath Turkestan.jpg",
+          "title": {
+            "kk": "Миан сарай",
+            "ru": "Главный зал",
+            "en": "Main hall"
+          },
+          "caption": {
+            "kk": "Сегіз бұрышты орталық жуыну бөлмесі. Ортадағы суфаның астында ротонда болған: жылу одан еден астындағы арналар арқылы басқа бөлмелерге тараған.",
+            "ru": "Восьмигранный главный моечный зал. Под его суфой была ротонда, откуда тепло по радиальным каналам под полом шло в другие помещения.",
+            "en": "The octagonal main washing hall. Under its suffa lay a rotunda from which heat flowed through radial channels under the floors to the other rooms."
+          },
+          "focus": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "hotspots": [
+            {
+              "x": 0.52,
+              "y": 0.64,
+              "to": "suffa",
+              "label": {
+                "kk": "Сегіз қырлы суфа",
+                "ru": "Восьмигранная суфа",
+                "en": "Octagonal suffa"
+              }
+            },
+            {
+              "x": 0.8,
+              "y": 0.4,
+              "to": "vaults",
+              "label": {
+                "kk": "Күмбезді бөлмелер",
+                "ru": "Сводчатые залы",
+                "en": "Vaulted rooms"
+              }
+            }
+          ],
+          "image": {
+            "src": "/journeys/eastern-bath/today-main-hall.jpg",
+            "width": 1920,
+            "height": 1281,
+            "author": "Mheidegger",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+            "source": "https://commons.wikimedia.org/wiki/File:Oriental_Bath_Turkestan.jpg",
+            "date": "2025"
+          }
+        },
+        {
+          "id": "suffa",
+          "commonsFile": "Turkish bath, Turkestan.jpg",
+          "title": {
+            "kk": "Орталық суфа",
+            "ru": "Центральная суфа",
+            "en": "Central suffa"
+          },
+          "caption": {
+            "kk": "Суфалар мен едендер мәрмәр тақталармен қапталған. Бүгін суфаның үстінде мыс ыдыстар қойылған.",
+            "ru": "Суфы и полы облицованы мраморными плитами. Сегодня на суфе выставлены медные тазы и котлы.",
+            "en": "The suffas and floors are faced with marble slabs. Today copper basins and cauldrons are displayed on the suffa."
+          },
+          "focus": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "image": {
+            "src": "/journeys/eastern-bath/today-suffa.jpg",
+            "width": 1920,
+            "height": 1440,
+            "author": "Davide Mauro",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+            "source": "https://commons.wikimedia.org/wiki/File:Turkish_bath,_Turkestan.jpg",
+            "date": "2019"
+          }
+        },
+        {
+          "id": "vaults",
+          "commonsFile": "Kazakhstan P9150441 028 (39366411464).jpg",
+          "title": {
+            "kk": "Кірпіш күмбездер",
+            "ru": "Кирпичные своды",
+            "en": "Brick vaults"
+          },
+          "caption": {
+            "kk": "Аркалар мен күмбезді төбелер күйдірілген шаршы кірпіштен қаланған. Ішкі қабырғалар бұрын сыланған, қазір кірпіш қаландысы ашық көрсетіледі.",
+            "ru": "Арки и своды сложены из жжёного квадратного кирпича. Интерьер был отштукатурен, сейчас кладка экспонируется открытой.",
+            "en": "Arches and vaults of fired square brick. The interior was once plastered; today the brickwork is left on show."
+          },
+          "focus": {
+            "x": 0.62,
+            "y": 0.4
+          },
+          "image": {
+            "src": "/journeys/eastern-bath/today-vaults.jpg",
+            "width": 1920,
+            "height": 1080,
+            "author": "t_y_l",
+            "license": "CC BY-SA 2.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+            "source": "https://commons.wikimedia.org/wiki/File:Kazakhstan_P9150441_028_(39366411464).jpg",
+            "date": "2018"
+          }
+        }
+      ]
+    }
+  ]
+}
