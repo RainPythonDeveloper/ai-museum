@@ -74,10 +74,20 @@ export function namesIn(text: string): string[] {
  * appear in its quote, compared by the first letters so case endings still match
  * (Түркістан/Түркістанда, Тамерлан/Тамерлана). Across languages names are transliterated, so the
  * check is skipped there.
+ *
+ * Names from the exhibit's own title are allowed without the quote: museum texts often refer to
+ * the subject by a pronoun ("Он умер в 1166"), and the visitor is looking at that subject. Compared
+ * by 4 letters because titles are inflected ("Мавзолей Ходжи Ахмеда Ясави" → "Ходжа Ахмед Ясави").
  */
-export function namesSupported(claim: GuideClaim): boolean {
+const SUBJECT_STEM = 4;
+export function namesSupported(claim: GuideClaim, subject = ""): boolean {
   const quote = lower(claim.quote);
-  return namesIn(claim.text).every((name) => quote.includes(lower(name).slice(0, STEM)));
+  const subjectWords = (lower(subject).match(WORD) ?? []).filter((w) => w.length >= SUBJECT_STEM);
+  const inSubject = (name: string) => {
+    const stem = lower(name).slice(0, SUBJECT_STEM);
+    return stem.length >= SUBJECT_STEM && subjectWords.some((w) => w.startsWith(stem));
+  };
+  return namesIn(claim.text).every((name) => quote.includes(lower(name).slice(0, STEM)) || inSubject(name));
 }
 
 const ELLIPSIS = /\s*(?:\.\.\.|…)\s*/;
@@ -137,11 +147,12 @@ export function filterAnswer(
   mode: GuideMode,
   sameLanguage = false,
   onDrop?: (claim: GuideClaim, reason: DropReason) => void,
+  subject = "",
 ): GuideAnswer {
   const { supported, rejected } = verifyQuotes(model.claims, source);
   for (const r of rejected) onDrop?.(r.claim, r.reason);
   const kept = supported.filter((c) => {
-    const reason = !numbersSupported(c) ? "number_not_in_quote" : sameLanguage && !namesSupported(c) ? "name_not_in_quote" : null;
+    const reason = !numbersSupported(c) ? "number_not_in_quote" : sameLanguage && !namesSupported(c, subject) ? "name_not_in_quote" : null;
     if (reason) onDrop?.(c, reason);
     return !reason;
   });
@@ -190,5 +201,5 @@ export async function askGuide(
     schemaName: "guide_answer",
     schema: GUIDE_SCHEMA,
   });
-  return filterAnswer(parseGuideResponse(raw), source.description, request.lang, request.mode, request.lang === source.lang, onDrop);
+  return filterAnswer(parseGuideResponse(raw), source.description, request.lang, request.mode, request.lang === source.lang, onDrop, source.name);
 }

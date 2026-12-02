@@ -117,6 +117,27 @@ describe("namesSupported", () => {
     ).toBe(false);
   });
 
+  it("allows the exhibit's own name when the quote uses a pronoun (real false refusal: «Он умер в 1166»)", () => {
+    const claim = { text: "Ходжа Ахмед Ясави умер в 1166 году.", quote: "Он умер в 1166 (67) и был похоронен" };
+    expect(namesSupported(claim)).toBe(false);
+    expect(namesSupported(claim, "Мавзолей Ходжи Ахмеда Ясави")).toBe(true);
+    const source = "Он умер в 1166 (67) и был похоронен с большой честью в маленьком мавзолее.";
+    const model = { claims: [claim], notInSource: false };
+    expect(filterAnswer(model, source, "ru", "ask", true, undefined, "Мавзолей Ходжи Ахмеда Ясави").kind).toBe("answer");
+  });
+
+  it("still rejects a foreign name even with the subject's title known", () => {
+    expect(
+      namesSupported(
+        {
+          text: "Бұл жерге Қожа Ахмет Ясауи және оның ұстазы Арыстанбаб жерленген.",
+          quote: "Қожа Ахмет Ясауи дүние салғаннан кейін халықтың көп жиылуымен өзіне арнап соғылған кішкене мазарға жерленеді",
+        },
+        "Қожа Ахмет Ясауи кесенесі",
+      ),
+    ).toBe(false);
+  });
+
   it("is applied only when the answer is in the source's language", () => {
     const model = { claims: [{ text: "It was built by Timur in Turkistan.", quote: "Түркістан қаласында орналасқан" }], notInSource: false };
     expect(filterAnswer(model, SOURCE_KK, "en", "story", false).kind).toBe("answer");

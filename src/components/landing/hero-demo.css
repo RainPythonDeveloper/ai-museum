@@ -130,7 +130,6 @@
   .hd-label__band {
     width: 180px;
     height: 10px;
-    background: url("/ornament.svg") repeat-x center / auto 100%;
   }
 
   .hd-label__title {

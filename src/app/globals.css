@@ -931,8 +931,6 @@ html[data-reading-size="xl"] { --card-reading-size: 22.5px; }
   position: absolute;
   inset: 0 0 auto 0;
   height: 14px;
-  background: url("/ornament.svg") repeat-x;
-  background-size: auto 100%;
   opacity: 0.5;
 }
 @media (min-width: 768px) {
