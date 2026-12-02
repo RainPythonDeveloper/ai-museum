@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Third-party agent skills installed with `npx skills add` (not app code).
     ".agents/**",
+    // Vendored stageshow kit (MIT, copied unmodified from the skill); its own style trips the React Compiler rules.
+    "src/components/stageshow/**",
   ]),
 ]);
 
