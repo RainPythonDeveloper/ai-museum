@@ -1,0 +1,55 @@
+# Deploy to AlemPlus (alem.ai GitLab): every push to `main` builds the Docker image and
+# triggers the platform's deploy pipeline. Site: https://azhensio-hackathonaza.gitlabapp.alem.ai
+#
+# GitLab → Settings → CI/CD → Variables (masked):
+#   CONTAINER_REGISTRY_USER, CONTAINER_REGISTRY_PASSWORD  — GitLab login (already used by this project)
+#   OPENAI_API_KEY, ELEVENLABS_API_KEY, NVIDIA_API_KEY     — optional; without them AI features show
+#                                                           a clear "key missing" message
+image: docker:latest
+
+services:
+  - docker:dind
+
+variables:
+  DOCKER_IMAGE: $CI_REGISTRY_IMAGE
+
+stages:
+  - build
+  - deploy
+
+build_image:
+  stage: build
+  only:
+    - main
+  script:
+    - echo "$CONTAINER_REGISTRY_PASSWORD" | docker login -u "$CONTAINER_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+    - docker build -t "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA" .
+    - docker push "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA"
+
+deploy:
+  image: alpine
+  stage: deploy
+  only:
+    - main
+  needs: ["build_image"]
+  services: []
+  script:
+    - apk add --no-cache curl
+    - |
+      echo "Triggering AlemPlus deploy pipeline..."
+
+      curl -X POST \
+        --fail \
+        -F "token=$ROOT_DEPLOY_TRIGGER_TOKEN" \
+        -F "ref=master" \
+        -F "variables[DEPLOYMENT_TAG]=$CI_COMMIT_SHORT_SHA" \
+        -F "variables[DEPLOYMENT_NAME]=$CI_PROJECT_PATH" \
+        -F "variables[DEPLOYMENT_LOGS_USER]=$CONTAINER_REGISTRY_USER" \
+        -F "variables[DEPLOYMENT_LOGS_PASSWORD]=$CONTAINER_REGISTRY_PASSWORD" \
+        -F "variables[PUBLIC_BASE_URL]=https://azhensio-hackathonaza.gitlabapp.alem.ai" \
+        -F "variables[OPENAI_API_KEY]=$OPENAI_API_KEY" \
+        -F "variables[OPENAI_MODEL]=${OPENAI_MODEL:-gpt-4.1-mini}" \
+        -F "variables[ELEVENLABS_API_KEY]=$ELEVENLABS_API_KEY" \
+        -F "variables[ELEVENLABS_MODEL]=eleven_v3" \
+        -F "variables[NVIDIA_API_KEY]=$NVIDIA_API_KEY" \
+        https://$CI_SERVER_HOST/api/v4/projects/$ROOT_DEPLOY_TRIGGER_PROJECT/trigger/pipeline

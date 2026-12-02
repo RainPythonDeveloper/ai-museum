@@ -1,0 +1,12 @@
+node_modules
+.next
+storage
+storage-backup-*
+.env
+.env.*
+!.env.example
+.git
+.claude
+.agents
+skills-lock.json
+*.log

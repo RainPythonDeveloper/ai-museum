@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { headers } from "next/headers";
 import { LangSwitcher } from "@/components/i18n/LangSwitcher";
+import { HeroDemo } from "@/components/landing/HeroDemo";
 import { getDb } from "@/lib/db/app-db";
 import { listExhibits } from "@/lib/exhibits/repository";
 import { EXHIBIT_CATEGORIES, type Exhibit, type ExhibitCategory } from "@/lib/exhibits/types";
@@ -55,7 +56,9 @@ export default async function Home(props: PageProps<"/">) {
                 </a>
               </div>
             </div>
-            {/* slot:hero-demo */}
+            <div className="mx-auto w-full max-w-[440px] lg:mr-0">
+              <HeroDemo lang={lang} />
+            </div>
           </div>
         </div>
       </section>
