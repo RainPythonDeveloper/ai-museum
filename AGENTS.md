@@ -93,7 +93,7 @@ src/components/               React components grouped by feature; "use client" 
   qr/                         KazakhQrLabel (styled QR, decoded back with jsQR to verify)
   kiosk/                      Kiosk (orchestrator: hand → cursor/pinch/gestures → reducer), useHandTracking (webcam + MediaPipe loop),
                               AttractScreen, Gallery (3D cover flow), ExhibitScene (hero + story sheet), KioskChrome (TopBar, HudPill,
-                              GestureDock, CameraBadge), HandCursor, kiosk-ui.ts (shared springs, glass styles, component contracts)
+                              GestureDock, CameraBadge), HandCursor, kiosk-ui.ts (shared springs, glass styles, component contracts), KioskListen (ElevenLabs narration button, only when the audio is ready)
   live/                       LivePortrait (WebGL reveal + parallax, slider fallback), portrait-scene (Three.js, lazy),
                               RevealSlider, CroppedPainting, SpinningText (Magic UI via 21st.dev, MIT)
   kiosk/journey/              JourneyScene (immersive journey through time: eras, walk-in hotspots, parallax), TimeDial + YearCounter
