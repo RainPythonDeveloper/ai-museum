@@ -22,7 +22,9 @@ build_image:
   only:
     - main
   script:
-    - echo "$CONTAINER_REGISTRY_PASSWORD" | docker login -u "$CONTAINER_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+    # Built-in job credentials: always valid for this project's own registry (the stored
+    # CONTAINER_REGISTRY_* login was rejected: "HTTP Basic: Access denied").
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
     - docker build -t "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA" .
     - docker push "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA"
 
