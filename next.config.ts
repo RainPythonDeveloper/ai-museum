@@ -1,9 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  // Every page reads live data from SQLite per request, so we render dynamically
+  // instead of using Cache Components / partial prerendering.
+  cacheComponents: false,
   turbopack: {
     rules: {
       "*.css": {
