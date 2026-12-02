@@ -1,30 +1,19 @@
 import { headers } from "next/headers";
+import { connection } from "next/server";
 import type { Metadata } from "next";
-import { listExhibits } from "@/lib/db";
-import { LANGS, pickLang } from "@/lib/i18n";
-import { mediaUrl } from "@/lib/exhibit-view";
-import type { KioskExhibit } from "./types";
-import { Kiosk } from "./Kiosk";
+import { getDb } from "@/lib/db/app-db";
+import { listExhibits } from "@/lib/exhibits/repository";
+import { pickLang } from "@/lib/i18n/locales";
+import { Kiosk } from "@/components/kiosk/Kiosk";
 
 export const metadata: Metadata = { title: "Gesture kiosk · AI Museum" };
 
-// Touchless kiosk for a large museum screen with a webcam: the server loads published exhibits,
+// Touchless kiosk for a large museum screen with a webcam. The server loads published exhibits;
 // the client runs MediaPipe gesture recognition locally in the browser.
 export default async function KioskPage(props: PageProps<"/kiosk">) {
+  await connection(); // node:sqlite is synchronous: without this the list would be frozen at build time
   const sp = await props.searchParams;
   const lang = pickLang(sp.lang, (await headers()).get("accept-language"));
-  const exhibits: KioskExhibit[] = listExhibits({ status: "published" }).map((ex) => ({
-    id: ex.id,
-    photo: mediaUrl(ex.photo),
-    photoCredit: ex.photoCredit ? [ex.photoCredit, ex.photoLicense].filter(Boolean).join(" · ") : null,
-    era: ex.era,
-    texts: Object.fromEntries(
-      LANGS.flatMap((l) => {
-        const tx = ex.texts[l];
-        return tx ? [[l, { name: tx.name, description: tx.description, machine: tx.origin === "machine_translation" && !tx.verified }]] : [];
-      }),
-    ),
-  }));
-
+  const exhibits = listExhibits(getDb(), { status: "published" });
   return <Kiosk exhibits={exhibits} initialLang={lang} />;
 }

@@ -4,7 +4,7 @@ import type { GestureRecognizer, GestureRecognizerResult } from "@mediapipe/task
 import { createGestureRecognizer, toHandFrame, type Delegate } from "@/lib/gestures/recognizer";
 import { drawHands } from "@/lib/gestures/draw";
 import type { HandFrame } from "@/lib/gestures/interpreter";
-import type { CameraError } from "./strings";
+import type { CameraError } from "@/lib/gestures/labels";
 
 export type TrackingStatus =
   | { state: "loading" }

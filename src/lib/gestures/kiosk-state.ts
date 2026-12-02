@@ -1,0 +1,131 @@
+// Kiosk navigation state and the mapping from gestures / keys to actions. Pure, so it is unit-tested
+// and shared by gesture, keyboard and mouse input.
+import { LANGS, type Lang } from "@/lib/i18n/locales";
+import type { GestureEvent, HoldGesture } from "@/lib/gestures/interpreter";
+import type { ToastKind } from "@/lib/gestures/labels";
+
+export type KioskAction =
+  | { type: "next" }
+  | { type: "prev" }
+  | { type: "open"; index?: number }
+  | { type: "overview" }
+  | { type: "back" } // close the story if open, else go to the overview
+  | { type: "story" } // toggle the story; in the overview it opens the selected exhibit
+  | { type: "lang"; lang?: Lang } // no lang = next in kk → ru → en
+  | { type: "quiz"; answer: "yes" | "no" }
+  | { type: "hideToast"; seq: number };
+
+export type KioskState = {
+  view: "overview" | "exhibit";
+  index: number;
+  count: number;
+  lang: Lang;
+  story: boolean;
+  seq: number;
+  toast: { kind: ToastKind; seq: number } | null;
+};
+
+export function initialKioskState(count: number, lang: Lang): KioskState {
+  return { view: "overview", index: 0, count, lang, story: false, seq: 0, toast: null };
+}
+
+const HOLD_ACTION: Record<HoldGesture, KioskAction> = {
+  Open_Palm: { type: "story" },
+  Victory: { type: "lang" },
+  Closed_Fist: { type: "overview" },
+  Thumb_Up: { type: "quiz", answer: "yes" },
+  Thumb_Down: { type: "quiz", answer: "no" },
+};
+
+/**
+ * Swiping the palm to the left pulls the next exhibit in, as on a phone. Pointer events are not
+ * actions: the air cursor clicks buttons through the dwell timer instead.
+ */
+export function actionForGesture(event: GestureEvent): KioskAction | null {
+  if (event.type === "swipe") return { type: event.dir === "left" ? "next" : "prev" };
+  if (event.type === "hold") return HOLD_ACTION[event.gesture];
+  return null;
+}
+
+export function actionForKey(key: string): KioskAction | null {
+  switch (key) {
+    case "ArrowRight":
+    case "PageDown":
+      return { type: "next" };
+    case "ArrowLeft":
+    case "PageUp":
+      return { type: "prev" };
+    case "Enter":
+    case " ":
+      return { type: "story" };
+    case "Escape":
+    case "Backspace":
+      return { type: "back" };
+    case "l":
+    case "L":
+      return { type: "lang" };
+    case "1":
+      return { type: "lang", lang: "kk" };
+    case "2":
+      return { type: "lang", lang: "ru" };
+    case "3":
+      return { type: "lang", lang: "en" };
+    default:
+      return null;
+  }
+}
+
+export function nextLang(lang: Lang): Lang {
+  return LANGS[(LANGS.indexOf(lang) + 1) % LANGS.length];
+}
+
+export function kioskReducer(s: KioskState, a: KioskAction): KioskState {
+  const toast = (kind: ToastKind) => ({ seq: s.seq + 1, toast: { kind, seq: s.seq + 1 } });
+  switch (a.type) {
+    case "next":
+    case "prev": {
+      if (s.count === 0) return s;
+      const step = a.type === "next" ? 1 : -1;
+      return { ...s, index: (s.index + step + s.count) % s.count, story: false, ...toast(a.type) };
+    }
+    case "open": {
+      if (s.count === 0) return s;
+      const index = a.index === undefined ? s.index : Math.min(Math.max(0, a.index), s.count - 1);
+      return { ...s, view: "exhibit", index, story: false, ...toast("open") };
+    }
+    case "overview":
+      if (s.view === "overview") return s;
+      return { ...s, view: "overview", story: false, ...toast("overview") };
+    case "back":
+      if (s.story) return { ...s, story: false, ...toast("storyClose") };
+      return kioskReducer(s, { type: "overview" });
+    case "story":
+      if (s.view === "overview") return kioskReducer(s, { type: "open" });
+      return { ...s, story: !s.story, ...toast(s.story ? "storyClose" : "storyOpen") };
+    case "lang":
+      return { ...s, lang: a.lang ?? nextLang(s.lang), ...toast("lang") };
+    case "quiz":
+      return { ...s, ...toast(a.answer === "yes" ? "quizUp" : "quizDown") };
+    case "hideToast":
+      return s.toast?.seq === a.seq ? { ...s, toast: null } : s;
+  }
+}
+
+/** The first paragraphs of a description that fit in `maxChars` (at least one, cut at a sentence end). */
+export function introParagraphs(description: string, maxChars = 650): string[] {
+  const paragraphs = description.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+  const out: string[] = [];
+  let used = 0;
+  for (const p of paragraphs) {
+    if (out.length && used + p.length > maxChars) break;
+    if (p.length > maxChars) {
+      const cut = p.slice(0, maxChars);
+      const end = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("! "), cut.lastIndexOf("? "));
+      out.push(end > maxChars / 3 ? cut.slice(0, end + 1) : `${cut.trimEnd()}…`);
+      break;
+    }
+    out.push(p);
+    used += p.length;
+  }
+  return out;
+}

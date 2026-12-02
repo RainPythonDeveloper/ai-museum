@@ -31,6 +31,7 @@ npm run verify            # lint + typecheck + tests
 | `/admin` | Curator: list of exhibits, languages present, QR per exhibit |
 | `/admin/new` | Curator: digitize an exhibit (photo + name + description, optional LiDAR 3D scan) |
 | `/admin/<id>` | Printable Kazakh-styled QR label, verified by decoding |
+| `/kiosk` | Touchless kiosk for a big screen with a webcam: hand gestures, air cursor, KZ/RU/EN |
 
 To open cards from a phone, set `PUBLIC_BASE_URL` in `.env` to your computer's LAN address (for example `http://192.168.1.50:3000`) and run `npm run dev -- -H 0.0.0.0`.
 
@@ -49,7 +50,7 @@ To open cards from a phone, set `PUBLIC_BASE_URL` in `.env` to your computer's L
 | 3.4 Interactive quiz | TODO | TODO |
 | 3.4 3D visualization | TODO | TODO |
 | 3.4 Story adapted to age | TODO | TODO |
-| Extra: gesture navigation | TODO | TODO |
+| Extra: gesture navigation | Touchless kiosk: MediaPipe gesture recognition runs in the browser (video never leaves the device). Swipe the palm ← → for next/previous, point ☝️ for an air cursor (rest 1.5 s on a button = click), hold 🖐 to open/close the story, ✌️ switches kk→ru→en, ✊ returns to all exhibits, 👍/👎 reserved for the quiz. Camera preview with hand skeleton and a gesture legend always visible. Without a camera (or if access is denied) it shows why and works with keyboard and mouse: ← → , Enter, Esc, L | `/kiosk` on a laptop with a webcam (Chrome/Edge; camera needs localhost or HTTPS) |
 
 ## Demo data
 

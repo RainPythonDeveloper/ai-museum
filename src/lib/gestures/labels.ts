@@ -1,5 +1,5 @@
-// Kiosk-only UI strings (kk / ru / en). Kept here instead of the shared i18n dict to avoid merge conflicts.
-import type { Lang } from "@/lib/i18n";
+// Kiosk UI strings (kk / ru / en). Kept in the kiosk area instead of the shared dictionary so parallel branches do not conflict at the end of `dict`.
+import type { Lang } from "@/lib/i18n/locales";
 import type { CannedGesture } from "@/lib/gestures/interpreter";
 
 type L = Record<Lang, string>;

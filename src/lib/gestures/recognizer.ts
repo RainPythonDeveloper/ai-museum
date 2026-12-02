@@ -2,8 +2,8 @@
 // Video frames are processed locally in WebAssembly/WebGL; only the wasm runtime and the model file
 // are downloaded. No frame ever leaves the device.
 import type { GestureRecognizer, GestureRecognizerResult } from "@mediapipe/tasks-vision";
-import type { CannedGesture, HandFrame } from "./interpreter";
-import { CANNED_GESTURES } from "./interpreter";
+import type { CannedGesture, HandFrame } from "@/lib/gestures/interpreter";
+import { CANNED_GESTURES } from "@/lib/gestures/interpreter";
 
 /** Must match the installed `@mediapipe/tasks-vision` (pinned by package-lock.json): JS and wasm ship together. */
 export const TASKS_VISION_VERSION = "1.2.3";

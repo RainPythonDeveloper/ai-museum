@@ -168,7 +168,9 @@ export class GestureInterpreter {
     if (this.fired && this.fired !== current) this.fired = null;
 
     // --- Air pointer from the index fingertip.
-    if (current === "Pointing_Up" || g === "Pointing_Up") {
+    // Starts once pointing is stable (no cursor on one-frame blips), then follows every pointing frame
+    // and survives GRACE_MS of misclassified frames.
+    if (g === "Pointing_Up" && (this.pointer || current === "Pointing_Up")) {
       this.pointerSeen = t;
       const target = {
         x: clamp01((frame.indexTip.x - POINTER_BOX.x0) / (POINTER_BOX.x1 - POINTER_BOX.x0)),
