@@ -4,7 +4,7 @@ import { getExhibit } from "@/lib/exhibits/repository";
 import { askGuide, guideSource } from "@/lib/guide/answer";
 import { guideErrorResponse } from "@/lib/guide/http";
 import { parseGuideBody } from "@/lib/guide/request";
-import { openAIJsonChat } from "@/lib/scan/providers";
+import { guideJsonChat } from "@/lib/guide/chat";
 import { quoteSourceOf } from "@/lib/stories/labels";
 
 /**
@@ -27,8 +27,11 @@ export async function POST(req: Request) {
   }
 
   try {
-    const chat = openAIJsonChat(createOpenAIClient(), getOpenAIModel());
-    const answer = await askGuide(chat, source, body);
+    const chat = guideJsonChat(createOpenAIClient(), getOpenAIModel());
+    // Dropped sentences go to the server log so the team can see what the gates caught.
+    const answer = await askGuide(chat, source, body, (claim, reason) =>
+      console.info(`guide: dropped (${reason}) ${claim.text} <- ${claim.quote}`),
+    );
     return Response.json({ answer, source: { lang: source.lang, kind: quoteSourceOf(source.origin) } });
   } catch (error) {
     return guideErrorResponse(error, body.lang);

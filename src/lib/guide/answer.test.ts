@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { askGuide, filterAnswer, guideSource, namesIn, namesSupported, numbersSupported, parseGuideResponse } from "@/lib/guide/answer";
+import {
+  askGuide,
+  filterAnswer,
+  guideSource,
+  namesIn,
+  namesSupported,
+  numbersSupported,
+  parseGuideResponse,
+  quoteFragments,
+  verifyQuotes,
+} from "@/lib/guide/answer";
 import { NOT_IN_MUSEUM_DATA } from "@/lib/guide/messages";
 import type { Exhibit, ExhibitText } from "@/lib/exhibits/types";
 import type { JsonChat, JsonChatRequest } from "@/lib/scan/json-chat";
@@ -61,6 +71,30 @@ describe("numbersSupported", () => {
 
   it("rejects a number that the quote does not contain", () => {
     expect(numbersSupported({ text: "Its dome is 18 metres wide.", quote: "ең үлкен күмбездердің бірі" })).toBe(false);
+  });
+});
+
+describe("verifyQuotes", () => {
+  it("accepts a quote that skips words when every fragment is verbatim", () => {
+    const claim = { text: "Темір кесене салуды бұйырды.", quote: "Кесене 1389 жылы … Әмір Темірдің бұйрығымен салына бастады" };
+    expect(quoteFragments(claim.quote)).toEqual(["Кесене 1389 жылы", "Әмір Темірдің бұйрығымен салына бастады"]);
+    expect(verifyQuotes([claim], SOURCE_KK).supported).toEqual([claim]);
+  });
+
+  it("rejects it when one fragment is invented or too short", () => {
+    const invented = { text: "x", quote: "Кесене 1389 жылы ... сәулетші Ахмет салды" };
+    const short = { text: "x", quote: "Кесене ... Әмір Темірдің бұйрығымен салына бастады" };
+    const { rejected } = verifyQuotes([invented, short], SOURCE_KK);
+    expect(rejected.map((r) => r.reason)).toEqual(["quote_not_in_source", "quote_too_short"]);
+  });
+
+  it("rejects real fragments glued out of order or from far-apart passages", () => {
+    const reversed = { text: "x", quote: "Әмір Темірдің бұйрығымен салына бастады … Түркістан қаласында орналасқан" };
+    const far = { text: "x", quote: "Түркістан қаласында орналасқан … ең үлкен күмбездердің бірі" };
+    const longSource = SOURCE_KK.replace("Ғимараттың", `${"сөз ".repeat(150)}Ғимараттың`);
+    expect(verifyQuotes([reversed], SOURCE_KK).rejected).toHaveLength(1);
+    expect(verifyQuotes([far], SOURCE_KK).supported).toHaveLength(1);
+    expect(verifyQuotes([far], longSource).rejected).toHaveLength(1);
   });
 });
 
@@ -137,6 +171,30 @@ describe("guideSource", () => {
   it("skips an unchecked machine translation for the original text", () => {
     const ex = exhibit({ kk: text("kk", "mt", "machine_translation", false), ru: text("ru", "ru") });
     expect(guideSource(ex, "kk")?.lang).toBe("ru");
+  });
+
+  it("never uses an unchecked machine translation, even when it is the only text", () => {
+    expect(guideSource(exhibit({ kk: text("kk", "mt", "machine_translation", false) }), "kk")).toBeNull();
+  });
+
+  it("reports every dropped sentence with its reason", () => {
+    const drops: string[] = [];
+    filterAnswer(
+      {
+        claims: [
+          { text: "Оны Ахмет салған.", quote: "кесенені сәулетші Ахмет салды" },
+          { text: "Күмбезі 18 метр.", quote: "ең үлкен күмбездердің бірі" },
+          { text: "Оны Бабыр салған.", quote: "Түркістан қаласында орналасқан" },
+        ],
+        notInSource: false,
+      },
+      SOURCE_KK,
+      "kk",
+      "story",
+      true,
+      (_, reason) => drops.push(reason),
+    );
+    expect(drops).toEqual(["quote_not_in_source", "number_not_in_quote", "name_not_in_quote"]);
   });
 
   it("falls back to another language when the visitor's is missing", () => {

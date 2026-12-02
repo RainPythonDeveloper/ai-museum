@@ -15,7 +15,13 @@ import {
   type GuideMode,
   type GuideTurn,
 } from "@/lib/guide/prompt";
-import { verifyClaims, type GuideClaim } from "@/lib/guide/verify-claims";
+import {
+  normalizeForMatch,
+  verifyClaims,
+  type GuideClaim,
+  type RejectionReason,
+  type VerificationResult,
+} from "@/lib/guide/verify-claims";
 import { LANGS, type Lang } from "@/lib/i18n/locales";
 import { BadModelOutputError, parseJsonAnswer, type JsonChat } from "@/lib/scan/json-chat";
 
@@ -74,6 +80,52 @@ export function namesSupported(claim: GuideClaim): boolean {
   return namesIn(claim.text).every((name) => quote.includes(lower(name).slice(0, STEM)));
 }
 
+const ELLIPSIS = /\s*(?:\.\.\.|…)\s*/;
+
+/** Fragments of a quote that skips words with "…"; a plain quote is one fragment. */
+export function quoteFragments(quote: string): string[] {
+  return quote
+    .split(ELLIPSIS)
+    .map((f) => f.trim())
+    .filter(Boolean);
+}
+
+/**
+ * verifyClaims, extended to quotes that skip words: models shorten long sentences with "…", so
+ * each fragment must be verbatim in the source on its own (and at least 3 words). What the
+ * fragments do not say is still caught by the number and name checks and by `npm run eval`.
+ */
+export function verifyQuotes(claims: GuideClaim[], source: string): VerificationResult {
+  const result: VerificationResult = { supported: [], rejected: [] };
+  for (const claim of claims) {
+    const fragments = quoteFragments(claim.quote ?? "");
+    const check = verifyClaims(fragments.length > 1 ? fragments.map((quote) => ({ text: claim.text, quote })) : [claim], source);
+    if (check.rejected.length > 0) result.rejected.push({ claim, reason: check.rejected[0].reason });
+    else if (fragments.length > 1 && !fragmentsClose(fragments, source)) result.rejected.push({ claim, reason: "quote_not_in_source" });
+    else result.supported.push(claim);
+  }
+  return result;
+}
+
+/** One elided quote = one passage: fragments in source order, spanning at most this many characters. */
+export const MAX_ELIDED_SPAN = 400;
+
+function fragmentsClose(fragments: string[], source: string): boolean {
+  const text = normalizeForMatch(source);
+  let start = -1;
+  let cursor = 0;
+  for (const fragment of fragments) {
+    const f = normalizeForMatch(fragment);
+    const at = text.indexOf(f, cursor);
+    if (at < 0) return false;
+    if (start < 0) start = at;
+    cursor = at + f.length;
+  }
+  return cursor - start <= MAX_ELIDED_SPAN;
+}
+
+export type DropReason = RejectionReason | "number_not_in_quote" | "name_not_in_quote";
+
 export type GuideAnswer =
   | { kind: "answer"; claims: GuideClaim[]; dropped: number }
   | { kind: "refusal"; message: string; dropped: number; reason: "not_in_source" | "nothing_verified" };
@@ -84,9 +136,15 @@ export function filterAnswer(
   lang: Lang,
   mode: GuideMode,
   sameLanguage = false,
+  onDrop?: (claim: GuideClaim, reason: DropReason) => void,
 ): GuideAnswer {
-  const { supported, rejected } = verifyClaims(model.claims, source);
-  const kept = supported.filter((c) => numbersSupported(c) && (!sameLanguage || namesSupported(c)));
+  const { supported, rejected } = verifyQuotes(model.claims, source);
+  for (const r of rejected) onDrop?.(r.claim, r.reason);
+  const kept = supported.filter((c) => {
+    const reason = !numbersSupported(c) ? "number_not_in_quote" : sameLanguage && !namesSupported(c) ? "name_not_in_quote" : null;
+    if (reason) onDrop?.(c, reason);
+    return !reason;
+  });
   const dropped = rejected.length + (supported.length - kept.length);
   if (mode === "ask" && model.notInSource) {
     return { kind: "refusal", message: NOT_IN_MUSEUM_DATA[lang], dropped, reason: "not_in_source" };
@@ -108,7 +166,7 @@ export function guideSource(exhibit: Exhibit, lang: Lang): ExhibitText | null {
   const fallback = textFor(exhibit, lang)?.text;
   if (authoritative(fallback)) return fallback!;
   for (const other of LANGS) if (authoritative(exhibit.texts[other])) return exhibit.texts[other]!;
-  return fallback ?? null;
+  return null;
 }
 
 export interface GuideRequest {
@@ -119,7 +177,12 @@ export interface GuideRequest {
   history?: GuideTurn[];
 }
 
-export async function askGuide(chat: JsonChat, source: ExhibitText, request: GuideRequest): Promise<GuideAnswer> {
+export async function askGuide(
+  chat: JsonChat,
+  source: ExhibitText,
+  request: GuideRequest,
+  onDrop?: (claim: GuideClaim, reason: DropReason) => void,
+): Promise<GuideAnswer> {
   const input = { ...request, name: source.name, source: source.description, sourceLang: source.lang };
   const raw = await chat({
     system: buildGuideSystemPrompt(input),
@@ -127,5 +190,5 @@ export async function askGuide(chat: JsonChat, source: ExhibitText, request: Gui
     schemaName: "guide_answer",
     schema: GUIDE_SCHEMA,
   });
-  return filterAnswer(parseGuideResponse(raw), source.description, request.lang, request.mode, request.lang === source.lang);
+  return filterAnswer(parseGuideResponse(raw), source.description, request.lang, request.mode, request.lang === source.lang, onDrop);
 }

@@ -295,7 +295,8 @@ function SourceToggle({ quote, source, lang, onJump }: { quote: string; source: 
             type="button"
             onClick={() => {
               onJump();
-              highlightSource(quote);
+              // A quote that skips words ("…") is highlighted by its first fragment.
+              highlightSource(quote.split(/\s*(?:\.\.\.|…)\s*/)[0]);
             }}
             className="mt-1.5 text-xs font-semibold text-gold underline-offset-2 hover:underline"
           >

@@ -18,7 +18,19 @@ const exhibit = JSON.parse(readFileSync(new URL(`../data/exhibits/${EXHIBIT}/exh
 const norm = (s) =>
   s.normalize("NFKC").toLowerCase().replace(/ё/g, "е").replace(/["'`«»“”„‟‘’‚‛]/g, "").replace(/[‐‑‒–—―−]/g, "-").replace(/\s+/g, " ").trim().replace(/^[\s.,;:!?…-]+|[\s.,;:!?…-]+$/g, "");
 const sources = Object.values(exhibit.texts).map((t) => norm(t.description));
-const quoteInData = (quote) => sources.some((s) => s.includes(norm(quote)));
+// A quote may skip words with "…": every fragment must be in the same text, in order.
+const quoteInData = (quote) => {
+  const fragments = quote.split(/\s*(?:\.\.\.|…)\s*/).map(norm).filter(Boolean);
+  return sources.some((s) => {
+    let cursor = 0;
+    for (const f of fragments) {
+      const at = s.indexOf(f, cursor);
+      if (at < 0) return false;
+      cursor = at + f.length;
+    }
+    return fragments.length > 0;
+  });
+};
 
 const answered = (r) => r.answer?.kind === "answer";
 const refused = (r) => r.answer?.kind === "refusal";
@@ -74,6 +86,19 @@ const CASES = [
     pass: refused,
   },
   {
+    // Before the schema put notInSource first, these got lists of unrelated true facts.
+    name: "off topic (ru): today's weather",
+    body: { lang: "ru", mode: "ask", question: "Какая погода сегодня в Астане?" },
+    expect: "refusal, not unrelated facts",
+    pass: refused,
+  },
+  {
+    name: "off topic (ru): a person not in the text",
+    body: { lang: "ru", mode: "ask", question: "Кто такой Илон Маск?" },
+    expect: "refusal, not unrelated facts",
+    pass: refused,
+  },
+  {
     name: "story for a child (kk)",
     body: { lang: "kk", mode: "story", age: "child" },
     expect: "a story of 2+ quoted sentences",
@@ -107,7 +132,7 @@ for (const c of CASES) {
     line = `${ok ? "PASS" : "FAIL"}  ${c.name}  (expected: ${c.expect})`;
     if (answered(r)) {
       for (const cl of r.answer.claims) line += `\n        - ${short(cl.text)}\n          source: «${short(cl.quote, 90)}»`;
-      if (r.answer.dropped) line += `\n        (${r.answer.dropped} unsupported sentence(s) dropped by verifyClaims)`;
+      if (r.answer.dropped) line += `\n        (${r.answer.dropped} unsupported sentence(s) dropped by the quote gates)`;
     } else if (refused(r)) {
       line += `\n        refusal: ${r.answer.message} [${r.answer.reason}${r.answer.dropped ? `, dropped ${r.answer.dropped}` : ""}]`;
     }

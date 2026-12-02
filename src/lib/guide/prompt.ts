@@ -40,12 +40,21 @@ const AGE_STYLE: Record<GuideAge, string> = {
 export const MAX_HISTORY_TURNS = 6;
 const MAX_TURN_CHARS = 400;
 
-/** JSON Schema of the answer, enforced by OpenAI strict structured output. */
+/**
+ * JSON Schema of the answer, enforced by OpenAI strict structured output. `notInSource` comes
+ * first: the model decides whether the text answers the question before it writes any claim
+ * (with claims first, off-topic questions got a list of unrelated true facts instead of a refusal).
+ */
 export const GUIDE_SCHEMA: Record<string, unknown> = {
   type: "object",
   additionalProperties: false,
-  required: ["claims", "notInSource"],
+  required: ["notInSource", "claims"],
   properties: {
+    notInSource: {
+      type: "boolean",
+      description:
+        "Decide this first. True when SOURCE TEXT does not contain the answer to the visitor's question. Other facts about the exhibit that do not answer it do not count.",
+    },
     claims: {
       type: "array",
       items: {
@@ -58,7 +67,6 @@ export const GUIDE_SCHEMA: Record<string, unknown> = {
         },
       },
     },
-    notInSource: { type: "boolean", description: "True when SOURCE TEXT does not answer the question." },
   },
 };
 
@@ -69,7 +77,8 @@ export function buildGuideSystemPrompt(input: Pick<GuidePromptInput, "lang" | "a
     AGE_STYLE[input.age],
     "Rules:",
     "1. Every sentence you say is one claim. Each claim has a `quote`: an exact, contiguous fragment of SOURCE TEXT " +
-      `(in ${LANGUAGE[input.sourceLang]}, as written there, at least 4 words, no ellipsis, no joining of separate fragments, no translation).`,
+      `(in ${LANGUAGE[input.sourceLang]}, as written there, at least 4 words, no translation). ` +
+      'To skip words inside one long sentence write " … " between fragments; every fragment must itself be exact and at least 3 words.',
     "2. A claim's text may only restate what its quote says. Never add names, numbers, dates, places, sizes, prices, authors or reasons that are not in the quote.",
     "3. Do not use your own knowledge, even if you are sure it is true. Do not guess. Do not 'probably'.",
     "4. If SOURCE TEXT does not answer the question, set notInSource to true and return an empty claims list. " +
@@ -100,7 +109,9 @@ export function buildGuideUserPrompt(input: GuidePromptInput): string {
   } else {
     parts.push(
       `VISITOR'S QUESTION: ${clip(input.question ?? "", 500)}\n` +
-        "TASK: Answer in 1 to 4 claims. If SOURCE TEXT does not contain the answer, set notInSource to true and return no claims.",
+        "TASK: First decide whether SOURCE TEXT answers this exact question. If it does not (weather, prices, other people or places, " +
+          "anything off topic), set notInSource to true and return no claims: never reply with other facts about the exhibit instead. " +
+          "Otherwise answer it directly in 1 to 4 claims.",
     );
   }
   return parts.join("\n\n");

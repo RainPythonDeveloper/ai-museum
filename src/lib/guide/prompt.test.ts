@@ -39,6 +39,8 @@ describe("buildGuideUserPrompt", () => {
 
 describe("GUIDE_SCHEMA", () => {
   it("is strict: every object closes its properties and requires them all", () => {
-    expect(GUIDE_SCHEMA).toMatchObject({ additionalProperties: false, required: ["claims", "notInSource"] });
+    expect(GUIDE_SCHEMA).toMatchObject({ additionalProperties: false, required: ["notInSource", "claims"] });
+    // The refusal decision is generated before any claim.
+    expect(Object.keys(GUIDE_SCHEMA.properties as object)).toEqual(["notInSource", "claims"]);
   });
 });

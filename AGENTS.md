@@ -29,6 +29,7 @@ Read before starting work:
 | `npm run verify` | lint + typecheck + tests. **Must pass before every commit** |
 | `npm run reset` | delete `storage/` (database + uploads); demo data reloads on next start |
 | `npm run check-keys` | check API keys in `.env` and list available models |
+| `npm run eval` | AI guide honesty eval: 11 tricky questions against a running server (`npm run eval -- <base url>`), PASS/FAIL, exit 1 on failure |
 
 ## Repository map
 
@@ -48,6 +49,7 @@ public/journeys/<id>/         its photos from Wikimedia Commons (free licences),
 scripts/
   build-demo-data.mjs         one-time builder of data/exhibits from Wikipedia/Commons
   check-keys.mjs              API key check
+  eval.mjs                    AI guide honesty eval (facts in/not in the text, false premises, injection, kk) against /api/guide
   build-journeys.mjs          downloads journey photos (Commons or Openverse) and fills author/licence/date/source from their APIs
   pregen-tts.mjs              one-time: narration for the Azret Sultan exhibits → data/audio (needs a running dev server + key)
   make-live-portrait.mjs      one-time builder of public/live/<id>: OpenAI image edit → reconstruction, local depth map
@@ -65,6 +67,7 @@ src/app/                      routes only: parse input, call src/lib, render. No
   api/exhibits/[id]/route.ts  GET one, DELETE
   api/tts/route.ts            GET ?exhibit&lang[&check=1] → MP3 narration (Range support for iOS); 503 + missingEnv → browser voice
   api/quiz/route.ts           GET ?exhibit&lang → 3 verified quiz questions (cached); 503 + missingEnv without a key
+  api/guide/route.ts          POST {exhibit, lang, mode: story|ask, age?, question?, history?} → verified claims or the not-in-data refusal
   media/[...path]/route.ts    serves storage/uploads safely
   kiosk/page.tsx              /kiosk       touchless gesture kiosk for a big screen (extra)
   live/[id]/page.tsx          /live/<id>   live portrait: drag to reveal an AI reconstruction under a painting (brief 3.4)
@@ -82,6 +85,7 @@ src/components/               React components grouped by feature; "use client" 
                               read-aloud-store (shared browser read-aloud state)
   i18n/                       LangSwitcher
   quiz/                       ExhibitQuiz: one question at a time, feedback, source quote, score
+  guide/                      GuideBar: ask bar under the docked player + chat sheet (story, chips, child/adult, Source quote toggle)
   media/                      ExhibitMedia (3D + tour for the card), ModelViewer (<model-viewer>, lazy, AR), TourEmbed (tap-to-load iframe), model-credits
   qr/                         KazakhQrLabel (styled QR, decoded back with jsQR to verify)
   kiosk/                      Kiosk (orchestrator: hand → cursor/pinch/gestures → reducer), useHandTracking (webcam + MediaPipe loop),
@@ -117,7 +121,11 @@ src/lib/                      domain logic, no React; every module has a *.test.
   qr/exhibit-url.ts           <base>/e/<id> (pure)
   qr/public-base-url.ts       PUBLIC_BASE_URL or the request host
   guide/verify-claims.ts      anti-hallucination gate: each claim needs a verbatim quote from the source
-  guide/messages.ts           "not in the museum's data" in kk/ru/en
+  guide/messages.ts           "not in the museum's data", unavailable, not configured, in kk/ru/en
+  guide/prompt.ts             guide system/user prompts, strict JSON schema (claims with quotes + notInSource), age styles
+  guide/answer.ts             parse model JSON → verifyClaims (also "…"-elided quotes) + number/name checks → answer or refusal; source text choice
+  guide/request.ts            POST /api/guide body validation (zod); guide/http.ts: errors → 503 missingEnv / 502
+  guide/chat.ts               OpenAI strict-JSON call at temperature 0 for the guide (server-only)
   quiz/quiz.ts                prompt, parsing, quote check, retry, seeded option shuffle (the model always puts the answer first)
   quiz/cache.ts               quiz_cache table: key = exhibit + lang + text hash; quiz/get-quiz.ts: cache → generate (deduped) → save
   quiz/http.ts                quiz errors → readable responses
