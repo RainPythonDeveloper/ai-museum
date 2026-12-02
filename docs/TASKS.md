@@ -15,7 +15,7 @@
 |---|---|---|
 | Оцифровка с телефона + OpenCV (`/scan`) | `feat/scan` | Claude (сессия Азамата) |
 | Киоск с жестами (`/kiosk`) | `feat/kiosk` | Claude (сессия Азамата) |
-| Редизайн по Mobbin (главная, карточка, админка) | `feat/design` | Claude (сессия Азамата) |
+| Редизайн по Mobbin: карточка (вариант A, готово), главная | `feat/design` | Claude (сессия Азамата) |
 | **ИИ-гид** | `feat/guide` | тиммейт 1 |
 | **Озвучка** | `feat/voice` | тиммейт 2 |
 | **3D/AR, 360°, квиз** | `feat/media` | тиммейт 3 |
@@ -45,7 +45,7 @@ npm run dev
   сообщение из src/lib/guide/messages.ts; плашка «Источник» раскрывает цитату;
 - scripts/eval.mjs + npm run eval: 10 провокационных вопросов (автор, цена, даты, которых нет в тексте),
   отчёт сколько гид честно отказал; результат в README.
-Модель бери из npm run check-keys (OpenAI). Компонент вставь в {/* slot:guide */} карточки.
+Модель бери из npm run check-keys (OpenAI). Строку вопроса гиду вставь в {/* slot:guide */} — это children нижней панели ExhibitDock (под мини-плеером, как в Mindtrip); чат открывай шторкой снизу.
 Тесты рядом с кодом. npm run verify и npm run build должны пройти. Слей в main по правилам AGENTS.md,
 допиши строки 3.3 в таблицу README и строки в docs/CLAUDE_CODE_LOG.md.
 ```
@@ -57,7 +57,7 @@ npm run dev
   storage/uploads/<id>/audio/<sha1(текст+голос+язык)>.mp3, отдаётся через /media; ключ только для TTS,
   /v1/user и /v1/models отвечают 401 — это нормально;
 - нет ключа или ошибка → озвучка голосом браузера (speechSynthesis), без падения;
-- плеер закреплён внизу карточки (play/pause, перемотка, скорость), в {/* slot:voice */};
+- плеер УЖЕ есть: кнопка «Тыңдау» на фото + мини-плеер внизу (ExhibitDock), сейчас читает голосом браузера через src/components/exhibit/read-aloud-store.ts; замени движок в этом store на ElevenLabs mp3 (тот же API readAloud.toggle/load/stop, useReadAloud), браузерный голос оставь запасным;
 - голосовой вопрос гиду: запись с микрофона → /api/stt (OpenAI gpt-4o-transcribe, казахский) → текст;
   отдай функцию/событие, которое гид (feat/guide) подхватит.
 Тесты для кэша и выбора голоса. npm run verify и npm run build. Слей в main по правилам AGENTS.md,
@@ -67,10 +67,10 @@ npm run dev
 ### Тиммейт 3 — 3D/AR, 360°, квиз (3.4)
 ```
 Прочитай AGENTS.md. Создай ветку feat/media от origin/main.
-- {/* slot:media */}: если у экспоната есть model (GLB) — <model-viewer> с вращением, ios-src (USDZ) для
+- {/* slot:media */} (во вкладке 360° карточки): если у экспоната есть model (GLB) — <model-viewer> с вращением, ios-src (USDZ) для
   AR Quick Look на iPhone; встроенный 360°-тур https://vrmir3d.com/AzretSultan_VR/ в iframe
   (ленивая загрузка, подпись «© Mir3d.kz»), если у экспоната есть tourScene;
-- {/* slot:quiz */}: квиз из 3 вопросов по описанию (OpenAI, structured output), у каждого правильного
+- {/* slot:quiz */} (в конце вкладки «Тарихы»): квиз из 3 вопросов по описанию (OpenAI, structured output), у каждого правильного
   ответа дословная цитата из описания, проверенная verifyClaims; кэш квиза в БД через новую миграцию;
 - найди или сделай тестовую GLB-модель (CC0) и добавь к одному демо-экспонату.
 Тесты. npm run verify и npm run build. Слей в main по правилам AGENTS.md, допиши README и лог.

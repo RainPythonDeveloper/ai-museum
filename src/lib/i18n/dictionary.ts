@@ -31,6 +31,15 @@ const dict = {
     en: "Machine translation, not yet checked by a curator",
   },
   notFound: { kk: "Экспонат табылмады", ru: "Экспонат не найден", en: "Exhibit not found" },
+  back: { kk: "Артқа", ru: "Назад", en: "Back" },
+  listen: { kk: "Тыңдау", ru: "Слушать", en: "Listen" },
+  pause: { kk: "Кідірту", ru: "Пауза", en: "Pause" },
+  tab360: { kk: "360°", ru: "360°", en: "360°" },
+  noVoice: {
+    kk: "Бұл браузерде дауыстап оқу қолжетімсіз",
+    ru: "В этом браузере озвучка недоступна",
+    en: "Read-aloud is not available in this browser",
+  },
 } satisfies Record<string, Record<Lang, string>>;
 
 export type Key = keyof typeof dict;

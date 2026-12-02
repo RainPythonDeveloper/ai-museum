@@ -59,7 +59,9 @@ src/app/                      routes only: parse input, call src/lib, render. No
 
 src/components/               React components grouped by feature; "use client" where interactive
   admin/                      NewExhibitForm, DeleteExhibitButton
-  exhibit/                    ExpandableText (visitor card pieces)
+  exhibit/                    visitor card pieces: ExpandableText, ExhibitTabs (Тарихы/360°/Мәліметтер),
+                              ListenChip (hero) + ExhibitDock (docked mini player; children = guide bar),
+                              read-aloud-store (shared browser read-aloud state)
   i18n/                       LangSwitcher
   qr/                         KazakhQrLabel (styled QR, decoded back with jsQR to verify)
   kiosk/                      Kiosk (gesture kiosk UI), useHandTracking (webcam + MediaPipe loop)
@@ -116,7 +118,7 @@ src/test/
 Every answer of the guide goes through `verifyClaims` (`src/lib/guide/verify-claims.ts`).
 
 **Shared files: append only, keep edits minimal, expect to rebase**
-- `src/app/e/[id]/page.tsx` (card): add your component as one line inside the `{/* FEATURE SLOTS */}` block, replacing only your own `slot:` marker; do not restyle the page.
+- `src/app/e/[id]/page.tsx` (card): replace only your own `slot:` marker line; do not restyle the page. Since the Mobbin redesign (variation A: Mindtrip, DailyArt) the slots live here: `slot:quiz` at the end of the Тарихы tab; `slot:media` in the 360° tab (3D viewer + embedded tour); `slot:guide` inside `<ExhibitDock>` as its children (the question bar under the mini player, opening the chat as a sheet); `slot:voice` above `<ExhibitDock>`: the voice feature swaps the read-aloud engine in `src/components/exhibit/read-aloud-store.ts` (`readAloud.toggle/load/stop`, `useReadAloud`) for ElevenLabs audio, so the hero Listen chip and the docked player keep working unchanged.
 - `src/lib/i18n/dictionary.ts`: add new keys at the end of `dict`; never rename existing keys.
 - `src/lib/db/migrations.ts`: schema changes only as a new entry at the end of `MIGRATIONS`; never edit, drop or rename.
 - `package.json`: add deps with `npm i <pkg>`; on a lockfile conflict take `main`'s version and re-run `npm i`.
