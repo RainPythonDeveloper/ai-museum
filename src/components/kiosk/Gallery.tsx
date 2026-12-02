@@ -231,7 +231,7 @@ export function Gallery({ exhibits, lang, index, dispatch, ref }: GalleryProps) 
 
       <div className="absolute inset-x-0 top-[110px] bottom-[130px] flex flex-col items-center justify-center gap-[clamp(0.25rem,1.2vh,1.25rem)]">
         <header className="flex flex-col items-center gap-[clamp(0.4rem,1vh,0.9rem)]">
-          <div aria-hidden className="ornament-band h-[clamp(0.6rem,1.1vh,1.1rem)] w-[min(26rem,52vw)] opacity-70" style={{ maskImage: BAND_MASK }} />
+          <div aria-hidden className="h-px w-[min(26rem,52vw)] bg-gold opacity-70" style={{ maskImage: BAND_MASK }} />
           <h2 className="text-[clamp(0.8rem,min(1vw,1.9vh),1.4rem)] font-semibold tracking-[0.3em] text-gold-soft uppercase">
             {t("allExhibits", lang)}
             <span className="ml-3 text-white/45 tabular-nums">{n}</span>
@@ -356,7 +356,7 @@ function Card({ exhibit, i, count, lang, position, cardWidth, radius, focused, o
                 <span lang={textFor(exhibit, lang)?.text.lang} className="font-serif text-[calc(var(--card-h)*0.3)] leading-none text-gold-soft/80">
                   {name.charAt(0)}
                 </span>
-                <div aria-hidden className="ornament-band h-5 w-[60%] min-w-32 opacity-60" />
+                <div aria-hidden className="h-px w-[40%] min-w-24 bg-gold opacity-60" />
               </div>
             </div>
           )}

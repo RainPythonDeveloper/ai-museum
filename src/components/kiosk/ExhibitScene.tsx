@@ -206,7 +206,6 @@ export function ExhibitScene({ exhibit, lang, story, direction, position, dispat
                   className="h-full w-full"
                   style={{ background: "radial-gradient(120% 90% at 70% 30%, var(--lapis) 0%, var(--lapis-deep) 55%, #0a1730 100%)" }}
                 >
-                  <div className="ornament-band absolute inset-x-0 top-1/2 h-10 -translate-y-1/2 opacity-15" aria-hidden />
                 </div>
               )}
             </motion.div>
@@ -289,7 +288,7 @@ export function ExhibitScene({ exhibit, lang, story, direction, position, dispat
 
                 <motion.div
                   variants={rise}
-                  className="ornament-band my-[clamp(16px,2vw,32px)] h-[clamp(10px,0.9vw,18px)] w-[clamp(8rem,14vw,16rem)] shrink-0 opacity-80"
+                  className="my-[clamp(16px,2vw,32px)] h-[2px] w-[clamp(4rem,7vw,8rem)] shrink-0 rounded-full bg-gold opacity-80"
                   aria-hidden
                 />
 
@@ -476,7 +475,7 @@ function StorySheet({
       </header>
 
       <div className={`${padX} shrink-0`}>
-        <div className="ornament-band mt-[clamp(14px,1.4vw,24px)] h-3 w-40 opacity-70" aria-hidden />
+        <div className="mt-[clamp(14px,1.4vw,24px)] h-[2px] w-16 rounded-full bg-gold opacity-70" aria-hidden />
       </div>
 
       <div className="relative min-h-0 flex-1">

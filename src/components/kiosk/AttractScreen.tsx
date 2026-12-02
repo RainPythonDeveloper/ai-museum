@@ -113,7 +113,7 @@ export function AttractScreen({
       {/* Centered composition */}
       <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-6 pb-[18vh] text-center">
         <motion.div
-          className="ornament-band h-[clamp(0.9rem,1.6vw,1.75rem)] w-[min(70vw,30rem)] opacity-80"
+          className="h-[2px] w-[min(40vw,14rem)] rounded-full bg-gold opacity-80"
           initial={{ opacity: 0, scaleX: 0.6 }}
           animate={{ opacity: 0.8, scaleX: 1 }}
           transition={{ duration: 1.4, delay: 0.2, ease: EASE_OUT }}
