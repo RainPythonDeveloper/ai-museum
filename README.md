@@ -33,6 +33,7 @@ npm run verify            # lint + typecheck + tests
 | `/admin/new` | Curator: digitize an exhibit (photo + name + description, optional LiDAR 3D scan) |
 | `/admin/<id>` | Printable Kazakh-styled QR label, verified by decoding |
 | `/kiosk` | Touchless kiosk for a big screen with a webcam: hand gestures, air cursor, KZ/RU/EN |
+| `/live/abylai-khan` | Live portrait: drag to uncover an AI reconstruction under the painting (3D parallax from a depth map) |
 
 To open cards from a phone, set `PUBLIC_BASE_URL` in `.env` to your computer's LAN address (for example `http://192.168.1.50:3000`) and run `npm run dev -- -H 0.0.0.0`.
 
@@ -55,6 +56,7 @@ To open cards from a phone, set `PUBLIC_BASE_URL` in `.env` to your computer's L
 | 3.4 Interactive quiz | TODO | TODO |
 | 3.4 3D visualization | TODO | TODO |
 | 3.4 Story adapted to age | TODO | TODO |
+| 3.4 AI-generated historical reconstructions | **Live portrait of Abylai Khan**: the painted portrait fills the screen; drag the cursor or a finger and a soft brush uncovers an AI reconstruction underneath, aligned to the painting (OpenAI `gpt-image-2` image edit, best of 3 tries by an edge-map alignment score: 0.95). A Depth Anything V2 depth map (computed locally) turns the image slightly with the mouse or the phone's tilt (Three.js). Labelled on screen "ИИ-реконструкция, не исторический документ" in kk/ru/en; the painting's credit says it was provided by the team and its author is unknown. The reveal heals after ~4 s idle; "Показать" reveals all; without WebGL a before/after slider; with reduced motion no parallax. Assets are committed; `scripts/make-live-portrait.mjs` rebuilds them | `/live/abylai-khan?lang=ru` |
 | Extra: gesture navigation | Touchless kiosk for a wall screen. MediaPipe hand tracking runs in the browser; video never leaves the device. The hand moves a visionOS-style cursor. **Pinch** thumb and index to click. **Pinch and drag** spins the 3D cover-flow gallery (it keeps the release speed) or scrolls the story. Shortcuts: **wave an open palm** ← → for next/previous, **hold a fist** for all exhibits, **hold ✌️** to switch kk → ru → en; or point ☝️ and rest 1.5 s on a button. An attract screen invites passers-by; raising a hand wakes the kiosk, and after 45 s without a visitor it returns to the attract screen. Spring animations and a shared-element card → exhibit transition, with reduced motion respected. A Dynamic-Island-style status pill and a context hint dock show what the hand is doing. Without a camera (or if access is denied) it says why and works with keyboard and mouse: ← → , Enter, Esc, L, or drag/scroll the gallery | `/kiosk` on a laptop with a webcam (Chrome/Edge; the camera needs localhost or HTTPS) |
 
 ## Demo data

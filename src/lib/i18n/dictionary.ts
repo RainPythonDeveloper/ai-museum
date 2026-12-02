@@ -82,6 +82,30 @@ const dict = {
   gestureKiosk: { kk: "Жест киоскі", ru: "Киоск с жестами", en: "Gesture kiosk" },
   curatorAdmin: { kk: "Куратор кабинеті", ru: "Кабинет куратора", en: "Curator admin" },
   exhibitsCount: { kk: "экспонат", ru: "экспонатов", en: "exhibits" },
+  // Live portrait (/live/<id>)
+  liveEyebrow: { kk: "Тірі портрет", ru: "Живой портрет", en: "Live portrait" },
+  liveDragToReveal: { kk: "Сүйреп ашыңыз", ru: "Проведите и откройте", en: "Drag to reveal" },
+  liveHint: {
+    kk: "Суреттің үстінен сипап өтіңіз: астынан ИИ-реконструкция көрінеді",
+    ru: "Проведите по картине: под ней проступит ИИ-реконструкция",
+    en: "Drag across the painting to uncover the AI reconstruction underneath",
+  },
+  liveShow: { kk: "Көрсету", ru: "Показать", en: "Show" },
+  liveHide: { kk: "Жасыру", ru: "Скрыть", en: "Hide" },
+  liveAiLabel: { kk: "ИИ-реконструкция, тарихи құжат емес", ru: "ИИ-реконструкция, не исторический документ", en: "AI reconstruction, not a historical record" },
+  livePainting: { kk: "Сурет", ru: "Картина", en: "Painting" },
+  liveReconstruction: { kk: "ИИ-реконструкция", ru: "ИИ-реконструкция", en: "AI reconstruction" },
+  liveSlider: {
+    kk: "Сурет пен ИИ-реконструкция арасындағы жүгірткі",
+    ru: "Ползунок между картиной и ИИ-реконструкцией",
+    en: "Slider between the painting and the AI reconstruction",
+  },
+  liveHealNote: {
+    kk: "Бірнеше секундтан кейін сурет қайта жабылады",
+    ru: "Через несколько секунд картина снова закроется",
+    en: "The painting closes again after a few seconds",
+  },
+  liveNotFound: { kk: "Портрет табылмады", ru: "Портрет не найден", en: "Portrait not found" },
 } satisfies Record<string, Record<Lang, string>>;
 
 export type Key = keyof typeof dict;
