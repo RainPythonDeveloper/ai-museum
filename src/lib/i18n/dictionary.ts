@@ -195,9 +195,9 @@ const dict = {
   onb2Media: { kk: "3D-модельді айналдырыңыз немесе 360° турды ашыңыз", ru: "Покрутите 3D-модель или откройте тур 360°", en: "Turn the 3D model or open the 360° tour" },
   onb3Title: { kk: "Қолмен басқару", ru: "Управление жестами", en: "Control it with your hand" },
   onb3Body: {
-    kk: "Жоғарғы жолақтағы «Қимыл» батырмасы камераны қосады. Шымшу: басу, шымшып жылжыту: айналдыру. Өшірулі кезде камера толық тоқтайды.",
-    ru: "Кнопка «Жесты» в верхней панели включает камеру. Щипок: нажатие, щипок с движением: прокрутка. Когда выключено, камера полностью остановлена.",
-    en: "The Gestures button in the top bar turns on the camera. Pinch to tap, pinch and move to scroll. When it's off, the camera is fully stopped.",
+    kk: "Жоғарғы жолақтағы «Түрту / Қимыл» ауыстырғышы. «Қимыл» камераны қосады: шымшу басу, шымшып жылжыту айналдыру. «Түрту» режимінде камера толық өшірулі. Таңдау киоскіде де сақталады.",
+    ru: "Переключатель «Касания / Жесты» в верхней панели. «Жесты» включают камеру: щипок нажимает, щипок с движением прокручивает. В режиме «Касания» камера полностью выключена. Выбор действует и в киоске.",
+    en: "The Touch / Gestures switch in the top bar. Gestures turns on the camera: pinch to tap, pinch and move to scroll. In Touch mode the camera is fully off. The choice carries over to the kiosk.",
   },
   askGuide: { kk: "Гидтен сұрау", ru: "Спросить гида", en: "Ask the guide" },
   quizAction: { kk: "Викторина", ru: "Викторина", en: "Quiz" },
