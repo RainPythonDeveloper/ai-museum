@@ -12,7 +12,7 @@ Requirements: Node.js 22.13+ (tested on Node 24).
 npm install
 cp .env.example .env      # then fill in the keys
 npm run check-keys        # verifies every API key and lists available models
-npm run dev               # http://localhost:3000 (the 5 demo exhibits load automatically on first start)
+npm run dev               # http://localhost:3000 (the demo exhibits load automatically on first start)
 ```
 
 Check that everything works:
