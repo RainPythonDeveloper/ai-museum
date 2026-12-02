@@ -68,6 +68,16 @@ export default async function ExhibitPage(props: PageProps<"/e/[id]">) {
         <h2 className="mb-3 text-xs font-bold tracking-[0.18em] text-turquoise uppercase">{t("story", lang)}</h2>
         <ExpandableText key={`${ex.id}-${text.lang}`} text={text.description} more={t("readMore", lang)} less={t("readLess", lang)} />
 
+        {/* FEATURE SLOTS: each feature replaces only its own marker line (unchanged lines between them avoid merge conflicts) */}
+        {/* slot:voice */}
+
+        {/* slot:guide */}
+
+        {/* slot:media */}
+
+        {/* slot:quiz */}
+        {/* END FEATURE SLOTS */}
+
         {tour && (
           <a
             href={tour}

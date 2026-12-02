@@ -35,18 +35,25 @@ async function checkEleven() {
   const key = process.env.ELEVENLABS_API_KEY;
   if (!key) return bad("ELEVENLABS_API_KEY is empty (optional: browser voice fallback)");
   const h = { "xi-api-key": key };
+  // Keys can be restricted to TTS only: /user and /models then answer 401, which is fine.
   const sub = await getJson("https://api.elevenlabs.io/v1/user/subscription", h);
   if (sub.status === 200) ok(`credits used ${sub.body.character_count} / ${sub.body.character_limit}`);
-  else bad(`subscription HTTP ${sub.status}`);
-  const models = await getJson("https://api.elevenlabs.io/v1/models", h);
-  if (models.status !== 200) return bad(`models HTTP ${models.status}`);
-  for (const m of models.body) {
-    const langs = (m.languages || []).map((l) => l.language_id);
-    const kk = langs.some((l) => /^(kk|kaz)/i.test(l));
-    if (m.can_do_text_to_speech) info(`${m.model_id}: ${langs.length} langs, Kazakh=${kk ? "YES" : "no"}, ru=${langs.includes("ru")}`);
-  }
+  else info(`credits: not readable with this key (HTTP ${sub.status}, restricted key)`);
   const voices = await getJson("https://api.elevenlabs.io/v1/voices", h);
-  if (voices.status === 200) info(`voices: ${voices.body.voices.slice(0, 12).map((v) => `${v.name}(${v.voice_id})`).join(", ")}`);
+  if (voices.status !== 200) return bad(`voices HTTP ${voices.status}: key does not work`);
+  ok(`key works, ${voices.body.voices.length} voices`);
+  info(voices.body.voices.map((v) => `${v.name.split(" - ")[0]} ${v.voice_id}`).join(", "));
+  // 1-word Kazakh synthesis (~10 credits) proves the model + language actually work.
+  const voice = process.env.ELEVENLABS_VOICE_ID || voices.body.voices[0].voice_id;
+  const model = process.env.ELEVENLABS_MODEL || "eleven_v3";
+  const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voice}?output_format=mp3_44100_64`, {
+    method: "POST",
+    headers: { ...h, "Content-Type": "application/json" },
+    body: JSON.stringify({ text: "Сәлеметсіз бе", model_id: model, language_code: "kk" }),
+    signal: AbortSignal.timeout(30000),
+  });
+  if (res.ok) ok(`Kazakh TTS works (${model}, voice ${voice}, ${(await res.arrayBuffer()).byteLength} bytes)`);
+  else bad(`Kazakh TTS failed: HTTP ${res.status} ${(await res.text()).slice(0, 160)}`);
 }
 
 async function checkNvidia() {
