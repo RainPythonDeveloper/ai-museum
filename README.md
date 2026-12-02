@@ -1,78 +1,388 @@
-# AI Museum — Bring History to Life
+<div align="center">
 
-Prototype for the Astana Innovations case: digitize any exhibit from a phone, get a Kazakh-styled QR code automatically, and let visitors hear the exhibit's story from an AI guide that never invents facts. Kazakh, Russian, English.
+<h1>🏛️ AI Museum · Оживи историю</h1>
 
-**Live demo (open it on a phone):** https://azhensio-hackathonaza.gitlabapp.alem.ai. Start with the card of the Khoja Ahmed Yasawi mausoleum: `/e/yasawi-mausoleum`. Listen, ask the guide a question, then ask something the museum texts don't cover (a ticket price, for example) and see it refuse.
+<p><em>Музей, которым управляют жестами · путешествие во времени по реальным архивным фото · гид, который не выдумывает факты.</em><br/>
+Прототип для кейса Astana Innovations «AI Museum — Bring History to Life». Главная страница — киоск
+для большого экрана в зале. Им управляют рукой перед камерой или касаниями с телефона. В киоске
+можно путешествовать по эпохам каждого места, слушать аудиогида на казахском, русском и английском
+и задавать вопросы ИИ-гиду. Куратор оцифровывает экспонат с телефона, платформа сама создаёт
+карточку и QR-этикетку, а посетитель открывает историю экспоната без установки приложения.</p>
 
-Brief: [docs/BRIEF.md](docs/BRIEF.md) · plan: [docs/PLAN.md](docs/PLAN.md) · how Claude Code was used and corrected: [docs/CLAUDE_CODE_LOG.md](docs/CLAUDE_CODE_LOG.md).
+<p>
+  <img src="https://img.shields.io/badge/Claude%20Code-Build%20Day-D97757?style=for-the-badge&labelColor=0E151C" alt="Claude Code Build Day" />
+  <img src="https://img.shields.io/badge/case-Astana%20Innovations%20·%20AI%20Museum-1D3F72?style=for-the-badge&labelColor=0E151C" alt="Кейс Astana Innovations, AI Museum" />
+  <img src="https://img.shields.io/badge/языки-ҚАЗ%20·%20РУС%20·%20ENG-B8872A?style=for-the-badge&labelColor=0E151C" alt="Казахский, русский, английский" />
+</p>
 
-## Run it
+<p>
+  <img src="https://img.shields.io/badge/Next.js-16-000000?style=flat-square&logo=nextdotjs&logoColor=white" alt="Next.js 16" />
+  <img src="https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black" alt="React 19" />
+  <img src="https://img.shields.io/badge/Node-22.13%2B-339933?style=flat-square&logo=nodedotjs&logoColor=white" alt="Node 22.13+" />
+  <img src="https://img.shields.io/badge/node%3Asqlite-storage-003B57?style=flat-square&logo=sqlite&logoColor=white" alt="node:sqlite" />
+  <img src="https://img.shields.io/badge/MediaPipe-жесты-0097A7?style=flat-square&logo=google&logoColor=white" alt="MediaPipe" />
+  <img src="https://img.shields.io/badge/ElevenLabs-озвучка%20kk%2Fru%2Fen-000000?style=flat-square" alt="ElevenLabs" />
+  <img src="https://img.shields.io/badge/OpenCV.js-в%20браузере-5C3EE8?style=flat-square&logo=opencv&logoColor=white" alt="OpenCV.js в браузере" />
+  <img src="https://img.shields.io/badge/tests-769%20passing-1F9D55?style=flat-square" alt="769 тестов проходят" />
+  <img src="https://img.shields.io/badge/native%20builds-none-8A94A6?style=flat-square" alt="Без нативной сборки" />
+  <img src="https://img.shields.io/badge/secrets-outside%20Git-8A94A6?style=flat-square" alt="Секреты вне Git" />
+</p>
 
-Requirements: Node.js 22.13+ (tested on Node 24).
+</div>
 
-```bash
-npm install
-cp .env.example .env      # then fill in the keys
-npm run check-keys        # verifies every API key and lists available models
-npm run eval              # AI guide honesty eval against a running server (needs OPENAI_API_KEY)
-npm run dev               # http://localhost:3000 (the demo exhibits load automatically on first start)
-```
+---
 
-Check that everything works:
+## Демо
 
-```bash
-npm test                  # ~685 unit tests, a few seconds, no API keys needed
-npm run verify            # lint + typecheck + tests
-```
+**Живое демо:** https://azhensio-hackathonaza.gitlabapp.alem.ai (откройте на ноутбуке с веб-камерой
+или на телефоне).
 
-`npm run reset` deletes `storage/` (database + uploads) so the demo data reloads on the next start.
+<!-- Вставьте сюда ролик (перетащите .mp4 в редактор README на GitHub) и скриншоты из docs/screenshots/ -->
 
-| Page | What it is |
-|---|---|
-| `/` | Visitor home: cover-flow of the collection (swipe, arrows), a 3-step onboarding on the first visit (re-open with "?"), one Gestures ⇄ Touch toggle shared with the kiosk. Kazakh / Russian / English |
-| `/e/<id>` | Exhibit card that the QR code opens |
-| `/admin` | Curator: list of exhibits, languages present, QR per exhibit |
-| `/scan` | Curator, from a phone: "exhibit in 60 seconds" wizard (photo check → inventory card scan → review → translation → publish) |
-| `/admin/new` | Curator: digitize an exhibit (photo + name + description, optional LiDAR 3D scan) |
-| `/admin/<id>` | Printable Kazakh-styled QR label, verified by decoding |
-| `/kiosk` | Touchless kiosk for a big screen with a webcam: hand gestures, air cursor, KZ/RU/EN. "Listen" plays the same ElevenLabs narration as the card (exhibits with ready audio). Deep link into an exhibit's journey through time: `/kiosk?exhibit=yasawi-mausoleum&view=journey` |
-| `/live/abylai-khan` | Live portrait: drag to uncover an AI reconstruction under the painting (3D parallax from a depth map) |
+> 🎬 2 минуты: посетитель поднимает руку — киоск просыпается. Щипком открывает мавзолей Ходжи
+> Ахмеда Ясави, аудиогид начинает рассказ, абзацы подсвечиваются вслед за голосом. «Путешествие во
+> времени»: 1872 год, Туркестанский альбом, щипок по светящейся точке — и камера входит в портал.
+> Вопрос гиду: ответ с дословной цитатой из текста музея. Куратор оцифровывает новый экспонат с
+> телефона, и через минуту у него есть карточка и QR-этикетка.
 
-To open cards from a phone, set `PUBLIC_BASE_URL` in `.env` to your computer's LAN address (for example `http://192.168.1.50:3000`) and run `npm run dev -- -H 0.0.0.0`.
+## Содержание
 
-## Brief → features
+- [Задача](#задача)
+- [Что умеет AI Museum](#что-умеет-ai-museum)
+- [ТЗ → функции](#тз--функции)
+- [Быстрый старт](#быстрый-старт)
+- [Страницы](#страницы)
+- [Сценарий показа](#сценарий-показа)
+- [Архитектура](#архитектура)
+- [Гарантии в коде](#гарантии-в-коде)
+- [Управление киоском](#управление-киоском)
+- [Демо-данные](#демо-данные)
+- [Переменные окружения](#переменные-окружения)
+- [Как мы использовали Claude Code](#как-мы-использовали-claude-code)
+- [Сторонние компоненты и лицензии](#сторонние-компоненты-и-лицензии)
+- [Ограничения](#ограничения)
+- [Структура репозитория](#структура-репозитория)
+- [Команда](#команда)
 
-| Brief item | Feature | Where to check |
+## Задача
+
+В фонде музея около 2 000 экспонатов, но посетитель видит табличку в две строки, часто только на
+одном языке и без контекста. Оцифровать коллекцию вручную — это месяцы работы хранителей.
+
+| Кто пользуется | Проблема сегодня | Что меняется |
 |---|---|---|
-| 3.1 Upload photo, name, description | Curator form; photo checked by its bytes (JPG/PNG/WebP, ≤15 MB), readable errors per field | `/admin/new` |
-| 3.1 Digitize from a phone in ~60 s | `/scan` wizard, one step per screen with a timer. **Photo check in the browser (OpenCV.js)**: variance of the Laplacian (blur) and the grey histogram (dark / blown highlights) → "переснимите: размыто 12 при норме от 60", the curator may override. **Inventory card**: OpenCV finds the sheet's 4 corners, flattens the perspective and binarizes it (before/after shown); a vision model (OpenAI, strict JSON schema) returns a verbatim transcript plus name, date, material, size, inventory no., description, each with the snippet it came from. A field whose snippet is not in the transcript is dropped; missing fields stay empty | `/scan` on a phone (or at 375 px). Without a camera: photograph any printed label |
-| 3.1 AI help that never becomes fact by itself | Fields show "из документа" with the card snippet; AI keywords from the exhibit photo are grey "требует проверки" chips and enter the text only when tapped (a guess never overwrites a field from the card); kk/ru/en machine translation is saved as `machine_translation`, unverified, so the visitor card shows the note until the curator ticks "проверено" | `/scan` steps 3–4, then `/e/<id>?lang=kk` |
-| 3.1 Duplicate warning | Perceptual hash (dHash via OpenCV.js) of the new photo against every catalogue photo: "похоже на уже оцифрованный экспонат «Хильвет»" | `/scan`: photograph a demo exhibit's photo on a screen |
-| 3.1 Works without keys | No `OPENAI_API_KEY` → each AI step says which variable to set and that the fields can be filled by hand; publishing still works, and `/admin/new` needs no key | `/api/scan/extract` with an empty key |
-| 3.1 Digital card + unique QR, automatically | Saving creates the card and an 8-char id; the QR label is generated and **decoded back** to check it works (falls back to a safer style if the decorative one fails) | `/admin/<id>` |
-| 3.2 Card opens from QR, no app install, mobile | Server-rendered web page, mobile-first, KZ/RU/EN switch with fallback notice, sources and photo licence | `/e/yasawi-mausoleum` |
-| 3.3 Engaging story from museum data | **AI guide** on every card: the "Спросите гида / Гидтен сұраңыз / Ask the guide" bar under the docked player opens a chat sheet. "Расскажи историю / Әңгімелеп бер / Tell the story" asks OpenAI (strict JSON schema) for a 4–6 sentence story built **only from this exhibit's text**, each sentence with a verbatim quote; a tappable "Источник / Дереккөз / Source" chip under every sentence shows the quote and jumps to it in the card's text | `/e/yasawi-mausoleum?lang=ru` → Спросите гида → Расскажи историю; `POST /api/guide {"exhibit":"yasawi-mausoleum","lang":"kk","mode":"story"}` |
-| 3.3 Follow-up questions | Free-text questions plus suggested chips in kk/ru/en; the last 6 turns go to the model as context only (never as a source of facts). Input is validated: empty or >500-character question, unknown language/mode/age → 400 with the field, unknown exhibit → 404, no `OPENAI_API_KEY` → 503 naming the variable | Same sheet: type "Кто приказал построить мавзолей?" or tap a chip; `POST /api/guide {"exhibit":"yasawi-mausoleum","lang":"ru","mode":"ask","question":"…"}` |
-| 3.3 Kazakh and Russian | Interface and texts in kk/ru/en; demo texts are original kk/ru/en Wikipedia articles, not translations | `/e/<id>?lang=kk` |
-| 3.3 Never invents facts | Three gates in code, not just in the prompt: `verifyClaims` drops every sentence whose quote is not verbatim in the exhibit's text; a sentence may not contain a number its quote lacks; in the source's language it may not contain a name its quote lacks (caught a child story gluing Arystanbab onto a quote about Yasawi). Unchecked machine translations are never used as a source. If nothing survives or the text does not answer, the guide says "В материалах музея об этом ничего не сказано / Мұражай материалдарында бұл туралы мәлімет жоқ". **`npm run eval`** asks a running server 11 tricky questions (facts in the text in ru/kk, facts not in it, false premises "built by Genghis Khan" / "built in 1850", a prompt injection, off-topic questions, a child story in Kazakh), re-checks every quote against `exhibit.json` and prints PASS/FAIL: 11/11 on the last run. A quote may skip words with "…" only if every fragment is verbatim and they come from one passage; the model runs at temperature 0 | `npm run build && npm start`, then `npm run eval` (or `npm run eval -- http://localhost:3007`); in the sheet ask "Сколько стоит билет?" |
-| 3.4 Voice narration | **ElevenLabs `eleven_v3` reads the card aloud in Kazakh** (browsers have no Kazakh voice) and Russian/English. Listen (hero chip, docked player, karaoke sheet) plays `/api/tts?exhibit=<id>&lang=<kk\|ru\|en>`: the description capped at ~1500 characters on a sentence boundary (credits), native narrator per language (kk Adi, ru Stanislav, en George; `ELEVENLABS_VOICE_ID` overrides). Audio is cached in `storage/uploads/<id>/audio/<sha1>.mp3`; demo narration is committed in `data/audio/<id>/<lang>.mp3` and served first, so it plays **without a key or credits**. Karaoke highlight follows the audio (timing by each sentence's share of characters); seek, speed and pause work. No key, no credits or an error → 503 with the reason (`missingEnv`) and the card falls back to the browser voice | `/e/yasawi-mausoleum?lang=kk` → Тыңдау (also `rabia-sultan-begim?lang=kk`, `yasawi-mausoleum?lang=ru`) |
-| 3.4 Interactive quiz | "Проверь себя / Тексеріп көр / Quiz yourself" at the end of the story tab: 3 multiple-choice questions that OpenAI writes **only from this exhibit's museum text** in the visitor's language. Each question carries a verbatim quote; questions whose quote is not in the text are dropped by the same `verifyClaims` check the guide uses. One question at a time, instant right/wrong, then the source quote, score and retry. Cached in SQLite per exhibit + language + text hash, so a repeat opens instantly and an edited text gets a new quiz | `/e/yasawi-mausoleum` → story tab → scroll to the end; `GET /api/quiz?exhibit=yasawi-mausoleum&lang=ru` |
-| 3.4 3D visualization | Rotatable 3D model in the card (`<model-viewer>`, loaded only in the browser): drag to rotate, auto-rotate, **AR** on phones (WebXR / Android Scene Viewer / iOS Quick Look). Demo model: a Saka-period iron dagger from Temirshi, Central Kazakhstan (Mikhail Antonov, CC BY 4.0), labelled as a reconstruction and **not** claimed to be an Issyk object. A curator can attach their own LiDAR GLB/USDZ in `/admin/new`. The 360° tab also embeds the Mir3d tour of the Azret Sultan complex behind a tap-to-load poster, so opening a card does not download it | `/e/golden-man` → 3D tab; `/e/yasawi-mausoleum` → 360° tab |
-| 3.4 Story adapted to age | "Ребёнку / Взрослому" ("Балаға / Ересекке") toggle in the guide sheet changes the story's tone and vocabulary (`age: "child"\|"adult"`); the same quote gates apply, so a simpler story never adds facts | `/e/yasawi-mausoleum?lang=kk` → Гидтен сұраңыз → Балаға → Әңгімелеп бер |
-| 3.4 AI-generated historical reconstructions | **Live portrait of Abylai Khan**: the painted portrait fills the screen; drag the cursor or a finger and a soft brush uncovers an AI reconstruction underneath, aligned to the painting (OpenAI `gpt-image-2` image edit, best of 3 tries by an edge-map alignment score: 0.95). A Depth Anything V2 depth map (computed locally) turns the image slightly with the mouse or the phone's tilt (Three.js). Labelled on screen "ИИ-реконструкция, не исторический документ" in kk/ru/en; the painting's credit says it was provided by the team and its author is unknown. The reveal heals after ~4 s idle; "Показать" reveals all; without WebGL a before/after slider; with reduced motion no parallax. Assets are committed; `scripts/make-live-portrait.mjs` rebuilds them | `/live/abylai-khan?lang=ru` |
-| Extra: gesture navigation | Touchless kiosk for a wall screen. MediaPipe hand tracking runs in the browser; video never leaves the device. The hand moves a visionOS-style cursor. **Pinch** thumb and index to click. **Pinch and drag** spins the 3D cover-flow gallery (it keeps the release speed) or scrolls the story. Shortcuts: **wave an open palm** ← → for next/previous, **hold a fist** for all exhibits, **hold ✌️** to switch kk → ru → en; or point ☝️ and rest 1.5 s on a button. An attract screen invites passers-by; raising a hand wakes the kiosk, and after 45 s without a visitor it returns to the attract screen. Spring animations and a shared-element card → exhibit transition, with reduced motion respected. A Dynamic-Island-style status pill and a context hint dock show what the hand is doing. Without a camera (or if access is denied) it says why and works with keyboard and mouse: ← → , Enter, Esc, L, or drag/scroll the gallery | `/kiosk` on a laptop with a webcam (Chrome/Edge; the camera needs localhost or HTTPS) |
-| Extra: journey through time | From an exhibit on the kiosk, **"Journey through time"** opens a full-screen, immersive walk through the site's history. Each era shows real photos of the place as it was then: the Turkestan Album of 1871–1872, an 1877 photo, an 1879 engraving and today. **Pinch and drag** the timeline to travel in time; the year rolls like an odometer, and old eras get film grain. **Wave a palm** ← → to change era. **Pinch a glowing point** on the photo to step inside (exterior → portal → hall); a fist steps back. The scene tilts gently with the hand (parallax). Every photo is from Wikimedia Commons under a free licence, with author, licence and date shown and pulled from the Commons API, not typed by hand. Captions are written by AI only from the cited Commons pages and Wikipedia articles (each era lists its sources), and the screen labels them as AI-written. Keyboard: J opens it, ← → change era, Esc goes back | `/kiosk` → open an exhibit → **Journey through time** (all 5 demo sites) |
-| Extra: touch mode (phones) | A **Gestures ⇄ Touch** toggle in the kiosk's top bar (or key G). Touch mode switches the camera off completely and the kiosk works by taps and swipes: swipe the gallery, tap a card, swipe ← → between exhibits and eras, tap a year or a glowing point in the journey. On a phone it starts in touch mode by itself, so the page never asks for camera access. The choice is remembered on the device; `?input=touch` or `?input=gestures` in the URL forces a mode | `/kiosk` on a phone, or `/kiosk?input=touch` on a laptop |
-| Extra: kiosk audio guide and chat | **Audio guide as a script, not a track.** The narrator speaks at each step of the visit and invites the next one. Opening an exhibit gives a short intro. **Story** plays the narration while the story sheet highlights and scrolls to the paragraph being read. Entering an era of the journey speaks the year, the era and the scene, then invites you to a glowing point ("Choose the glowing point “Main facade” to step closer") or to the next era; walking in continues the script. A new place cuts the old line off. Lines come only from museum data (exhibit texts and sourced journey captions) plus fixed invitations. ElevenLabs voices are cached and pre-generated into `data/narration` by `npm run warm-narration`; without them the guide runs silently on live subtitles. Apple-Music-style mini player, kk/ru/en. **Ask the guide**: a chat sheet on every exhibit and journey (key Q). It uses the verified guide (`/api/guide`), so every sentence opens its quote from the museum text; suggested questions work by pinch in gesture mode | `/kiosk` → open an exhibit → **Story** / **Journey through time** / **Ask the guide** |
+| **Посетитель**: турист, школьник, семья | Короткая табличка на одном языке, нет истории и контекста | Киоск в зале и QR у экспоната: история, аудиогид, путешествие во времени и вопросы гиду на ҚАЗ/РУС/ENG, без приложения |
+| **Куратор, хранитель** | Каждый экспонат вводится вручную | Фото экспоната и инвентарной карточки → черновик карточки примерно за минуту, человек только проверяет |
+| **Музей**: «Әзірет Сұлтан», Туркестан | Коллекция недоступна онлайн, в зале только витрины | Каталог, QR-этикетки, жестовый киоск для большого экрана |
 
-## Demo data
+## Что умеет AI Museum
 
-Five objects of the Azret Sultan museum-reserve (Turkestan): the Khoja Ahmed Yasawi mausoleum, the underground Khilvet mosque, the Rabia Sultan Begim and Gauhar Ana mausoleums, and the Eastern bath. Texts come from Kazakh, Russian and English Wikipedia (CC BY-SA) and photos from Wikimedia Commons, with the author and licence shown on each card. `scripts/build-demo-data.mjs` rebuilds them; the organizers' exhibits replace them through `/admin/new`.
+- **Киоск — главная страница.** Курсор в стиле visionOS следует за рукой (MediaPipe прямо в
+  браузере, видео не покидает устройство). Щипок — клик. Щипок с протяжкой листает 3D-галерею с
+  инерцией. Экран ожидания зовёт подойти, через 45 секунд без посетителя киоск возвращается к нему.
+- **Путешествие во времени.** Для пяти мест Туркестана есть эпохи с реальными снимками: Туркестанский
+  альбом 1871–1872 годов, фото экспедиции 1877 года, гравюра 1879 года и современность. Протяжка по
+  шкале времени меняет эпоху, год прокручивается как одометр, у старых снимков плёночное зерно.
+  Щипок по светящейся точке «входит» в портал или зал. 31 фото со свободной лицензией; автор,
+  лицензия и дата подтянуты из API Wikimedia Commons, а не вписаны вручную.
+- **Аудиогид как сценарий, а не дорожка.** Голос ElevenLabs звучит на каждом шаге визита и
+  приглашает к следующему. При входе в эпоху он называет год и сцену и предлагает нажать на
+  светящуюся точку. «История» читается с подсветкой текущего абзаца. Реплики собираются только из
+  данных музея, сервер никогда не озвучивает текст от клиента. Все 267 реплик на трёх языках заранее
+  сгенерированы и лежат в репозитории, поэтому голос работает и без ключа.
+- **ИИ-гид, который не выдумывает.** Чат «Спросить гида» есть в киоске и на карточке. У каждого
+  предложения ответа есть дословная цитата из текста музея: нажмите — и увидите её. Неподтверждённые
+  предложения отбрасываются, а если ответа в данных нет, гид честно об этом говорит.
+- **Касания вместо жестов.** Переключатель «Жесты ⇄ Касания» полностью выключает камеру. На телефоне
+  киоск сам открывается в режиме касаний и даже не запрашивает камеру.
+- **Экспонат за 60 секунд с телефона.** Мастер `/scan` ведёт куратора по шагам. OpenCV.js в браузере
+  проверяет резкость и экспозицию и выпрямляет инвентарную карточку, модель читает поля, у каждого
+  поля ссылка на фрагмент документа. Подсказки ИИ — серые чипы «требует проверки». Машинный перевод
+  помечен.
+- **QR в казахском стиле, который проверяет сам себя.** Уровень коррекции H, бирюза и золото,
+  шанырак в центре. Готовая этикетка декодируется обратно; если стиль не читается, берётся следующий.
+- **Карточка посетителя без приложения** (`/e/<id>`): озвучка ElevenLabs с караоке-подсветкой,
+  гид, квиз из трёх вопросов с цитатами, 3D-модель с AR, встроенный 360°-тур.
+- **Живой портрет Абылай хана** (`/live/abylai-khan`): проведите пальцем по картине, и под ней
+  откроется ИИ-реконструкция. На экране она подписана как реконструкция.
+- **Работает без ключей.** Без `OPENAI_API_KEY` каждый ИИ-шаг называет переменную и предлагает
+  ручной путь. Без `ELEVENLABS_API_KEY` играет аудио, сохранённое в репозитории.
 
-## Project structure
+## ТЗ → функции
 
-Pages and API routes are in `src/app`, React components in `src/components/<feature>`, and domain logic in `src/lib/<domain>` with a test next to every module. Demo data is in `data/exhibits`; runtime data (SQLite database, uploads) is in `storage/`. The full map and coding rules for contributors and coding agents are in [AGENTS.md](AGENTS.md).
+| Пункт ТЗ | Функция | Где проверить |
+|---|---|---|
+| 3.1 Фото, название, описание | Форма куратора; фото проверяется по байтам (JPG/PNG/WebP, до 15 МБ), понятная ошибка у каждого поля | `/admin/new` |
+| 3.1 Оцифровка с телефона за ~60 с | Мастер `/scan`: проверка кадра в OpenCV.js, чтение инвентарной карточки, проверка, перевод, публикация | `/scan` на телефоне или кнопка «Оцифровать» в киоске |
+| 3.1 ИИ помогает, но не создаёт факты | «Из документа» с фрагментом карточки; ИИ-подсказки по фото — серые чипы; машинный перевод помечен | `/scan` шаги 3–4, затем `/e/<id>?lang=kk` |
+| 3.1 Предупреждение о дубликате | dHash нового фото против всех фото каталога | `/scan`: сфотографируйте фото демо-экспоната с экрана |
+| 3.1 Карточка и уникальный QR автоматически | При сохранении — карточка и id из 8 символов; QR-этикетка генерируется и **декодируется обратно** | `/admin/<id>` |
+| 3.2 Открывается по QR, без приложения, на телефоне | Серверная mobile-first страница, ҚАЗ/РУС/ENG, источники и лицензия фото | `/e/yasawi-mausoleum` |
+| 3.3 Увлекательный рассказ по данным музея | ИИ-гид: «Расскажи историю» строит рассказ **только из текста экспоната**, каждое предложение с дословной цитатой. В киоске «История» читается голосом с подсветкой абзацев | `/kiosk` → экспонат → «История»; `/e/yasawi-mausoleum` → «Спросите гида» |
+| 3.3 Уточняющие вопросы | Чат с готовыми вопросами-чипами (в режиме жестов) и свободным вводом (касания, клавиатура); история диалога — только контекст, не источник фактов | `/kiosk` → «Спросить гида» (клавиша Q) |
+| 3.3 Казахский и русский | Интерфейс, тексты, озвучка и гид на kk/ru/en; демо-тексты — оригинальные статьи Википедии на каждом языке | `/kiosk?lang=kk` |
+| 3.3 Не выдумывает факты | Три проверки в коде: `verifyClaims` отбрасывает предложение без дословной цитаты; число в предложении должно быть в цитате; имя — тоже. Аудиогид озвучивает только данные музея; подписи к архивным фото — только из указанных источников | `src/lib/guide/verify-claims.ts`, `src/lib/guide/answer.ts`, `src/lib/narration/script.ts` и их тесты |
+| 3.4 Озвучка | ElevenLabs `eleven_v3` на казахском, русском и английском: карточка (`/api/tts`) и сценарий аудиогида киоска (`/api/kiosk/narration`); готовое аудио в `data/audio` и `data/narration` играет без ключа | `/kiosk` → экспонат → «История» / «Путешествие во времени» |
+| 3.4 Квиз | «Проверь себя» в конце истории: 3 вопроса только по тексту экспоната, у каждого дословная цитата, проверка той же `verifyClaims` | `/e/yasawi-mausoleum` → история → квиз |
+| 3.4 3D-визуализация | Модель в `<model-viewer>`: вращение, AR на телефонах (WebXR / Scene Viewer / Quick Look); встроенный 360°-тур | карточка экспоната с моделью |
+| 3.4 Рассказ по возрасту | «Ребёнку / Взрослому» в гиде меняет тон, но не факты (те же проверки цитат) | `/e/yasawi-mausoleum?lang=kk` → Гидтен сұраңыз → Балаға |
+| 3.4 ИИ-реконструкции | Живой портрет Абылай хана: ИИ-реконструкция под картиной, подписанная как реконструкция | `/live/abylai-khan` |
+| Доп.: путешествие во времени | Эпохи с архивными и современными фото, вход в сцены через светящиеся точки, параллакс за рукой, аудиогид по шагам | `/kiosk?exhibit=yasawi-mausoleum&view=journey` |
+| Доп.: управление жестами и касаниями | Курсор в воздухе, щипок, взмах ладонью, кулак, ✌️ для языка; переключатель на касания для телефона | `/kiosk` на ноутбуке с веб-камерой (Chrome/Edge) или на телефоне |
 
-## How we used Claude Code
+## Быстрый старт
 
-See [docs/CLAUDE_CODE_LOG.md](docs/CLAUDE_CODE_LOG.md).
+Нужен Node.js 22.13 или новее (проверено на Node 24 и 26). Нативной сборки нет: база — встроенный
+`node:sqlite`, поэтому `npm install` не требует компилятора.
+
+```bash
+git clone https://github.com/Alem-AI-Hackathon/hack-17450991-masters-of-disasters.git
+cd hack-17450991-masters-of-disasters
+npm install
+cp .env.example .env      # затем впишите ключи (без них работает всё, кроме живых ИИ-ответов)
+npm run check-keys        # проверяет каждый ключ и показывает доступные модели
+npm run dev               # http://localhost:3000 откроет киоск; 16 демо-экспонатов загрузятся при первом запуске
+```
+
+Если порт 3000 занят, Next.js сам возьмёт следующий свободный и напишет адрес в консоли.
+
+### Открыть с телефона
+
+В `.env` укажите LAN-адрес компьютера, например `PUBLIC_BASE_URL=http://192.168.1.50:3000`, и
+запустите `npm run dev -- -H 0.0.0.0`. QR-коды будут вести на этот адрес. На телефоне киоск сам
+откроется в режиме касаний (камера по LAN-адресу без HTTPS не работает).
+
+### Киоск в зале
+
+Чтобы аудиогид звучал без касания экрана (только жестами), запустите Chrome с флагом
+`--autoplay-policy=no-user-gesture-required`. Иначе браузер попросит одно касание, чтобы включить звук.
+
+### Проверки
+
+```bash
+npm test                  # 769 юнит-тестов, ключи не нужны
+npm run verify            # lint + typecheck + тесты
+npm run reset             # удалить storage/ (база и загрузки), демо-данные загрузятся заново
+npm run warm-narration    # (с ключом ElevenLabs и запущенным npm run dev) догенерировать реплики аудиогида
+```
+
+## Страницы
+
+| Страница | Что это |
+|---|---|
+| `/` | Открывает киоск (`/kiosk`), параметры `?lang=`, `?input=` сохраняются |
+| `/kiosk` | Киоск: 3D-галерея, экспонат, история с аудиогидом, путешествие во времени, чат с гидом; жесты или касания, ҚАЗ/РУС/ENG. Сразу в путешествие: `/kiosk?exhibit=yasawi-mausoleum&view=journey` |
+| `/e/<id>` | Карточка экспоната, которую открывает QR: озвучка, гид, квиз, 3D |
+| `/scan` | Куратор с телефона: мастер «экспонат за 60 секунд» |
+| `/admin` | Куратор: список экспонатов, языки, QR каждого |
+| `/admin/new` | Куратор: оцифровка экспоната (фото, название, описание, необязательный 3D-скан) |
+| `/admin/<id>` | Печатная QR-этикетка в казахском стиле, проверенная декодированием |
+| `/live/abylai-khan` | Живой портрет: ИИ-реконструкция под картиной |
+
+## Сценарий показа
+
+1. **Зал.** Откройте `/` на ноутбуке с камерой. Поднимите руку — киоск проснётся. Щипком откройте
+   мавзолей Ходжи Ахмеда Ясави: аудиогид представит его.
+2. **История.** Щипок по «Истории»: голос читает рассказ, абзацы подсвечиваются и прокручиваются
+   сами.
+3. **Путешествие во времени.** 1872 год, Туркестанский альбом. Гид назовёт эпоху и предложит
+   светящуюся точку. Щипок по ней — камера входит в главный фасад. Протяжкой по шкале
+   перенеситесь в 2019 год и войдите в зал Казандык.
+4. **Вопрос гиду.** «Спросить гида» → «Когда это построено?». Нажмите на предложение ответа —
+   откроется цитата из текста музея. Спросите то, чего в тексте нет, например цену билета: гид
+   честно откажет.
+5. **Оцифровка.** Кнопка «Оцифровать» или `/scan` на телефоне. Сфотографируйте экспонат и
+   инвентарную карточку, проверьте поля «из документа», опубликуйте — откроется QR-этикетка.
+6. **Посетитель.** Отсканируйте QR телефоном: карточка откроется без приложения.
+
+## Архитектура
+
+```mermaid
+flowchart LR
+    hall([Экран в зале + камера]) --> kiosk["/ · /kiosk · жесты или касания<br/>галерея · путешествие · аудиогид · чат"]
+    visitor([Посетитель]) -- QR --> card["/e/id · карточка<br/>озвучка · гид · квиз · 3D"]
+    curator([Куратор]) --> scan["/scan · мастер оцифровки<br/>OpenCV.js в браузере"]
+    curator --> admin["/admin · каталог и QR"]
+    kiosk --> api[Next.js 16<br/>route handlers]
+    card --> api
+    scan --> api
+    admin --> api
+    api --> db[(node:sqlite<br/>экспонаты · тексты kk/ru/en)]
+    api --> data[(data/<br/>путешествия · готовое аудио)]
+    api --> files[(storage/uploads<br/>фото · 3D · кэш аудио)]
+    api --> openai[OpenAI<br/>гид · квиз · чтение карточки · перевод]
+    api --> eleven[ElevenLabs<br/>озвучка kk/ru/en]
+    api --> qr[QR-этикетка<br/>генерация + декодирование jsQR]
+```
+
+| Слой | Что внутри | Правило |
+|---|---|---|
+| [`src/app/`](src/app/) | Страницы и API-маршруты | Только разбор ввода, вызов `lib/` и ответ. Без SQL и бизнес-правил |
+| [`src/components/`](src/components/) | React-компоненты по фичам: `kiosk`, `exhibit`, `guide`, `scan`, `qr`, `admin`, … | `"use client"` только там, где есть интерактив |
+| [`src/lib/`](src/lib/) | Доменная логика: `gestures`, `journey`, `narration`, `guide`, `voice`, `exhibits`, `scan`, `cv`, `db`, `storage`, `qr`, `i18n`, `config` | Без React; у каждого модуля тест рядом |
+
+Подробная карта файлов, правила слоёв и рабочий процесс: [AGENTS.md](AGENTS.md). План и
+приоритеты: [docs/PLAN.md](docs/PLAN.md). Текст ТЗ: [docs/BRIEF.md](docs/BRIEF.md).
+
+## Гарантии в коде
+
+| Гарантия | Где |
+|---|---|
+| Каждое утверждение гида должно дословно цитировать описание экспоната, иначе оно отбрасывается; числа и имена — только из цитаты | [`verify-claims.ts`](src/lib/guide/verify-claims.ts), [`answer.ts`](src/lib/guide/answer.ts) |
+| Аудиогид озвучивает только реплики, собранные сервером из данных музея по id; текст от клиента не озвучивается | [`script.ts`](src/lib/narration/script.ts) (`segmentById`), [`route.ts`](src/app/api/kiosk/narration/route.ts) |
+| Автор, лицензия и дата архивных фото берутся из API Wikimedia Commons; несвободные лицензии отклоняются | [`build-journeys.mjs`](scripts/build-journeys.mjs) и его тест |
+| Путешествие загружается, только если у каждой эпохи есть источники, а у каждого фото — файл и кредит | [`schema.ts`](src/lib/journey/schema.ts), [`load.ts`](src/lib/journey/load.ts) |
+| Камера не запускается в режиме касаний и до выбора режима (телефон не видит запроса камеры) | [`useHandTracking.ts`](src/components/kiosk/useHandTracking.ts), [`kiosk-state.ts`](src/lib/gestures/kiosk-state.ts) |
+| Поле с карточки сохраняется, только если его фрагмент есть в дословной расшифровке | [`extraction.ts`](src/lib/scan/extraction.ts) |
+| Подсказка ИИ заполняет только пустое поле и никогда не перезаписывает прочитанное с документа | [`suggest.ts`](src/lib/scan/suggest.ts) |
+| Машинный перевод хранится с `origin: machine_translation`, `verified: false` и подписан в интерфейсе | [`publish.ts`](src/lib/scan/publish.ts), [`types.ts`](src/lib/exhibits/types.ts) |
+| QR-этикетка декодируется обратно; если стиль не читается, берётся следующий | [`KazakhQrLabel.tsx`](src/components/qr/KazakhQrLabel.tsx) |
+| Фото и 3D-файлы проверяются по сигнатуре байтов, а не по расширению | [`image-type.ts`](src/lib/storage/image-type.ts) |
+| Файлы читаются только через защиту от выхода за пределы папки загрузок | [`files.ts`](src/lib/storage/files.ts) (`resolveUploadPath`) |
+| Переменные окружения читаются в одном месте; ошибка называет недостающую переменную | [`env.ts`](src/lib/config/env.ts) |
+| Видео с камеры киоска не покидает устройство: распознавание идёт в браузере | [`recognizer.ts`](src/lib/gestures/recognizer.ts) |
+| `check-keys` никогда не печатает значения ключей | [`check-keys.mjs`](scripts/check-keys.mjs) |
+
+## Управление киоском
+
+| Жест | Действие |
+|---|---|
+| ✋ Рука в кадре | курсор в воздухе; рука дольше 0,35 с будит киоск |
+| 🤏 Щипок | клик по кнопке, карточке или светящейся точке |
+| 🤏 Щипок и протяжка | прокрутка 3D-галереи (с инерцией), шкалы времени или текста истории |
+| 🖐 Взмах ладонью ← → | следующий / предыдущий экспонат или эпоха |
+| ✊ Кулак, удержание | назад: из сцены, из путешествия, ко всем экспонатам |
+| ✌️ Удержание | язык: ҚАЗ → РУС → ENG |
+| ☝️ Указательный палец 1,5 с на кнопке | клик задержкой |
+
+**Касания** (переключатель в верхней панели, клавиша G, на телефоне — автоматически): свайп по
+галерее, касание карточки, свайп ← → между экспонатами и эпохами, касание года и светящейся точки.
+
+**Клавиатура:** `← →` листать, `Enter` история, `Esc` назад, `J` путешествие во времени, `Q` гид,
+`A` аудиогид, `L` язык, `G` жесты ⇄ касания.
+
+Через 45 секунд без посетителя киоск возвращается на экран ожидания. Камера работает только на
+`localhost` или по HTTPS.
+
+## Демо-данные
+
+16 экспонатов. Пять объектов музея-заповедника «Әзірет Сұлтан» (Туркестан): мавзолей Ходжи Ахмеда
+Ясави, подземная мечеть Хильвет, мавзолеи Рабиги-Султан Бегим и Гаухар-ана, Восточная баня. И 11
+экспонатов о батырах, природе и артефактах. Тексты — из казахской, русской и английской Википедии
+(CC BY-SA), фото — с Wikimedia Commons, автор и лицензия показаны на каждой карточке. Пересборка:
+`scripts/build-demo-data.mjs`. Формат: [data/exhibits/README.md](data/exhibits/README.md).
+
+Путешествия во времени (`data/journeys/`, фото в `public/journeys/`) есть у пяти объектов
+Туркестана: 13 эпох, 31 фото, у каждой эпохи список источников. Подписи к фото написаны ИИ только по
+указанным страницам Commons и Википедии и помечены так на экране. Пересборка фото:
+`node scripts/build-journeys.mjs`.
+
+## Переменные окружения
+
+Шаблон: [`.env.example`](.env.example). Ключи живут только в `.env`, который Git игнорирует.
+
+| Переменная | По умолчанию | Назначение |
+|---|---|---|
+| `PUBLIC_BASE_URL` | `http://localhost:3000` | Адрес, на который ведут QR-коды; для телефона — LAN-адрес компьютера |
+| `OPENAI_API_KEY` | нет | Гид, квиз, чтение карточки, подсказки по фото, перевод |
+| `OPENAI_MODEL` | `gpt-4.1-mini` | Модель OpenAI |
+| `ELEVENLABS_API_KEY` | нет | Новая озвучка. Готовое аудио из `data/audio` и `data/narration` играет и без ключа; если готового нет, киоск показывает субтитры, а карточка читает голосом браузера |
+| `ELEVENLABS_VOICE_ID`, `ELEVENLABS_MODEL` | `eleven_v3` | Голос и модель ElevenLabs; `eleven_v3` говорит по-казахски |
+| `NVIDIA_API_KEY` | нет | Запасная модель зрения для `/scan` (слабее на казахских буквах) |
+| `STORAGE_DIR` | `./storage` | Где лежат база SQLite и загруженные файлы |
+
+`npm run check-keys` проверяет каждый ключ, показывает доступные модели и делает однословный тест
+казахской озвучки.
+
+## Как мы использовали Claude Code
+
+Полный журнал с примерами, где вывод Claude был пойман и исправлен:
+[docs/CLAUDE_CODE_LOG.md](docs/CLAUDE_CODE_LOG.md). Несколько эпизодов:
+
+| Что сделал Claude Code | Что поймали и исправили |
+|---|---|
+| QR-этикетка с самопроверкой декодированием | Проверка **поймала реальный сбой**: самый декоративный стиль не читался. Тихая зона увеличена до 4 модулей, добавлена цепочка запасных стилей |
+| Демо-данные из открытых источников | Пойман **не тот снимок** («Тайказан» оказался копией-памятником) и **выдуманные датировки**; две эпохи исправлены по текстам |
+| Киоск с жестами | Тесты на синтетических кадрах **поймали три бага** до появления интерфейса; ревью **поймало конфликт жестов**: открытая ладонь — поза курсора, поэтому «держать ладонь = история» срабатывало бы каждую секунду |
+| Путешествие во времени: пять субагентов параллельно, ведущая сессия курирует | Факты без источника **вернули субагентам**: каждый подтвердили дословной цитатой или убрали. Точка входа **оказалась за краем экрана**. 11 параллельных загрузок **вызвали бан Wikimedia**; загрузку переделали на одну очередь со стандартной шириной |
+| Аудиогид как сценарий, три субагента | Быстрое листание запускало 5 генераций сразу — **ElevenLabs отвечал 429**, и плеер переходил на роботизированный голос браузера. Добавлены задержка, лимит параллельности и повтор; голос браузера заменён на субтитры |
+| Мастер `/scan` с OpenCV.js | Подсказка ИИ **перезаписала бы «квадратный кирпич» догадкой**; перевод **добавлял эпитет, которого нет в источнике**. Оба исправлены и перепроверены |
+
+Каждый раз, когда тесты проходили с первого раза, мы ломали код намеренно (проверку цитат, защиту
+путей, порог взмаха, очередь плеера) и убеждались, что тест падает.
+
+## Сторонние компоненты и лицензии
+
+| Компонент | Лицензия | Для чего |
+|---|---|---|
+| Next.js, React, React DOM | MIT | Приложение и интерфейс |
+| Tailwind CSS, Motion, lucide-react | MIT, MIT, ISC | Стили, анимации, иконки |
+| zod | MIT | Проверка данных |
+| MediaPipe Tasks Vision | Apache-2.0 | Распознавание руки и жестов в браузере |
+| OpenCV.js (`@techstark/opencv-js`) | Apache-2.0 | Проверка кадра, выпрямление карточки, хэш дубликатов |
+| qr-code-styling, qrcode-generator, jsQR | MIT, MIT, Apache-2.0 | Генерация и проверка QR |
+| `<model-viewer>` | Apache-2.0 | Просмотр 3D-моделей и AR |
+| three.js | MIT | Живой портрет (параллакс по карте глубины) |
+| openai | Apache-2.0 | Клиент OpenAI |
+| Vitest, ESLint, TypeScript | MIT, MIT, Apache-2.0 | Тесты и проверки |
+| ElevenLabs (сервис) | условия ElevenLabs | Озвучка kk/ru/en |
+| Тексты Википедии | CC BY-SA | Демо-описания экспонатов, источники путешествий |
+| Фото Wikimedia Commons | указана на каждой карточке и сцене | Демо-фото и архивные снимки |
+
+## Ограничения
+
+- **Живая камера проверена не полностью:** в тестовом браузере камера заблокирована, поэтому
+  жесты проверялись синтетическими кадрами руки через настоящий конвейер распознавания.
+- **Звук в киоске без касаний** требует флага Chrome `--autoplay-policy=no-user-gesture-required`:
+  клик «курсором в воздухе» браузер не считает действием пользователя.
+- **Озвучка ограничена кредитами ElevenLabs.** Реплики аудиогида и часть рассказов лежат в
+  репозитории; для новых экспонатов нужен ключ, иначе киоск показывает субтитры.
+- **Запасная модель зрения NVIDIA путает казахские буквы** (Қ → К), поэтому она только запасная и с
+  предупреждением.
+- **Авторизации нет:** экраны куратора открыты всем. Запускайте на localhost или во внутренней сети.
+- Демо-тексты взяты из Википедии, а не из фонда музея; при загрузке данных организаторов они
+  заменяются.
+
+## Структура репозитория
+
+```
+.
+├── src/
+│   ├── app/            страницы и API (/kiosk, /e, /scan, /admin, /live, /api)
+│   ├── components/     React по фичам: kiosk (+ journey, narration, chat), exhibit, guide, scan, qr, admin, …
+│   ├── lib/            домены: gestures, journey, narration, guide, voice, exhibits, scan, cv, db, storage, qr, i18n
+│   └── test/           общие хелперы тестов
+├── data/
+│   ├── exhibits/       демо-экспонаты: exhibit.json + фото
+│   ├── journeys/       путешествия во времени: эпохи, сцены, точки входа, источники
+│   ├── audio/          готовая озвучка карточек (ElevenLabs)
+│   └── narration/      готовые реплики аудиогида киоска (ElevenLabs)
+├── public/journeys/    архивные и современные фото путешествий
+├── scripts/            build-demo-data, build-journeys, warm-narration, check-keys, eval, …
+├── docs/               BRIEF, PLAN, TASKS, CLAUDE_CODE_LOG
+├── storage/            база и загрузки во время работы (в Git не попадает)
+├── AGENTS.md           карта репозитория, правила слоёв и тестов
+└── .env.example        шаблон переменных окружения
+```
+
+## Команда
+
+**Masters of Disasters**
+
+| Участник | Роль |
+|---|---|
+| <!-- имя --> | |
+| <!-- имя --> | |
+| <!-- имя --> | |
+| <!-- имя --> | |
+
+Каждая часть меняет только свою папку в своей ветке (`feat/kiosk*`, `feat/scan`, `feat/guide`,
+`feat/voice`, `feat/media`); общие файлы — только дописыванием. Перед каждым коммитом проходит
+`npm run verify`. `.env` и `storage/` в Git не попадают.
+
+<div align="center">
+
+Сделано командой **Masters of Disasters** на **Claude Code Build Day** · кейс Astana Innovations ·
+AI Museum — Bring History to Life.
+
+</div>
