@@ -21,7 +21,8 @@ const ERROR_KEY: Record<GestureError, Key> = {
   unknown: "gesturesFailed",
 };
 
-export function GestureToggle({ lang, compact = false }: { lang: Lang; compact?: boolean }) {
+/** `host` = this pill also mounts the camera layer; exactly one pill per page should (the top bar one). */
+export function GestureToggle({ lang, compact = false, host = true }: { lang: Lang; compact?: boolean; host?: boolean }) {
   const state = useGestures();
   const on = state.status === "on" || state.status === "starting";
   const value =
@@ -52,7 +53,7 @@ export function GestureToggle({ lang, compact = false }: { lang: Lang; compact?:
           {value}
         </span>
       </button>
-      {wantsCamera(state) && (
+      {host && wantsCamera(state) && (
         <Suspense fallback={null}>
           <GestureLayer privacy={t("gesturesPrivacy", lang)} />
         </Suspense>

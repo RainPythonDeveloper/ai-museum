@@ -8,7 +8,7 @@ import { GestureInterpreter, type HandFrame } from "@/lib/gestures/interpreter";
 import { HandPointer, type PointerEvent as HandEvent } from "@/lib/gestures/hand-pointer";
 import { DwellTimer } from "@/lib/gestures/dwell";
 import { wrappedOffset } from "@/lib/gestures/carousel";
-import { actionForGesture, actionForKey, initialKioskState, kioskReducer, type KioskAction } from "@/lib/gestures/kiosk-state";
+import { actionForGesture, actionForKey, initialKioskState, kioskReducer, type KioskAction, type KioskState } from "@/lib/gestures/kiosk-state";
 import { K, type ToastKind } from "@/lib/gestures/labels";
 import { useHandTracking } from "@/components/kiosk/useHandTracking";
 import { Gallery, type GalleryHandle } from "@/components/kiosk/Gallery";
@@ -80,14 +80,17 @@ export function Kiosk({
   exhibits,
   initialLang,
   journeys = {},
+  initialState,
 }: {
   exhibits: Exhibit[];
   initialLang: Lang;
   /** Journeys through time by exhibit id (data/journeys). */
   journeys?: Record<string, ReadyJourney>;
+  /** Deep link from the visitor site (`?exhibit=<id>&view=journey`), see initialFromLink. */
+  initialState?: KioskState;
 }) {
   const count = exhibits.length;
-  const [state, dispatch] = useReducer(kioskReducer, initialKioskState(count, initialLang));
+  const [state, dispatch] = useReducer(kioskReducer, initialState ?? initialKioskState(count, initialLang));
   const { lang, view, index, story, toast } = state;
   const live = useRef(state);
   useEffect(() => {

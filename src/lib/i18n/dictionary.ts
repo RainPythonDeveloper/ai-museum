@@ -242,6 +242,12 @@ const dict = {
     en: "The exhibit list, printable QR labels and digitizing from a phone.",
   },
   forCurators: { kk: "Кураторларға", ru: "Кураторам", en: "For curators" },
+  journeyOpen: { kk: "Уақыт саяхаты", ru: "Путешествие во времени", en: "Journey through time" },
+  journeyBody: {
+    kk: "Ескерткіштің ғасырлар бойы қалай өзгергенін архив суреттерімен көріңіз.",
+    ru: "Посмотрите по архивным фото, как памятник менялся через века.",
+    en: "See in archive photos how the monument changed over the centuries.",
+  },
 } satisfies Record<string, Record<Lang, string>>;
 
 export type Key = keyof typeof dict;

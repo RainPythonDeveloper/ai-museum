@@ -100,7 +100,7 @@ export function ExhibitDock({
             </span>
           )}
         </div>
-        {children}
+        <div data-dock-guide>{children}</div>
       </div>
     </div>
   );

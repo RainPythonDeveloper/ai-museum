@@ -30,7 +30,7 @@ export function ModelViewer({
   }, []);
 
   return (
-    <div className="relative aspect-square w-full overflow-hidden rounded-2xl bg-gradient-to-b from-white to-sand-2">
+    <div className="relative aspect-square w-full overflow-hidden rounded-2xl bg-white/[0.06] ring-1 ring-white/10">
       {ready ? (
         createElement(
           "model-viewer",
@@ -54,7 +54,7 @@ export function ModelViewer({
               slot: "ar-button",
               type: "button",
               className:
-                "absolute right-3 bottom-3 min-h-11 rounded-full bg-lapis px-4 text-sm font-semibold text-white shadow-md",
+                "absolute right-3 bottom-3 min-h-11 rounded-full bg-[#e9c77a] px-4 text-sm font-semibold text-[#1f1707] shadow-md",
             },
             arLabel,
           ),

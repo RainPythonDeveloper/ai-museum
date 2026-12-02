@@ -82,12 +82,12 @@ export function ExhibitQuiz({
   return (
     <section
       aria-labelledby="quiz-title"
-      className="mt-8 rounded-3xl border border-sand-2 bg-white/80 p-5 shadow-sm"
+      className="mt-8 rounded-3xl bg-white/[0.07] p-5 ring-1 ring-white/12 sm:p-6"
     >
       <div className="flex items-center gap-3">
         <span
           aria-hidden
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gold-soft text-lg"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#e9c77a] text-lg font-semibold text-[#1f1707]"
         >
           ?
         </span>
@@ -107,7 +107,7 @@ export function ExhibitQuiz({
         <button
           type="button"
           onClick={load}
-          className="mt-4 min-h-11 w-full rounded-full bg-lapis px-5 font-semibold text-white transition hover:bg-lapis-deep"
+          className="mt-4 min-h-11 w-full rounded-full bg-[#e9c77a] px-5 font-semibold text-[#1f1707] transition hover:brightness-105"
         >
           {labels.start}
         </button>
@@ -159,7 +159,7 @@ export function ExhibitQuiz({
                 score: 0,
               })
             }
-            className="mt-4 min-h-11 rounded-full bg-lapis px-6 font-semibold text-white transition hover:bg-lapis-deep"
+            className="mt-4 min-h-11 rounded-full bg-[#e9c77a] px-6 font-semibold text-[#1f1707] transition hover:brightness-105"
           >
             {labels.retry}
           </button>
@@ -211,12 +211,12 @@ function QuestionView({
           const isCorrect = i === q.correctIndex;
           const isPicked = i === state.picked;
           const tone = !answered
-            ? "border-sand-2 bg-white hover:border-lapis"
+            ? "border-white/15 bg-white/[0.06] hover:border-[#e9c77a]"
             : isCorrect
-              ? "border-emerald-600 bg-emerald-50"
+              ? "border-emerald-400 bg-emerald-400/15"
               : isPicked
-                ? "border-red-500 bg-red-50"
-                : "border-sand-2 bg-white opacity-60";
+                ? "border-red-400 bg-red-400/15"
+                : "border-white/10 bg-white/[0.04] opacity-60";
           return (
             <li key={i}>
               <button
@@ -246,13 +246,13 @@ function QuestionView({
       {answered && (
         <div className="mt-4 space-y-3" aria-live="polite">
           <p
-            className={`font-semibold ${state.picked === q.correctIndex ? "text-emerald-700" : "text-red-600"}`}
+            className={`font-semibold ${state.picked === q.correctIndex ? "text-emerald-300" : "text-red-300"}`}
           >
             {state.picked === q.correctIndex
               ? labels.correct
               : `${labels.wrong} ${q.options[q.correctIndex]}`}
           </p>
-          <blockquote className="rounded-2xl bg-sand px-4 py-3 text-sm text-ink">
+          <blockquote className="rounded-2xl bg-black/25 px-4 py-3 text-sm text-ink ring-1 ring-white/10">
             <span className="mb-1 block text-xs font-semibold tracking-wide text-ink-soft uppercase">
               {labels.source}
             </span>
@@ -261,7 +261,7 @@ function QuestionView({
           <button
             type="button"
             onClick={advance}
-            className="min-h-11 w-full rounded-full bg-lapis px-5 font-semibold text-white transition hover:bg-lapis-deep"
+            className="min-h-11 w-full rounded-full bg-[#e9c77a] px-5 font-semibold text-[#1f1707] transition hover:brightness-105"
           >
             {isLast ? labels.finish : labels.next}
           </button>

@@ -1,208 +1,163 @@
 import Link from "next/link";
 import { headers } from "next/headers";
+import { connection } from "next/server";
+import { ArrowUpRight, Hand, History, LayoutGrid, QrCode, ScanLine } from "lucide-react";
 import { LangSwitcher } from "@/components/i18n/LangSwitcher";
 import { HeroDemo } from "@/components/landing/HeroDemo";
 import { PassportHero, type PassportItem } from "@/components/passport/PassportHero";
 import { RouteComplete } from "@/components/passport/RouteComplete";
-import { SealBadge } from "@/components/passport/SealBadge";
-import { pl } from "@/lib/passport/labels";
+import { GestureToggle } from "@/components/visitor/GestureToggle";
+import { HomeGallery } from "@/components/visitor/HomeGallery";
+import { Onboarding } from "@/components/visitor/Onboarding";
 import { getDb } from "@/lib/db/app-db";
 import { listExhibits } from "@/lib/exhibits/repository";
-import { EXHIBIT_CATEGORIES, type Exhibit, type ExhibitCategory } from "@/lib/exhibits/types";
-import { eraFor, textFor } from "@/lib/exhibits/view";
-import { t, type Key } from "@/lib/i18n/dictionary";
-import { pickLang, type Lang } from "@/lib/i18n/locales";
-import { mediaUrl } from "@/lib/storage/media";
+import { textFor } from "@/lib/exhibits/view";
+import { t } from "@/lib/i18n/dictionary";
+import { pickLang } from "@/lib/i18n/locales";
+import { loadJourneys } from "@/lib/journey/load";
 
-const CATEGORY_LABEL: Record<ExhibitCategory, Key> = {
-  monument: "catMonument",
-  batyr: "catBatyr",
-  nature: "catNature",
-  artifact: "catArtifact",
-};
-
-// Visitor home. Layout from Mobbin references: a full-bleed photo hero with one large headline
-// (IKEA Museum), category chips (Vrbo, Agoda), horizontal rails of photo cards with the title on
-// the image (Apple Maps guides, Airbnb), and numbered "how it works" steps (Beside, Airtasker).
+// Visitor home in the kiosk's visual language (src/components/kiosk: dark imagery, glass, springs).
+// Design references: the kiosk's own Gallery (cover flow, blurred ambient photo), visionOS window chrome
+// (glass pills on imagery), Apple Music cover flow, Apple Maps guides list for the "more" section.
 export default async function Home(props: PageProps<"/">) {
+  await connection();
   const sp = await props.searchParams;
   const lang = pickLang(sp.lang, (await headers()).get("accept-language"));
   const exhibits = listExhibits(getDb(), { status: "published" });
-  const heroExhibit = exhibits.find((e) => e.id === "yasawi-mausoleum") ?? exhibits[0];
-  const heroPhoto = heroExhibit ? mediaUrl(heroExhibit.photo) : null;
+  const start = Math.max(0, exhibits.findIndex((e) => e.id === "yasawi-mausoleum"));
   const items: PassportItem[] = exhibits.flatMap((ex) => {
     const picked = textFor(ex, lang);
     return picked ? [{ id: ex.id, name: picked.text.name, nameLang: picked.text.lang, href: `/e/${ex.id}?lang=${lang}` }] : [];
   });
-  const groups = EXHIBIT_CATEGORIES.map((c) => ({ category: c, items: exhibits.filter((e) => e.category === c) })).filter((g) => g.items.length > 0);
+  const journeys = loadJourneys(undefined, undefined, () => {});
+  const journeyExhibit = exhibits.find((e) => journeys[e.id]);
+  const journeyName = journeyExhibit ? textFor(journeyExhibit, lang)?.text.name : null;
 
   return (
-    <main className="flex-1 bg-sand">
-      {/* Hero */}
-      <section className="relative isolate overflow-hidden bg-lapis-deep text-white">
-        {heroPhoto && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={heroPhoto} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover" />
-        )}
-        <div className="absolute inset-0 -z-10 bg-gradient-to-b from-black/50 via-black/30 to-lapis-deep" />
-        <div className="mx-auto flex min-h-[88svh] w-full max-w-6xl flex-col px-5 sm:px-8">
-          <header className="flex items-center justify-between py-5">
-            <span className="font-serif text-lg font-semibold tracking-wide">AI Museum</span>
+    <main className="kl flex-1">
+      {/* Stage: the cover flow fills the first screen */}
+      <section className="relative h-[100svh] min-h-[600px] overflow-hidden" aria-label={t("homeTitle", lang)}>
+        <HomeGallery exhibits={exhibits} lang={lang} startIndex={start} />
+        <header className="kl-topbar">
+          <Link href={`/?lang=${lang}`} className="kl-wordmark">
+            AI Museum
+          </Link>
+          <div className="flex items-center gap-2">
+            <GestureToggle lang={lang} compact />
+            <Onboarding lang={lang} />
             <LangSwitcher lang={lang} basePath="/" dark />
-          </header>
-          <div className="grid flex-1 items-end gap-10 pb-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center lg:pb-20">
-            <div>
-              <p className="text-xs font-semibold tracking-[0.22em] text-gold-soft uppercase">{t("heroEyebrow", lang)}</p>
-              <h1 className="mt-4 font-serif text-[clamp(3rem,9vw,6.5rem)] leading-[0.95] font-semibold">{t("heroTitle", lang)}</h1>
-              <p className="mt-6 max-w-lg text-lg leading-relaxed text-white/85">{t("heroLead", lang)}</p>
-              <div className="mt-8 flex flex-wrap gap-3">
-                <a href="#collection" className="rounded-full bg-white px-6 py-3.5 font-semibold text-lapis-deep transition hover:bg-sand">
-                  {t("ctaExplore", lang)}
-                </a>
-                <a href="#how" className="rounded-full px-6 py-3.5 font-semibold text-white ring-1 ring-white/40 transition hover:bg-white/10">
-                  {t("ctaHow", lang)}
-                </a>
+          </div>
+        </header>
+        <p className="pointer-events-none absolute inset-x-0 top-[4.75rem] z-10 px-6 text-center text-[13px] text-white/75 sm:top-[5.25rem] sm:text-sm">
+          {t("homeLead", lang)}
+        </p>
+      </section>
+
+      <div className="mx-auto w-full max-w-6xl px-4 pt-14 pb-20 sm:px-8">
+        {/* Scan + how it works (the animated phone demo shows the QR → card → listen → ask flow) */}
+        <section className="kl-panel grid gap-8 overflow-hidden p-6 sm:p-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:items-center">
+          <div>
+            <span aria-hidden className="grid h-14 w-14 place-items-center rounded-2xl bg-white/10 text-[#e9c77a] ring-1 ring-white/15">
+              <QrCode className="h-7 w-7" strokeWidth={1.6} />
+            </span>
+            <h2 className="kl-h2 mt-6">{t("scanQrTitle", lang)}</h2>
+            <p className="mt-3 max-w-lg text-[17px] leading-relaxed text-white/78">{t("scanQrBody", lang)}</p>
+            <ol className="mt-8 grid gap-5 sm:grid-cols-3">
+              {(
+                [
+                  ["step1Title", "step1Body"],
+                  ["step2Title", "step2Body"],
+                  ["step3Title", "step3Body"],
+                ] as const
+              ).map(([title, body], i) => (
+                <li key={title} className="border-t border-white/15 pt-4">
+                  <p className="text-sm font-semibold text-white">
+                    <span className="mr-2 text-[#e9c77a] tabular-nums">{i + 1}</span>
+                    {t(title, lang)}
+                  </p>
+                  <p className="mt-1.5 text-sm leading-relaxed text-white/70">{t(body, lang)}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+          <div className="mx-auto w-full max-w-[400px]">
+            <HeroDemo lang={lang} />
+          </div>
+        </section>
+
+        {/* More to explore */}
+        <section className="mt-14" aria-labelledby="more-title">
+          <h2 id="more-title" className="kl-h2">
+            {t("moreToSee", lang)}
+          </h2>
+          <div className="mt-6 grid gap-4 lg:grid-cols-2">
+            <Link href={`/live/abylai-khan?lang=${lang}`} className="kl-panel kl-tile group grid grid-cols-[7.5rem_minmax(0,1fr)] overflow-hidden sm:grid-cols-[10rem_minmax(0,1fr)]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/live/abylai-khan/portrait.png" alt="" className="h-full min-h-44 w-full object-cover" />
+              <span className="flex flex-col justify-center gap-2 p-5 sm:p-6">
+                <span className="text-sm text-[#e9c77a]">{t("liveEyebrow", lang)}</span>
+                <span className="text-xl font-semibold text-white">{t("liveOpen", lang)}</span>
+                <span className="text-sm leading-relaxed text-white/72">{t("liveTeaser", lang)}</span>
+                <span className="text-xs text-white/60">{t("liveAiLabel", lang)}</span>
+              </span>
+            </Link>
+            {journeyExhibit && (
+              <Link
+                href={`/kiosk?exhibit=${journeyExhibit.id}&view=journey&lang=${lang}`}
+                className="kl-panel kl-tile group grid grid-cols-[7.5rem_minmax(0,1fr)] overflow-hidden sm:grid-cols-[10rem_minmax(0,1fr)]"
+              >
+                <span className="grid place-items-center bg-white/5 text-[#e9c77a]">
+                  <History className="h-9 w-9" strokeWidth={1.4} aria-hidden />
+                </span>
+                <span className="flex flex-col justify-center gap-2 p-5 sm:p-6">
+                  <span className="text-sm text-[#e9c77a]">{journeyName}</span>
+                  <span className="text-xl font-semibold text-white">{t("journeyOpen", lang)}</span>
+                  <span className="text-sm leading-relaxed text-white/72">{t("journeyBody", lang)}</span>
+                </span>
+              </Link>
+            )}
+            <Link href={`/kiosk?lang=${lang}`} className="kl-panel kl-tile flex items-start gap-4 p-5 sm:p-6">
+              <span aria-hidden className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white/10 text-[#e9c77a] ring-1 ring-white/12">
+                <Hand className="h-5 w-5" strokeWidth={1.7} />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-lg font-semibold text-white">{t("gestureKiosk", lang)}</span>
+                <span className="mt-1 block text-sm leading-relaxed text-white/72">{t("kioskBody", lang)}</span>
+              </span>
+              <ArrowUpRight className="h-5 w-5 shrink-0 text-white/60" aria-hidden />
+            </Link>
+            <div className="kl-panel flex flex-col gap-4 p-5 sm:p-6">
+              <div>
+                <p className="text-lg font-semibold text-white">{t("forCurators", lang)}</p>
+                <p className="mt-1 text-sm leading-relaxed text-white/72">{t("curatorBody", lang)}</p>
+              </div>
+              <div className="flex flex-wrap gap-2.5">
+                <Link href="/admin" className="kl-btn kl-btn--glass">
+                  <LayoutGrid className="h-4 w-4" aria-hidden />
+                  {t("curatorAdmin", lang)}
+                </Link>
+                <Link href="/scan" className="kl-btn kl-btn--glass">
+                  <ScanLine className="h-4 w-4" aria-hidden />
+                  {t("startDigitizing", lang)}
+                </Link>
               </div>
             </div>
-            <div className="mx-auto w-full max-w-[440px] lg:mr-0">
-              <HeroDemo lang={lang} />
-            </div>
           </div>
-        </div>
-      </section>
-
-      {/* Live portrait teaser: Abylai Khan drag-to-reveal (/live/abylai-khan) */}
-      <section className="mx-auto w-full max-w-6xl px-5 pt-10 sm:px-8">
-        <Link
-          href={`/live/abylai-khan?lang=${lang}`}
-          className="group grid overflow-hidden rounded-3xl bg-lapis-deep text-white sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]"
-        >
-          <div className="relative aspect-[4/5] overflow-hidden sm:aspect-auto">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/live/abylai-khan/portrait.png" alt="" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
-          </div>
-          <div className="flex flex-col justify-end gap-4 p-6 sm:p-10">
-            <p className="text-xs font-semibold tracking-[0.22em] text-gold-soft uppercase">{t("liveEyebrow", lang)}</p>
-            <p className="font-serif text-4xl leading-tight font-semibold">Абылай хан</p>
-            <p className="max-w-md text-white/80">{t("liveTeaser", lang)}</p>
-            <span className="inline-flex w-fit items-center rounded-full bg-white px-5 py-3 font-semibold text-lapis-deep">{t("liveOpen", lang)} →</span>
-            <p className="text-xs text-white/60">{t("liveAiLabel", lang)}</p>
-          </div>
-        </Link>
-      </section>
-
-      {/* "Жолжазба" passport (Dako's immersive design): seals collected per visited exhibit */}
-      {items.length > 0 && (
-        <section className="pp-home mx-auto w-full max-w-6xl px-5 pt-10 sm:px-8">
-          <PassportHero items={items} lang={lang} />
-          <RouteComplete items={items.map(({ id, name }) => ({ id, name }))} lang={lang} />
         </section>
-      )}
 
-      {/* Collection: category chips + one rail per category */}
-      <section id="collection" className="mx-auto w-full max-w-6xl scroll-mt-4 px-5 pt-12 sm:px-8">
-        <div className="flex items-baseline justify-between gap-4">
-          <h2 className="font-serif text-3xl font-semibold">{t("collection", lang)}</h2>
-          <p className="text-sm text-ink-soft">
-            {exhibits.length} {t("exhibitsCount", lang)}
-          </p>
-        </div>
-        <nav aria-label={t("collection", lang)} className="-mx-5 mt-5 flex gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:px-0">
-          <a href="#collection" className="shrink-0 rounded-full bg-lapis px-4 py-2 text-sm font-semibold text-white">
-            {t("catAll", lang)}
-          </a>
-          {groups.map((g) => (
-            <a
-              key={g.category}
-              href={`#cat-${g.category}`}
-              className="shrink-0 rounded-full bg-white px-4 py-2 text-sm font-semibold text-ink ring-1 ring-sand-2 transition hover:ring-lapis"
-            >
-              {t(CATEGORY_LABEL[g.category], lang)} <span className="text-ink-soft">{g.items.length}</span>
-            </a>
-          ))}
-        </nav>
-
-        {groups.map((g) => (
-          <div key={g.category} id={`cat-${g.category}`} className="scroll-mt-6 pt-10">
-            <h3 className="mb-4 text-lg font-semibold">{t(CATEGORY_LABEL[g.category], lang)}</h3>
-            <ul className="-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-3">
-              {g.items.map((ex) => (
-                <ExhibitTile key={ex.id} ex={ex} lang={lang} />
-              ))}
-            </ul>
-          </div>
-        ))}
-      </section>
-
-      {/* How it works */}
-      <section id="how" className="mx-auto w-full max-w-6xl scroll-mt-4 px-5 pt-20 sm:px-8">
-        <h2 className="font-serif text-3xl font-semibold">{t("ctaHow", lang)}</h2>
-        <ol className="mt-8 grid gap-px overflow-hidden rounded-3xl bg-sand-2 sm:grid-cols-3">
-          {(
-            [
-              ["step1Title", "step1Body"],
-              ["step2Title", "step2Body"],
-              ["step3Title", "step3Body"],
-            ] as const
-          ).map(([title, body], i) => (
-            <li key={title} className="bg-white p-6 sm:p-8">
-              <p className="font-mono text-sm text-gold">0{i + 1}</p>
-              <p className="mt-6 text-xl font-semibold">{t(title, lang)}</p>
-              <p className="mt-2 leading-relaxed text-ink-soft">{t(body, lang)}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      {/* For museums */}
-      <section className="mx-auto w-full max-w-6xl px-5 pt-16 pb-20 sm:px-8">
-        <div className="flex flex-col gap-6 rounded-3xl bg-lapis-deep p-8 text-white sm:flex-row sm:items-end sm:justify-between sm:p-10">
-          <div className="max-w-xl">
-            <p className="text-xs font-semibold tracking-[0.22em] text-gold-soft uppercase">{t("forMuseums", lang)}</p>
-            <p className="mt-3 text-2xl leading-snug font-semibold">{t("forMuseumsBody", lang)}</p>
-          </div>
-          <div className="flex shrink-0 flex-wrap gap-3">
-            <Link href="/scan" className="rounded-full bg-white px-6 py-3.5 font-semibold text-lapis-deep transition hover:bg-sand">
-              {t("startDigitizing", lang)}
-            </Link>
-            <Link href={`/kiosk?lang=${lang}`} className="rounded-full px-6 py-3.5 font-semibold ring-1 ring-white/40 transition hover:bg-white/10">
-              {t("gestureKiosk", lang)}
-            </Link>
-          </div>
-        </div>
-        <footer className="mt-10 flex flex-wrap justify-between gap-4 text-sm text-ink-soft">
-          <span>AI Museum · Astana Innovations case</span>
-          <Link href="/admin" className="underline underline-offset-4 hover:text-ink">
-            {t("curatorAdmin", lang)}
-          </Link>
-        </footer>
-      </section>
-    </main>
-  );
-}
-
-function ExhibitTile({ ex, lang }: { ex: Exhibit; lang: Lang }) {
-  const picked = textFor(ex, lang);
-  if (!picked) return null;
-  const photo = mediaUrl(ex.photo);
-  const era = eraFor(ex, lang);
-  return (
-    <li className="w-[78%] shrink-0 snap-start sm:w-auto">
-      {/* Card style shared with the passport (Dako's .pp-card in globals.css) */}
-      <Link href={`/e/${ex.id}?lang=${lang}`} className="pp-card group">
-        {photo && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={photo} alt="" loading="lazy" className="pp-card__img" />
+        {/* Passport: a seal per visited exhibit */}
+        {items.length > 0 && (
+          <section className="pp-home kl-passport mt-14">
+            <PassportHero items={items} lang={lang} />
+            <RouteComplete items={items.map(({ id, name }) => ({ id, name }))} lang={lang} />
+          </section>
         )}
-        <span className="pp-card__shade" aria-hidden />
-        <SealBadge id={ex.id} label={pl("sealed", lang)} />
-        <span className="pp-card__text">
-          {era && <span className="pp-card__era">{era}</span>}
-          <span lang={picked.text.lang} className="pp-card__name">
-            {picked.text.name}
-          </span>
-        </span>
-      </Link>
-    </li>
+
+        <footer className="mt-14 flex flex-wrap justify-between gap-4 border-t border-white/10 pt-6 text-sm text-white/60">
+          <span>AI Museum, Astana Innovations case</span>
+          <span>{exhibits.length} {t("exhibitsCount", lang)}</span>
+        </footer>
+      </div>
+    </main>
   );
 }

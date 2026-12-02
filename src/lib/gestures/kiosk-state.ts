@@ -36,6 +36,23 @@ export function initialKioskState(count: number, lang: Lang, view: KioskState["v
   return { view, index: 0, count, lang, story: false, seq: 0, toast: null };
 }
 
+/**
+ * Initial state for a deep link from the visitor site: `/kiosk?exhibit=<id>&view=journey|exhibit`.
+ * An unknown exhibit falls back to the attract screen; a journey link for an exhibit without a journey opens the exhibit.
+ */
+export function initialFromLink(
+  ids: readonly string[],
+  lang: Lang,
+  link: { exhibit?: string | null; view?: string | null },
+  hasJourney: (id: string) => boolean,
+): KioskState {
+  const base = initialKioskState(ids.length, lang);
+  const index = link.exhibit ? ids.indexOf(link.exhibit) : -1;
+  if (index < 0) return base;
+  const view = link.view === "journey" && hasJourney(ids[index]!) ? "journey" : "exhibit";
+  return { ...base, index, view };
+}
+
 const HOLD_ACTION: Record<HoldGesture, KioskAction> = {
   Victory: { type: "lang" },
   Closed_Fist: { type: "overview" },
