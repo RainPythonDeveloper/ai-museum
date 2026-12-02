@@ -25,7 +25,7 @@ describe("swipe", () => {
 
   it("fires once per motion and ignores the slow return of the hand", () => {
     const out = run([
-      ...frames(10, 0, (i, t) => frame(t, "None", 0.3 + i * 0.05)),
+      ...frames(10, 0, (i, t) => frame(t, "Open_Palm", 0.3 + i * 0.05)),
       ...frames(40, 330, (i, t) => frame(t, "Open_Palm", 0.75 - i * 0.01)),
     ]);
     expect(out).toEqual([{ type: "swipe", dir: "right" }]);
@@ -34,6 +34,11 @@ describe("swipe", () => {
   it("ignores slow drift and mostly vertical motion", () => {
     expect(run(frames(30, 0, (i, t) => frame(t, "Open_Palm", 0.3 + i * 0.005)))).toEqual([]);
     expect(run(frames(10, 0, (i, t) => frame(t, "Open_Palm", 0.5 + i * 0.03, 0.2 + i * 0.06)))).toEqual([]);
+  });
+
+  it("only an open palm swipes: a relaxed hand steering the cursor does not", () => {
+    expect(run(frames(10, 0, (i, t) => frame(t, "None", 0.75 - i * 0.05)))).toEqual([]);
+    expect(run(frames(10, 0, (i, t) => frame(t, "Closed_Fist", 0.75 - i * 0.05))).some((e) => e.type === "swipe")).toBe(false);
   });
 
   it("does not fire while pointing, nor when a fast pointer movement stops", () => {
@@ -46,13 +51,20 @@ describe("swipe", () => {
 });
 
 describe("holds", () => {
-  it("an open palm held still for 1 s fires once", () => {
-    const out = run(frames(60, 0, (_, t) => frame(t, "Open_Palm")));
-    expect(out).toEqual([{ type: "hold", gesture: "Open_Palm" }]);
+  it("a fist held for 0.9 s fires once", () => {
+    const out = run(frames(60, 0, (_, t) => frame(t, "Closed_Fist")));
+    expect(out).toEqual([{ type: "hold", gesture: "Closed_Fist" }]);
   });
 
   it("does not fire before the hold time", () => {
-    expect(run(frames(20, 0, (_, t) => frame(t, "Open_Palm")))).toEqual([]);
+    expect(run(frames(20, 0, (_, t) => frame(t, "Closed_Fist")))).toEqual([]);
+  });
+
+  it("a resting open palm is the cursor pose, never a hold", () => {
+    const g = new GestureInterpreter();
+    const out = frames(90, 0, (_, t) => frame(t, "Open_Palm")).flatMap((f) => g.update(f));
+    expect(out).toEqual([]);
+    expect(g.snapshot.hold).toBeNull();
   });
 
   it("re-arms after the gesture changes", () => {
@@ -87,8 +99,8 @@ describe("holds", () => {
 
   it("reports hold progress for the UI", () => {
     const g = new GestureInterpreter();
-    for (const f of frames(18, 0, (_, t) => frame(t, "Open_Palm"))) g.update(f);
-    expect(g.snapshot.hold).toBe("Open_Palm");
+    for (const f of frames(18, 0, (_, t) => frame(t, "Closed_Fist"))) g.update(f);
+    expect(g.snapshot.hold).toBe("Closed_Fist");
     expect(g.snapshot.holdProgress).toBeGreaterThan(0.2);
     expect(g.snapshot.holdProgress).toBeLessThan(1);
   });
@@ -122,5 +134,17 @@ describe("air pointer", () => {
     expect(withoutPointer(flicker)).toEqual([]);
     const gone = run([...frames(5, 0, (_, t) => frame(t, "Pointing_Up")), ...frames(12, 170, (_, t) => frame(t, "None"))]);
     expect(withoutPointer(gone)).toEqual([{ type: "pointer-end" }]);
+  });
+});
+
+describe("pinch suppression", () => {
+  const pinched = (f: HandFrame): HandFrame => ({ ...f, pinching: true });
+
+  it("a fast pinch-drag is not a swipe", () => {
+    expect(run(frames(10, 0, (i, t) => pinched(frame(t, "None", 0.75 - i * 0.05))))).toEqual([]);
+  });
+
+  it("a pinch does not count as holding a gesture", () => {
+    expect(run(frames(60, 0, (_, t) => pinched(frame(t, "Closed_Fist"))))).toEqual([]);
   });
 });

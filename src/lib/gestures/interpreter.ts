@@ -13,7 +13,11 @@ export const CANNED_GESTURES = [
 ] as const;
 export type CannedGesture = (typeof CANNED_GESTURES)[number];
 
-export type HoldGesture = "Open_Palm" | "Victory" | "Closed_Fist" | "Thumb_Up" | "Thumb_Down";
+/**
+ * Gestures that trigger an action when held. Open palm is not one of them: it is the resting pose of
+ * a hand that moves the cursor, so holding it would fire by accident.
+ */
+export type HoldGesture = "Victory" | "Closed_Fist" | "Thumb_Up" | "Thumb_Down";
 
 export type Point = { x: number; y: number };
 
@@ -27,6 +31,12 @@ export type HandFrame = {
   score: number;
   wrist: Point;
   indexTip: Point;
+  /** Optional extras for pinch input (src/lib/gestures/hand-pointer.ts). */
+  thumbTip?: Point;
+  /** Hand size: wrist → middle-finger knuckle distance, normalizes the pinch gap. */
+  scale?: number;
+  /** True while the visitor pinches: the hand moves on purpose, so it must not read as a swipe or a hold. */
+  pinching?: boolean;
 };
 
 export type GestureEvent =
@@ -36,7 +46,6 @@ export type GestureEvent =
   | { type: "pointer-end" };
 
 export const HOLD_MS: Record<HoldGesture, number> = {
-  Open_Palm: 1000,
   Victory: 700,
   Closed_Fist: 900,
   Thumb_Up: 700,
@@ -52,8 +61,6 @@ const SWIPE_WINDOW_MS = 420;
 const SWIPE_MIN_DX = 0.2; // share of the frame width
 const SWIPE_MAX_SLOPE = 0.6; // |dy| / |dx|
 const SWIPE_COOLDOWN_MS = 900;
-/** Open palm must stay roughly still to count as "hold", otherwise it is a swipe in progress. */
-const PALM_STILL_RADIUS = 0.08;
 /** Camera area mapped to the whole screen: reaching the screen edge needs no arm stretching. */
 const POINTER_BOX = { x0: 0.2, x1: 0.8, y0: 0.15, y1: 0.7 };
 const POINTER_SMOOTHING = 0.35; // EMA factor for the new sample
@@ -78,7 +85,6 @@ export class GestureInterpreter {
   private candidateSince = 0;
   private holdGesture: HoldGesture | null = null;
   private holdStart = 0;
-  private holdOrigin: Point = { x: 0, y: 0 };
   private fired: HoldGesture | null = null; // latch: one action per hold, re-armed when the gesture changes
 
   private pointer: Point | null = null;
@@ -126,9 +132,9 @@ export class GestureInterpreter {
     }
     const current = this.stable;
 
-    // --- Swipe: fast horizontal wrist motion. Pointing moves the hand on purpose, so it clears the
-    // motion history (otherwise stopping a fast pointer movement would read as a swipe).
-    if (current === "Pointing_Up" || g === "Pointing_Up") this.history = [];
+    // --- Swipe: fast horizontal motion of an open palm. Any other pose (pointing, pinching, a relaxed
+    // hand steering the cursor) moves the hand on purpose, so it clears the motion history.
+    if (current !== "Open_Palm" || g === "Pointing_Up" || frame.pinching) this.history = [];
     else this.history.push({ t, x: frame.wrist.x, y: frame.wrist.y });
     while (this.history.length && t - this.history[0].t > SWIPE_WINDOW_MS) this.history.shift();
     if (t >= this.cooldownUntil && this.history.length >= 3) {
@@ -145,18 +151,10 @@ export class GestureInterpreter {
     const swiping = t < this.cooldownUntil;
 
     // --- Holds.
-    if (isHold(current) && !swiping) {
+    if (isHold(current) && !swiping && !frame.pinching) {
       if (this.holdGesture !== current) {
         this.holdGesture = current;
         this.holdStart = t;
-        this.holdOrigin = { ...frame.wrist };
-      }
-      if (current === "Open_Palm") {
-        const moved = Math.hypot(frame.wrist.x - this.holdOrigin.x, frame.wrist.y - this.holdOrigin.y);
-        if (moved > PALM_STILL_RADIUS) {
-          this.holdStart = t;
-          this.holdOrigin = { ...frame.wrist };
-        }
       }
       if (this.fired !== current && t - this.holdStart >= HOLD_MS[current]) {
         events.push({ type: "hold", gesture: current });
