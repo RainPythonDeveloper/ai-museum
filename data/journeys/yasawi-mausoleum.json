@@ -1,0 +1,503 @@
+{
+  "exhibitId": "yasawi-mausoleum",
+  "captionsBy": "ai",
+  "eras": [
+    {
+      "id": "turkestan-album",
+      "year": 1872,
+      "circa": true,
+      "name": {
+        "kk": "Түркістан альбомы",
+        "ru": "Туркестанский альбом",
+        "en": "Turkestan Album"
+      },
+      "summary": {
+        "kk": "1864 жылы Түркістан Ресей империясының қарамағына өтті. 1871–1872 жылдары генерал-губернатор фон Кауфманның қамқорлығымен жасалған «Түркістан альбомы» кесененің сол кездегі бүлінген күйін суретке түсірді.",
+        "ru": "В 1864 году Туркестан перешёл к Российской империи. «Туркестанский альбом», созданный в 1871–1872 годах под покровительством генерал-губернатора фон Кауфмана, запечатлел повреждённый мавзолей.",
+        "en": "In 1864 Turkestan passed to the Russian Empire. The Turkestan Album, a photographic survey made in 1871–72 under Governor-General von Kaufman, recorded the damaged mausoleum."
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Mausoleum_of_Khoja_Ahmed_Yasawi",
+        "https://commons.wikimedia.org/wiki/File:Syr_Darya_Oblast._City_of_Turkestan._General_View_of_Sultan_Akhmed_Yassavi%27s_Mausoleum_from_the_Southern_Side._WDL2468.png",
+        "https://commons.wikimedia.org/wiki/File:Syr-Darya_Oblast._City_of_Turkestan._Main_Facade_of_Saint_Sultan_Akhmed_Iassavi%27s_Mausoleum_WDL3587.png",
+        "https://commons.wikimedia.org/wiki/File:Syr-Darya_Oblast._City_of_Turkestan._Main_Niche_in_the_Mausoleum_Leading_to_the_Tomb_of_Saint_Sultan_Akhmed_Iassavi_WDL3586.png",
+        "https://commons.wikimedia.org/wiki/File:Syr-Darya_Oblast._City_of_Turkestan._Cauldron_Donated_by_Emir_Timur_Kuragan_for_the_Tomb_of_Saint_Sultan_Akhmed_Iassavi_WDL3588.png"
+      ],
+      "scenes": [
+        {
+          "id": "south",
+          "commonsFile": "Syr Darya Oblast. City of Turkestan. General View of Sultan Akhmed Yassavi's Mausoleum from the Southern Side. WDL2468.png",
+          "title": {
+            "kk": "Оңтүстік жақтан",
+            "ru": "Вид с юга",
+            "en": "From the south"
+          },
+          "caption": {
+            "kk": "Кесененің оңтүстік жақтан жалпы көрінісі: сол жақта — алып портал, оң жақта — күмбездер, алдыңғы жағында — аласа құрылыстар.",
+            "ru": "Общий вид мавзолея с южной стороны: слева — огромный портал, справа — купола, на переднем плане — низкие постройки.",
+            "en": "General view of the mausoleum from the southern side: the great portal on the left, the domes on the right, low buildings in front."
+          },
+          "focus": {
+            "x": 0.45,
+            "y": 0.4
+          },
+          "hotspots": [
+            {
+              "x": 0.31,
+              "y": 0.43,
+              "to": "facade",
+              "label": {
+                "kk": "Бас қасбет",
+                "ru": "Главный фасад",
+                "en": "Main facade"
+              }
+            }
+          ],
+          "image": {
+            "src": "/journeys/yasawi-mausoleum/turkestan-album-south.jpg",
+            "width": 1920,
+            "height": 1548,
+            "author": "Unknown author",
+            "license": "Public domain",
+            "licenseUrl": null,
+            "source": "https://commons.wikimedia.org/wiki/File:Syr_Darya_Oblast._City_of_Turkestan._General_View_of_Sultan_Akhmed_Yassavi%27s_Mausoleum_from_the_Southern_Side._WDL2468.png",
+            "date": "1865–1872"
+          }
+        },
+        {
+          "id": "facade",
+          "commonsFile": "Syr-Darya Oblast. City of Turkestan. Main Facade of Saint Sultan Akhmed Iassavi's Mausoleum WDL3587.png",
+          "title": {
+            "kk": "Бас қасбет",
+            "ru": "Главный фасад",
+            "en": "Main facade"
+          },
+          "caption": {
+            "kk": "Қамалға ұқсас екі мұнараның арасындағы алып арка. Қаптама тақтайшалардан тек үзінділер қалған; порталда тұрған адам ғимараттың ауқымын көрсетеді.",
+            "ru": "Огромная арка между двумя башнями, похожими на крепостные. От облицовки остались лишь фрагменты; человек в портале показывает масштаб здания.",
+            "en": "A huge arch between two fortress-like towers. Only fragments of the tilework remain; the figure standing in the portal shows the scale."
+          },
+          "focus": {
+            "x": 0.5,
+            "y": 0.45
+          },
+          "hotspots": [
+            {
+              "x": 0.51,
+              "y": 0.84,
+              "to": "niche",
+              "label": {
+                "kk": "Ішке",
+                "ru": "Внутрь",
+                "en": "Inside"
+              }
+            }
+          ],
+          "image": {
+            "src": "/journeys/yasawi-mausoleum/turkestan-album-facade.jpg",
+            "width": 1920,
+            "height": 1510,
+            "author": "Bogaevskii, Nikolai V., 1843-1912",
+            "license": "Public domain",
+            "licenseUrl": null,
+            "source": "https://commons.wikimedia.org/wiki/File:Syr-Darya_Oblast._City_of_Turkestan._Main_Facade_of_Saint_Sultan_Akhmed_Iassavi%27s_Mausoleum_WDL3587.png",
+            "date": "1865–1872"
+          }
+        },
+        {
+          "id": "niche",
+          "commonsFile": "Syr-Darya Oblast. City of Turkestan. Main Niche in the Mausoleum Leading to the Tomb of Saint Sultan Akhmed Iassavi WDL3586.png",
+          "title": {
+            "kk": "Қабірге апаратын қуыс",
+            "ru": "Ниша к гробнице",
+            "en": "Tomb niche"
+          },
+          "caption": {
+            "kk": "Ішкі көрініс: әулиенің қабіріне апаратын аркалы қуыс, үсті ұя тәрізді мұқарнас күмбезбен көмкерілген. Кіреберісте дұға етіп отырған адам көрінеді.",
+            "ru": "Внутри: арочная ниша, ведущая к могиле святого, увенчана сотовым сводом (мукарны). У входа виден молящийся человек.",
+            "en": "Inside: the arched niche leading to the saint's grave, crowned by a honeycomb (muqarnas) vault. A figure at prayer sits at its entrance."
+          },
+          "focus": {
+            "x": 0.5,
+            "y": 0.4
+          },
+          "hotspots": [
+            {
+              "x": 0.08,
+              "y": 0.68,
+              "to": "cauldron",
+              "label": {
+                "kk": "Қола тайқазан",
+                "ru": "Бронзовый котёл",
+                "en": "Bronze cauldron"
+              }
+            }
+          ],
+          "image": {
+            "src": "/journeys/yasawi-mausoleum/turkestan-album-niche.jpg",
+            "width": 1920,
+            "height": 2453,
+            "author": "Bogaevskii, Nikolai V., 1843-1912",
+            "license": "Public domain",
+            "licenseUrl": null,
+            "source": "https://commons.wikimedia.org/wiki/File:Syr-Darya_Oblast._City_of_Turkestan._Main_Niche_in_the_Mausoleum_Leading_to_the_Tomb_of_Saint_Sultan_Akhmed_Iassavi_WDL3586.png",
+            "date": "1865–1872"
+          }
+        },
+        {
+          "id": "cauldron",
+          "commonsFile": "Syr-Darya Oblast. City of Turkestan. Cauldron Donated by Emir Timur Kuragan for the Tomb of Saint Sultan Akhmed Iassavi WDL3588.png",
+          "title": {
+            "kk": "Темір тайқазаны",
+            "ru": "Котёл Тимура",
+            "en": "Timur's cauldron"
+          },
+          "caption": {
+            "kk": "Биіктігі бір метрдей қола ғұрыптық су тайқазаны өсімдік өрнегімен және парсы-араб жазуларымен безендірілген. Алдында екі қола шамдал тұр.",
+            "ru": "Бронзовый ритуальный котёл для воды высотой около метра украшен растительным орнаментом и персидско-арабскими надписями. Перед ним — два бронзовых подсвечника.",
+            "en": "A bronze ritual water basin about one metre high, decorated with plant motifs and Perso-Arabic inscriptions. Two bronze candle holders stand in front."
+          },
+          "focus": {
+            "x": 0.5,
+            "y": 0.62
+          },
+          "hotspots": [],
+          "image": {
+            "src": "/journeys/yasawi-mausoleum/turkestan-album-cauldron.jpg",
+            "width": 1920,
+            "height": 2417,
+            "author": "Bogaevskii, Nikolai V., 1843-1912",
+            "license": "Public domain",
+            "licenseUrl": null,
+            "source": "https://commons.wikimedia.org/wiki/File:Syr-Darya_Oblast._City_of_Turkestan._Cauldron_Donated_by_Emir_Timur_Kuragan_for_the_Tomb_of_Saint_Sultan_Akhmed_Iassavi_WDL3588.png",
+            "date": "1865–1872"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ujfalvy-1877",
+      "year": 1877,
+      "circa": false,
+      "name": {
+        "kk": "Уйфальви экспедициясы",
+        "ru": "Экспедиция Уйфальви",
+        "en": "Ujfalvy mission"
+      },
+      "summary": {
+        "kk": "Бұл суретті Козловский түсірген, оны Франциядан келген Шарль де Уйфальви экспедициясы алып кеткен. Қазір ол Франция ұлттық кітапханасында сақтаулы.",
+        "ru": "Снимок сделан Козловским и привезён миссией Шарля де Уйфальви во Францию. Он хранится в Национальной библиотеке Франции.",
+        "en": "The photograph was taken by Kozlovsky and brought back by Charles de Ujfalvy's mission. It is kept at the Bibliothèque nationale de France."
+      },
+      "sources": [
+        "https://commons.wikimedia.org/wiki/File:Turkestan._5%2C_Mosqu%C3%A9e_Hazret_%C3%A0_Tourkestan_-_%28photogr._prise_par_Kazlowski_et_rapport%C3%A9e_par_Ujfalvy_lors_de_son_voyage%29_%3B_%28photogr._reprod._par%29_Molteni_%28pour_la_conf%C3%A9rence_donn%C3%A9e_par%29_Ujfalvy_-_btv1b532799996.jpg",
+        "https://en.wikipedia.org/wiki/Mausoleum_of_Khoja_Ahmed_Yasawi"
+      ],
+      "scenes": [
+        {
+          "id": "behind-walls",
+          "commonsFile": "Turkestan. 5, Mosquée Hazret à Tourkestan - (photogr. prise par Kazlowski et rapportée par Ujfalvy lors de son voyage) ; (photogr. reprod. par) Molteni (pour la conférence donnée par) Ujfalvy - btv1b532799996.jpg",
+          "title": {
+            "kk": "Қабырға артында",
+            "ru": "За стенами",
+            "en": "Behind the walls"
+          },
+          "caption": {
+            "kk": "Кесененің күмбездері биік қабырғадан асып көрінеді. XIX ғасырда аяқталмаған кесененің айналасына қорғаныс қабырғалары салынған.",
+            "ru": "Купола мавзолея поднимаются над высокой стеной. В XIX веке вокруг недостроенного мавзолея возвели оборонительные стены.",
+            "en": "The mausoleum's domes rise above a high wall. In the 19th century defensive walls were built around the unfinished mausoleum."
+          },
+          "focus": {
+            "x": 0.5,
+            "y": 0.3
+          },
+          "hotspots": [],
+          "image": {
+            "src": "/journeys/yasawi-mausoleum/ujfalvy-1877-behind-walls.jpg",
+            "width": 1920,
+            "height": 1309,
+            "author": "Ujfalvy de Mező-Kövesd, Charles Eugène de (1842-1904). Chef de la mission. Auteur de la conférence Molteni. Photographe",
+            "license": "Public domain",
+            "licenseUrl": null,
+            "source": "https://commons.wikimedia.org/wiki/File:Turkestan._5,_Mosqu%C3%A9e_Hazret_%C3%A0_Tourkestan_-_(photogr._prise_par_Kazlowski_et_rapport%C3%A9e_par_Ujfalvy_lors_de_son_voyage)_;_(photogr._reprod._par)_Molteni_(pour_la_conf%C3%A9rence_donn%C3%A9e_par)_Ujfalvy_-_btv1b532799996.jpg",
+            "date": "1877"
+          }
+        }
+      ]
+    },
+    {
+      "id": "niva-1879",
+      "year": 1879,
+      "circa": true,
+      "name": {
+        "kk": "«Нива» журналы",
+        "ru": "Журнал «Нива»",
+        "en": "Niva magazine"
+      },
+      "summary": {
+        "kk": "Орыстың «Нива» суретті журналы кесене бейнеленген бұл гравюраны шамамен 1879 жылы жариялады.",
+        "ru": "Русский иллюстрированный журнал «Нива» опубликовал эту гравюру с видом мавзолея около 1879 года.",
+        "en": "The Russian illustrated magazine Niva published this engraved view of the mausoleum around 1879."
+      },
+      "sources": [
+        "https://commons.wikimedia.org/wiki/File:View_of_the_Mosque_of_Hazrat_in_the_town_of_Turkestan.JPG",
+        "https://en.wikipedia.org/wiki/Mausoleum_of_Khoja_Ahmed_Yasawi"
+      ],
+      "scenes": [
+        {
+          "id": "engraving",
+          "commonsFile": "View of the Mosque of Hazrat in the town of Turkestan.JPG",
+          "title": {
+            "kk": "Хазрет мешіті",
+            "ru": "Мечеть Хазрета",
+            "en": "Hazret mosque"
+          },
+          "caption": {
+            "kk": "Гравюра астындағы жазу: «Түркістан қаласындағы Хазрет мешітінің көрінісі». Қабырғалардың үстінен кесененің күмбездері мен аяқталмаған порталы көрінеді.",
+            "ru": "Подпись гласит: «Вид мечети Хазрета в г. Туркестане». Над стенами поднимаются купола и недостроенный портал мавзолея.",
+            "en": "The caption reads \"View of the Hazret mosque in the town of Turkestan\". The domes and unfinished portal of the mausoleum rise above the walls."
+          },
+          "focus": {
+            "x": 0.5,
+            "y": 0.32
+          },
+          "hotspots": [],
+          "image": {
+            "src": "/journeys/yasawi-mausoleum/niva-1879-engraving.jpg",
+            "width": 1920,
+            "height": 1372,
+            "author": "Russian Illustrated Magazine 'Niva'",
+            "license": "Public domain",
+            "licenseUrl": null,
+            "source": "https://commons.wikimedia.org/wiki/File:View_of_the_Mosque_of_Hazrat_in_the_town_of_Turkestan.JPG",
+            "date": "c. 1879"
+          }
+        }
+      ]
+    },
+    {
+      "id": "soviet",
+      "year": 1989,
+      "circa": false,
+      "name": {
+        "kk": "Кеңес дәуірі",
+        "ru": "Советское время",
+        "en": "Soviet era"
+      },
+      "summary": {
+        "kk": "Кеңес заманында кесене зияратшыларға жабылып, онда республикалық дінге қарсы мұражай орналастырылды. 1922 жылдан бастап ғимаратты комиссиялар зерттеді, 1945 жылы қалпына келтіру жұмыстары басталды.",
+        "ru": "В советское время мавзолей был закрыт для паломников, в нём разместили республиканский антирелигиозный музей. С 1922 года здание изучали комиссии, с 1945 года начались реставрации.",
+        "en": "Under Soviet rule the mausoleum was closed to pilgrims and housed the republic's anti-religious museum. Commissions studied the building from 1922; restoration campaigns began in 1945."
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Mausoleum_of_Khoja_Ahmed_Yasawi",
+        "https://ru.wikipedia.org/wiki/%D0%9C%D0%B0%D0%B2%D0%B7%D0%BE%D0%BB%D0%B5%D0%B9_%D0%A5%D0%BE%D0%B4%D0%B6%D0%B8_%D0%90%D1%85%D0%BC%D0%B5%D0%B4%D0%B0_%D0%AF%D1%81%D0%B0%D0%B2%D0%B8",
+        "https://commons.wikimedia.org/wiki/File:1989_CPA_6136.jpg"
+      ],
+      "scenes": [
+        {
+          "id": "stamp",
+          "commonsFile": "1989 CPA 6136.jpg",
+          "title": {
+            "kk": "КСРО маркасы",
+            "ru": "Марка СССР",
+            "en": "USSR stamp"
+          },
+          "caption": {
+            "kk": "КСРО-ның 1989 жылғы «Тарих ескерткіштері» сериясындағы пошта маркасы: XIV–XV ғасырлардағы Қожа Ахмет Яссауи кесенесі, Қазақ ССР, Түркістан.",
+            "ru": "Почтовая марка СССР 1989 года из серии «Памятники истории»: мавзолей Ходжа Ахмеда Ясави, XIV–XV вв., Казахская ССР, Туркестан.",
+            "en": "A 1989 USSR postage stamp from the \"Historical monuments\" series: the Mausoleum of Khoja Ahmed Yasawi, 14th–15th c., Kazakh SSR, Turkestan."
+          },
+          "focus": {
+            "x": 0.5,
+            "y": 0.55
+          },
+          "hotspots": [],
+          "image": {
+            "src": "/journeys/yasawi-mausoleum/soviet-stamp.jpg",
+            "width": 1920,
+            "height": 2683,
+            "author": "Scanned and processed by A. Sdobnikov",
+            "license": "Public domain",
+            "licenseUrl": null,
+            "source": "https://commons.wikimedia.org/wiki/File:1989_CPA_6136.jpg",
+            "date": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "today",
+      "year": 2019,
+      "circa": false,
+      "name": {
+        "kk": "Бүгін",
+        "ru": "Сегодня",
+        "en": "Today"
+      },
+      "summary": {
+        "kk": "Соңғы қалпына келтіру науқаны 1993–2000 жылдары өтті; соңғы консервациялық жұмыстар кезінде күмбездер тарихи өрнектер негізінде жаңа тақтайшалармен қапталды. 2003 жылдан бері кесене ЮНЕСКО-ның Дүниежүзілік мұрасы тізімінде; суреттер 2018–2019 жылдары түсірілген.",
+        "ru": "Последняя реставрационная кампания прошла в 1993–2000 годах; среди последних консервационных работ — новые изразцы на куполах по историческим образцам. С 2003 года мавзолей — объект Всемирного наследия ЮНЕСКО; фото 2018–2019 годов.",
+        "en": "The last restoration campaign ran from 1993 to 2000; among the latest conservation steps, new tiles based on historic patterns were laid on the domes. Since 2003 a UNESCO World Heritage Site; photos from 2018–2019."
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Mausoleum_of_Khoja_Ahmed_Yasawi",
+        "https://kk.wikipedia.org/wiki/%D2%9A%D0%BE%D0%B6%D0%B0_%D0%90%D1%85%D0%BC%D0%B5%D1%82_%D0%AF%D1%81%D0%B0%D1%83%D0%B8_%D0%BA%D0%B5%D1%81%D0%B5%D0%BD%D0%B5%D1%81%D1%96",
+        "https://commons.wikimedia.org/wiki/File:Mausoleum_of_Khoja_Ahmed_Yasawi_in_Turkistan_3.jpg",
+        "https://commons.wikimedia.org/wiki/File:Mausoleum_of_Khoja_Ahmed_Yasawi_in_Turkistan_7.jpg",
+        "https://commons.wikimedia.org/wiki/File:Interior_of_Mausoleum_of_Khoja_Ahmed_Yasawi_01.jpg",
+        "https://commons.wikimedia.org/wiki/File:Architectural_details_of_Mausoleum_of_Khoja_Ahmed_Yasawi_02.jpg"
+      ],
+      "scenes": [
+        {
+          "id": "exterior",
+          "commonsFile": "Mausoleum of Khoja Ahmed Yasawi in Turkistan 3.jpg",
+          "title": {
+            "kk": "Кесене",
+            "ru": "Мавзолей",
+            "en": "The mausoleum"
+          },
+          "caption": {
+            "kk": "Кесененің биіктігі — 38,7 м. Негізгі құрылыс материалы — Сауранда жасалған ганч (ерітінді, гипс және сазбен араласқан күйдірілген кірпіш).",
+            "ru": "Высота мавзолея — 38,7 м. Основной материал — ганч (жжёный кирпич с раствором, гипсом и глиной), изготовленный в Сауране.",
+            "en": "The mausoleum is 38.7 m high. Its main material is ganch (fired brick mixed with mortar, gypsum and clay), made in Sauran."
+          },
+          "focus": {
+            "x": 0.5,
+            "y": 0.45
+          },
+          "hotspots": [
+            {
+              "x": 0.26,
+              "y": 0.62,
+              "to": "portal",
+              "label": {
+                "kk": "Бас портал",
+                "ru": "Главный портал",
+                "en": "Main portal"
+              }
+            },
+            {
+              "x": 0.56,
+              "y": 0.8,
+              "to": "tiles",
+              "label": {
+                "kk": "Тақтайшалар",
+                "ru": "Изразцы",
+                "en": "Tilework"
+              }
+            }
+          ],
+          "image": {
+            "src": "/journeys/yasawi-mausoleum/today-exterior.jpg",
+            "width": 1920,
+            "height": 1280,
+            "author": "Adam Harangozó",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+            "source": "https://commons.wikimedia.org/wiki/File:Mausoleum_of_Khoja_Ahmed_Yasawi_in_Turkistan_3.jpg",
+            "date": "2018"
+          }
+        },
+        {
+          "id": "portal",
+          "commonsFile": "Mausoleum of Khoja Ahmed Yasawi in Turkistan 7.jpg",
+          "title": {
+            "kk": "Бас портал",
+            "ru": "Главный портал",
+            "en": "Main portal"
+          },
+          "caption": {
+            "kk": "Бас кіреберіс оңтүстік-шығыс жақта. Ақсақ Темір 1405 жылы қайтыс болғанда портал аяқталмай қалды, сондықтан оның құрылысы көзге ашық көрінеді.",
+            "ru": "Главный вход — с юго-востока. Портал остался недостроенным после смерти Тимура в 1405 году, поэтому его устройство открыто взгляду.",
+            "en": "The main entrance is from the south-east. The portal was left unfinished when Timur died in 1405, so its construction lies open to view."
+          },
+          "focus": {
+            "x": 0.5,
+            "y": 0.55
+          },
+          "hotspots": [
+            {
+              "x": 0.497,
+              "y": 0.86,
+              "to": "hall",
+              "label": {
+                "kk": "Қазандыққа",
+                "ru": "В Казандык",
+                "en": "Into the Kazandyk"
+              }
+            }
+          ],
+          "image": {
+            "src": "/journeys/yasawi-mausoleum/today-portal.jpg",
+            "width": 1920,
+            "height": 1280,
+            "author": "Adam Harangozó",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+            "source": "https://commons.wikimedia.org/wiki/File:Mausoleum_of_Khoja_Ahmed_Yasawi_in_Turkistan_7.jpg",
+            "date": "2018"
+          }
+        },
+        {
+          "id": "hall",
+          "commonsFile": "Interior of Mausoleum of Khoja Ahmed Yasawi 01.jpg",
+          "title": {
+            "kk": "Қазандық",
+            "ru": "Зал Казандык",
+            "en": "Kazandyk hall"
+          },
+          "caption": {
+            "kk": "Бас зал — Қазандық, 18,2 × 18,2 м, Орталық Азиядағы ең үлкен кірпіш күмбезбен жабылған. Ортасында қола тайқазан тұр.",
+            "ru": "Главный зал Казандык (18,2 × 18,2 м) перекрыт крупнейшим сохранившимся кирпичным куполом Средней Азии. В центре стоит бронзовый котёл.",
+            "en": "The Main Hall, Kazandyk (18.2 × 18.2 m), is covered by the largest surviving brick dome in Central Asia. A bronze cauldron stands at its centre."
+          },
+          "focus": {
+            "x": 0.495,
+            "y": 0.55
+          },
+          "hotspots": [],
+          "image": {
+            "src": "/journeys/yasawi-mausoleum/today-hall.jpg",
+            "width": 1920,
+            "height": 1440,
+            "author": "Davide Mauro",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+            "source": "https://commons.wikimedia.org/wiki/File:Interior_of_Mausoleum_of_Khoja_Ahmed_Yasawi_01.jpg",
+            "date": "2019"
+          }
+        },
+        {
+          "id": "tiles",
+          "commonsFile": "Architectural details of Mausoleum of Khoja Ahmed Yasawi 02.jpg",
+          "title": {
+            "kk": "Жылтыр тақтайшалар",
+            "ru": "Изразцы",
+            "en": "Glazed tilework"
+          },
+          "caption": {
+            "kk": "Сыртқы қабырғалар геометриялық өрнектер мен Құраннан алынған куфи және сулс жазуларын құрайтын жылтыр тақтайшалармен қапталған.",
+            "ru": "Наружные стены облицованы глазурованными плитками: геометрические узоры и надписи куфи и сулс из Корана.",
+            "en": "The outer walls are covered in glazed tiles forming geometric patterns and Kufic and Thuluth inscriptions from the Qur'an."
+          },
+          "focus": {
+            "x": 0.48,
+            "y": 0.5
+          },
+          "hotspots": [],
+          "image": {
+            "src": "/journeys/yasawi-mausoleum/today-tiles.jpg",
+            "width": 1920,
+            "height": 1280,
+            "author": "Davide Mauro",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+            "source": "https://commons.wikimedia.org/wiki/File:Architectural_details_of_Mausoleum_of_Khoja_Ahmed_Yasawi_02.jpg",
+            "date": "2019"
+          }
+        }
+      ]
+    }
+  ]
+}

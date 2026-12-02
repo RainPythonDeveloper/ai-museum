@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { LANGS } from "@/lib/i18n/locales";
 import { CANNED_GESTURES } from "@/lib/gestures/interpreter";
-import { CAMERA_ERROR, GESTURE_NAME, K, TOAST } from "@/lib/gestures/labels";
+import { CAMERA_ERROR, GESTURE_NAME, J, K, TOAST } from "@/lib/gestures/labels";
 
 describe("kiosk labels", () => {
   it("every string exists in kk, ru and en", () => {
     const all = [
       ...Object.values(K),
+      ...Object.values(J),
       ...Object.values(CAMERA_ERROR),
       ...Object.values(TOAST).map((x) => x.text),
       ...Object.values(GESTURE_NAME).map((x) => x.text),

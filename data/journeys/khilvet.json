@@ -1,0 +1,274 @@
+{
+  "exhibitId": "khilvet",
+  "captionsBy": "ai",
+  "eras": [
+    {
+      "id": "album-1872",
+      "year": 1872,
+      "circa": true,
+      "name": {
+        "kk": "Түркістан альбомы",
+        "ru": "Туркестанский альбом",
+        "en": "Turkestan Album"
+      },
+      "summary": {
+        "kk": "1865–1872 жылдардағы Түркістан қаласы. Бұл суреттерде Қылует белгіленбеген: бұл — оның айналасындағы қала, ал Қылует кесенеден оңтүстікке қарай 120 м жерде.",
+        "ru": "Город Туркестан в 1865–1872 годах. Сам хильвет на этих снимках не обозначен: это город вокруг него, а хильвет стоит в 120 м к югу от мавзолея.",
+        "en": "The city of Turkestan in 1865–1872. The Khilvet itself is not identified in these photos: this is the city around it; the Khilvet lies 120 m south of the mausoleum."
+      },
+      "sources": [
+        "https://commons.wikimedia.org/wiki/File:Syr_Darya_Oblast._City_of_Turkestan._Baky_Masjid,_a_Section_of_the_City_WDL10955.png",
+        "https://commons.wikimedia.org/wiki/File:General_View_of_Sultan_Akhmed_Yassavi%27s_Mausoleum_from_the_Southern_Side._Turkestan,_Syr_Darya_Oblast..tif",
+        "https://kk.wikipedia.org/wiki/%D2%9A%D1%8B%D0%BB%D1%83%D0%B5%D1%82"
+      ],
+      "scenes": [
+        {
+          "id": "baky-masjid",
+          "commonsFile": "Syr Darya Oblast. City of Turkestan. Baky Masjid, a Section of the City WDL10955.png",
+          "title": {
+            "kk": "Бақы мешіт маңы",
+            "ru": "Квартал Баки-масджид",
+            "en": "Baky Masjid quarter"
+          },
+          "caption": {
+            "kk": "Түркістандағы Бақы мешіт маңы, «Түркістан альбомы» үшін түсірілген. Үйлердің артында Қожа Ахмет Ясауи кесенесі көрінеді.",
+            "ru": "Квартал Баки-масджид в Туркестане, снимок для «Туркестанского альбома». За домами поднимается мавзолей Ходжи Ахмеда Ясави.",
+            "en": "Baky Masjid, a section of the city of Turkestan, photographed for the Turkestan Album. The Khoja Ahmed Yasawi mausoleum rises behind the houses."
+          },
+          "focus": {
+            "x": 0.68,
+            "y": 0.4
+          },
+          "hotspots": [
+            {
+              "x": 0.7,
+              "y": 0.35,
+              "to": "mausoleum-south",
+              "label": {
+                "kk": "Ясауи кесенесі",
+                "ru": "Мавзолей Ясави",
+                "en": "Yasawi mausoleum"
+              }
+            }
+          ],
+          "image": {
+            "src": "/journeys/khilvet/album-1872-baky-masjid.jpg",
+            "width": 1920,
+            "height": 1735,
+            "author": "Kun, Aleksandr L., 1840-1888",
+            "license": "Public domain",
+            "licenseUrl": null,
+            "source": "https://commons.wikimedia.org/wiki/File:Syr_Darya_Oblast._City_of_Turkestan._Baky_Masjid,_a_Section_of_the_City_WDL10955.png",
+            "date": "1865–1872"
+          }
+        },
+        {
+          "id": "mausoleum-south",
+          "commonsFile": "General View of Sultan Akhmed Yassavi's Mausoleum from the Southern Side. Turkestan, Syr Darya Oblast..tif",
+          "title": {
+            "kk": "Оңтүстік жақтан",
+            "ru": "Вид с юга",
+            "en": "From the south"
+          },
+          "caption": {
+            "kk": "Қожа Ахмет Ясауи кесенесі оңтүстік жақтан, шамамен 1865–1872 жж. Қылует кесенеден оңтүстікке қарай шамамен 120 м жерде орналасқан.",
+            "ru": "Мавзолей Ходжи Ахмеда Ясави с южной стороны, около 1865–1872 гг. Хильвет находится примерно в 120 м к югу от мавзолея.",
+            "en": "The Khoja Ahmed Yasawi mausoleum from the southern side, c. 1865–1872. The Khilvet lies about 120 m south of the mausoleum."
+          },
+          "focus": {
+            "x": 0.36,
+            "y": 0.42
+          },
+          "image": {
+            "src": "/journeys/khilvet/album-1872-mausoleum-south.jpg",
+            "width": 1920,
+            "height": 1548,
+            "author": "Unknown author",
+            "license": "Public domain",
+            "licenseUrl": null,
+            "source": "https://commons.wikimedia.org/wiki/File:General_View_of_Sultan_Akhmed_Yassavi%27s_Mausoleum_from_the_Southern_Side._Turkestan,_Syr_Darya_Oblast..tif",
+            "date": "1865–1872"
+          }
+        }
+      ]
+    },
+    {
+      "id": "great-khilvet-2010",
+      "year": 2010,
+      "name": {
+        "kk": "Үлкен қылует",
+        "ru": "Большой хильвет",
+        "en": "Great Khilvet"
+      },
+      "summary": {
+        "kk": "Қылует 1940-жылдардың басында бұзылып, тек ең көне бөлігі сақталды. 1972–1973 жж. Т. Н. Сенигова мен 1979 ж. Е. А. Смағұлов оның XV–XVI ғасырлардағы орнын анықтады.",
+        "ru": "В начале 1940-х годов хильвет был разобран, сохранилась лишь наиболее древняя часть. Т. Н. Сенигова (1972–1973) и Е. А. Смагулов (1979) археологическими исследованиями установили место хильвета XV–XVI веков.",
+        "en": "The Khilvet was dismantled in the early 1940s; only its oldest part survived. T. N. Senigova (1972–1973) and E. A. Smagulov (1979) located the site of the 15th–16th-century Khilvet through archaeological research."
+      },
+      "sources": [
+        "https://ru.wikipedia.org/wiki/%D0%A5%D0%B8%D0%BB%D1%8C%D0%B2%D0%B5%D1%82",
+        "https://kk.wikipedia.org/wiki/%D2%9A%D1%8B%D0%BB%D1%83%D0%B5%D1%82",
+        "https://commons.wikimedia.org/wiki/File:%D0%A2%D1%83%D1%80%D0%BA%D0%B5%D1%81%D1%82%D0%B0%D0%BD,_%D0%91%D0%BE%D0%BB%D1%88%D0%BE%D0%B9_%D1%85%D0%B8%D0%BB%D1%8C%D0%B2%D0%B5%D1%82.jpg"
+      ],
+      "scenes": [
+        {
+          "id": "excavated-hall",
+          "commonsFile": "Туркестан, Болшой хильвет.jpg",
+          "title": {
+            "kk": "Қазылған еден",
+            "ru": "Раскопанный пол",
+            "en": "Excavated floor"
+          },
+          "caption": {
+            "kk": "Үлкен қылуеттің ішінде: төбені ағаш бағаналар ұстап тұр, топырақ еденде қазып ашылған көне кірпіш қаландысы жатыр.",
+            "ru": "Внутри Большого хильвета: потолок держат деревянные колонны, в земляном полу открыта раскопанная старая кирпичная кладка.",
+            "en": "Inside the Great Khilvet: wooden columns hold up the ceiling, and excavated old brickwork lies open in the earthen floor."
+          },
+          "focus": {
+            "x": 0.38,
+            "y": 0.6
+          },
+          "image": {
+            "src": "/journeys/khilvet/great-khilvet-2010-excavated-hall.jpg",
+            "width": 1920,
+            "height": 1440,
+            "author": "Yuriy75",
+            "license": "CC BY-SA 3.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+            "source": "https://commons.wikimedia.org/wiki/File:%D0%A2%D1%83%D1%80%D0%BA%D0%B5%D1%81%D1%82%D0%B0%D0%BD,_%D0%91%D0%BE%D0%BB%D1%88%D0%BE%D0%B9_%D1%85%D0%B8%D0%BB%D1%8C%D0%B2%D0%B5%D1%82.jpg",
+            "date": "2010"
+          }
+        }
+      ]
+    },
+    {
+      "id": "today",
+      "year": 2019,
+      "name": {
+        "kk": "Бүгін",
+        "ru": "Сегодня",
+        "en": "Today"
+      },
+      "summary": {
+        "kk": "Қылует — жартылай жер асты, жалпақ шатырлы құрылыс. Онда зиярат етушілерге, намазға және дәрет алуға арналған бөлмелер бар.",
+        "ru": "Хильвет — полуподземная постройка неправильной формы с плоской кровлей. В нём есть помещения для паломников, для молитв и ритуальных омовений.",
+        "en": "The Khilvet is a semi-underground building of irregular plan with a flat roof. It has rooms for pilgrims, for prayer and for ritual ablutions."
+      },
+      "sources": [
+        "https://ru.wikipedia.org/wiki/%D0%A5%D0%B8%D0%BB%D1%8C%D0%B2%D0%B5%D1%82",
+        "https://kk.wikipedia.org/wiki/%D2%9A%D1%8B%D0%BB%D1%83%D0%B5%D1%82",
+        "https://commons.wikimedia.org/wiki/Category:Hilvet_Mosque"
+      ],
+      "scenes": [
+        {
+          "id": "columned-hall",
+          "commonsFile": "Hilvet Mosque 01.jpg",
+          "title": {
+            "kk": "Бағаналы зал",
+            "ru": "Зал с колоннами",
+            "en": "Columned hall"
+          },
+          "caption": {
+            "kk": "Төбе арқалықтары оймышты тірегі бар ағаш бағаналарға тіреледі. Қабырғалардың бойында аласа суфалар бар.",
+            "ru": "Балки перекрытия опираются на деревянные колонны с резными кронштейнами. Вдоль стен тянутся невысокие суфы.",
+            "en": "Ceiling beams rest on wooden columns with carved brackets. Low platforms (sufas) run along the walls."
+          },
+          "focus": {
+            "x": 0.55,
+            "y": 0.42
+          },
+          "hotspots": [
+            {
+              "x": 0.72,
+              "y": 0.33,
+              "to": "far-end",
+              "label": {
+                "kk": "Залдың түкпіріне",
+                "ru": "Вглубь зала",
+                "en": "Deeper into the hall"
+              }
+            }
+          ],
+          "image": {
+            "src": "/journeys/khilvet/today-columned-hall.jpg",
+            "width": 1920,
+            "height": 1440,
+            "author": "Davide Mauro",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+            "source": "https://commons.wikimedia.org/wiki/File:Hilvet_Mosque_01.jpg",
+            "date": "2019"
+          }
+        },
+        {
+          "id": "far-end",
+          "commonsFile": "Kazakhstan P9150431 03 (28297050499).jpg",
+          "title": {
+            "kk": "Залдың түкпірі",
+            "ru": "В глубине зала",
+            "en": "Far end"
+          },
+          "caption": {
+            "kk": "Түкпірдегі есіктің алдында торлы қоршауы бар биік суфа тұр. Еденде көне кірпіш қаландысы ашық қалдырылған.",
+            "ru": "У двери в глубине зала стоит возвышение с решётчатым ограждением. В полу открыта древняя кирпичная кладка.",
+            "en": "A raised platform with a lattice railing stands before the door at the far end. Old brickwork is left exposed in the floor."
+          },
+          "focus": {
+            "x": 0.58,
+            "y": 0.32
+          },
+          "hotspots": [
+            {
+              "x": 0.7,
+              "y": 0.78,
+              "to": "brick-opening",
+              "label": {
+                "kk": "Кірпіш қаланды",
+                "ru": "Кирпичная кладка",
+                "en": "Old brickwork"
+              }
+            }
+          ],
+          "image": {
+            "src": "/journeys/khilvet/today-far-end.jpg",
+            "width": 1920,
+            "height": 1080,
+            "author": "t_y_l",
+            "license": "CC BY-SA 2.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+            "source": "https://commons.wikimedia.org/wiki/File:Kazakhstan_P9150431_03_(28297050499).jpg",
+            "date": "2018"
+          }
+        },
+        {
+          "id": "brick-opening",
+          "commonsFile": "Hilvet Mosque 02.jpg",
+          "title": {
+            "kk": "Кірпіш құдық",
+            "ru": "Кирпичный проём",
+            "en": "Brick opening"
+          },
+          "caption": {
+            "kk": "Едендегі кірпішпен өрілген шаршы ойық қоршалған. Қылуеттің ең көне бөлігі — XII ғасырдағы ғар, жер астындағы шамамен 4 м тереңдіктегі бөлме.",
+            "ru": "Квадратный проём в полу, обложенный кирпичом, огорожен. Древнейшая часть хильвета — гар XII века, комната под землёй на глубине около 4 м.",
+            "en": "A square brick-lined opening in the floor, roped off. The oldest part of the Khilvet is the 12th-century gar, a room about 4 m underground."
+          },
+          "focus": {
+            "x": 0.47,
+            "y": 0.48
+          },
+          "image": {
+            "src": "/journeys/khilvet/today-brick-opening.jpg",
+            "width": 1920,
+            "height": 1440,
+            "author": "Davide Mauro",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+            "source": "https://commons.wikimedia.org/wiki/File:Hilvet_Mosque_02.jpg",
+            "date": "2019"
+          }
+        }
+      ]
+    }
+  ]
+}

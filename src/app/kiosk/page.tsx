@@ -5,6 +5,8 @@ import { getDb } from "@/lib/db/app-db";
 import { listExhibits } from "@/lib/exhibits/repository";
 import { pickLang } from "@/lib/i18n/locales";
 import { Kiosk } from "@/components/kiosk/Kiosk";
+import { loadJourneys } from "@/lib/journey/load";
+import type { ReadyJourney } from "@/lib/journey/schema";
 
 export const metadata: Metadata = { title: "Gesture kiosk · AI Museum" };
 
@@ -15,5 +17,11 @@ export default async function KioskPage(props: PageProps<"/kiosk">) {
   const sp = await props.searchParams;
   const lang = pickLang(sp.lang, (await headers()).get("accept-language"));
   const exhibits = listExhibits(getDb(), { status: "published" });
-  return <Kiosk exhibits={exhibits} initialLang={lang} />;
+  return <Kiosk exhibits={exhibits} initialLang={lang} journeys={journeysFor(exhibits.map((e) => e.id))} />;
+}
+
+/** Journeys of the shown exhibits. A broken journey file is logged and skipped; the others still show. */
+function journeysFor(ids: string[]): Record<string, ReadyJourney> {
+  const all = loadJourneys(undefined, undefined, (e) => console.warn("[kiosk] journey skipped:", e.message));
+  return Object.fromEntries(ids.filter((id) => all[id]).map((id) => [id, all[id]]));
 }

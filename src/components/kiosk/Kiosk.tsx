@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { AnimatePresence, LayoutGroup, MotionConfig, motion, useMotionValue } from "motion/react";
 import type { Exhibit } from "@/lib/exhibits/types";
+import { textFor } from "@/lib/exhibits/view";
 import type { Lang } from "@/lib/i18n/locales";
 import { GestureInterpreter, type HandFrame } from "@/lib/gestures/interpreter";
 import { HandPointer, type PointerEvent as HandEvent } from "@/lib/gestures/hand-pointer";
@@ -15,6 +16,8 @@ import { ExhibitScene, type StoryHandle } from "@/components/kiosk/ExhibitScene"
 import { AttractScreen } from "@/components/kiosk/AttractScreen";
 import { HandCursor } from "@/components/kiosk/HandCursor";
 import { CameraBadge, GestureDock, HudPill, TopBar } from "@/components/kiosk/KioskChrome";
+import { JourneyScene, type JourneyHandle } from "@/components/kiosk/journey/JourneyScene";
+import type { ReadyJourney } from "@/lib/journey/schema";
 import { EASE_OUT, HOVER_ATTR, INTERACTIVE_ATTR, PRESS_ATTR, type Direction, type HudState } from "@/components/kiosk/kiosk-ui";
 
 /** No hand, key or mouse for this long → back to the attract screen for the next visitor. */
@@ -30,7 +33,7 @@ const TOAST_MS = 1800;
 const SILENT_TOASTS: ReadonlySet<ToastKind> = new Set(["next", "prev", "open", "overview"]);
 
 type CursorState = { visible: boolean; pinching: boolean; hovering: boolean };
-type DragMode = "gallery" | "story" | "flip" | null;
+type DragMode = "gallery" | "story" | "flip" | "timeline" | null;
 
 /** Mutable per-session input state; lives in a ref because it changes on every camera frame. */
 type InputState = {
@@ -73,7 +76,16 @@ const isHuge = (el: HTMLElement) => {
  * pinch-drag to scroll); canned gestures (palm swipe, fist, victory) are shortcuts. Keyboard and
  * mouse go through the same reducer.
  */
-export function Kiosk({ exhibits, initialLang }: { exhibits: Exhibit[]; initialLang: Lang }) {
+export function Kiosk({
+  exhibits,
+  initialLang,
+  journeys = {},
+}: {
+  exhibits: Exhibit[];
+  initialLang: Lang;
+  /** Journeys through time by exhibit id (data/journeys). */
+  journeys?: Record<string, ReadyJourney>;
+}) {
   const count = exhibits.length;
   const [state, dispatch] = useReducer(kioskReducer, initialKioskState(count, initialLang));
   const { lang, view, index, story, toast } = state;
@@ -93,6 +105,32 @@ export function Kiosk({ exhibits, initialLang }: { exhibits: Exhibit[]; initialL
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const gallery = useRef<GalleryHandle>(null);
   const storyRef = useRef<StoryHandle>(null);
+  const journeyRef = useRef<JourneyHandle>(null);
+
+  /**
+   * Every input (gesture, key) goes through here. Inside a journey, next/prev travel between eras and
+   * back first steps out of a walked-into scene; the journey key is ignored for exhibits without one.
+   */
+  const act = useCallback(
+    (a: KioskAction) => {
+      const s = live.current;
+      if (s.view === "journey") {
+        const j = journeyRef.current;
+        if (a.type === "next") return j?.nextEra();
+        if (a.type === "prev") return j?.prevEra();
+        if (a.type === "back" || a.type === "overview") {
+          if (!j?.back()) dispatch({ type: "back" });
+          return;
+        }
+      }
+      if (a.type === "journey" && s.view !== "journey") {
+        const ex = exhibits[s.index];
+        if (s.view !== "exhibit" || !ex || !journeys[ex.id]) return;
+      }
+      dispatch(a);
+    },
+    [exhibits, journeys],
+  );
   const input = useRef<InputState | null>(null);
   const io = useCallback(() => (input.current ??= createInputState()), []);
 
@@ -136,6 +174,7 @@ export function Kiosk({ exhibits, initialLang }: { exhibits: Exhibit[]; initialL
           const y = e.y * window.innerHeight;
           cursorX.set(x);
           cursorY.set(y);
+          if (view === "journey") journeyRef.current?.look(e.x, e.y);
           const el = interactiveAt(x, y);
           if (!s.pressed) setHovered(el);
           // Dwell-to-click only in the deliberate "pointing" pose, never while pinching.
@@ -163,7 +202,7 @@ export function Kiosk({ exhibits, initialLang }: { exhibits: Exhibit[]; initialL
           }
           s.pressed = s.hovered ?? interactiveAt(e.x * window.innerWidth, e.y * window.innerHeight);
           s.pressed?.setAttribute(PRESS_ATTR, "");
-          s.drag = view === "overview" ? "gallery" : live.current.story ? "story" : "flip";
+          s.drag = view === "overview" ? "gallery" : view === "journey" ? "timeline" : live.current.story ? "story" : "flip";
           s.dragging = false;
           updateCursor({ pinching: true });
           return;
@@ -177,6 +216,7 @@ export function Kiosk({ exhibits, initialLang }: { exhibits: Exhibit[]; initialL
           if (!s.dragging) return;
           if (s.drag === "gallery") gallery.current?.dragBy(e.dx);
           else if (s.drag === "story") storyRef.current?.dragBy(e.dy);
+          else if (s.drag === "timeline") journeyRef.current?.scrubBy(e.dx);
           return;
         }
         case "pinch-end": {
@@ -187,6 +227,7 @@ export function Kiosk({ exhibits, initialLang }: { exhibits: Exhibit[]; initialL
           if (s.dragging) {
             if (s.drag === "gallery") gallery.current?.release(e.dx, e.vx);
             else if (s.drag === "story") storyRef.current?.release(e.dy, e.vy);
+            else if (s.drag === "timeline") journeyRef.current?.release(e.dx, e.vx);
             else if (s.drag === "flip" && Math.abs(e.dx) > FLIP_DX) dispatch({ type: e.dx < 0 ? "next" : "prev" });
           } else if (e.tap && pressed?.isConnected) {
             pressed.click();
@@ -219,7 +260,7 @@ export function Kiosk({ exhibits, initialLang }: { exhibits: Exhibit[]; initialL
       for (const e of pointerEvents) onPointer(e, t);
       for (const e of gestureEvents) {
         const action = actionForGesture(e);
-        if (action) dispatch(action);
+        if (action) act(action);
       }
 
       const next: HudState = { ...s.interpreter.snapshot, hand: frame !== null, pinching };
@@ -234,7 +275,7 @@ export function Kiosk({ exhibits, initialLang }: { exhibits: Exhibit[]; initialL
           : next,
       );
     },
-    [io, onPointer],
+    [io, onPointer, act],
   );
 
   const status = useHandTracking(videoRef, canvasRef, handleFrame);
@@ -243,11 +284,11 @@ export function Kiosk({ exhibits, initialLang }: { exhibits: Exhibit[]; initialL
   useEffect(() => {
     if (process.env.NODE_ENV !== "development") return;
     const w = window as Window & { __kiosk?: unknown };
-    w.__kiosk = { feed: handleFrame, dispatch: (a: KioskAction) => dispatch(a), state: () => live.current };
+    w.__kiosk = { feed: handleFrame, dispatch: act, state: () => live.current };
     return () => {
       delete w.__kiosk;
     };
-  }, [handleFrame]);
+  }, [handleFrame, act]);
 
   // --- Keyboard, idle, toasts ------------------------------------------------------------------
   useEffect(() => {
@@ -264,11 +305,11 @@ export function Kiosk({ exhibits, initialLang }: { exhibits: Exhibit[]; initialL
       const action = actionForKey(e.key);
       if (!action) return;
       e.preventDefault();
-      dispatch(action);
+      act(action);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [touch]);
+  }, [touch, act]);
 
   useEffect(() => {
     if (count === 0) return;
@@ -343,6 +384,25 @@ export function Kiosk({ exhibits, initialLang }: { exhibits: Exhibit[]; initialL
                     position={position}
                     dispatch={dispatch}
                     storyRef={storyRef}
+                    hasJourney={Boolean(journeys[exhibit.id])}
+                  />
+                </motion.div>
+              )}
+              {view === "journey" && exhibit && journeys[exhibit.id] && (
+                <motion.div
+                  key="journey"
+                  className="absolute inset-0 bg-black"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.7, ease: EASE_OUT }}
+                >
+                  <JourneyScene
+                    ref={journeyRef}
+                    journey={journeys[exhibit.id]}
+                    exhibitName={textFor(exhibit, lang)?.text.name ?? ""}
+                    lang={lang}
+                    onExit={() => dispatch({ type: "journey" })}
                   />
                 </motion.div>
               )}
@@ -351,7 +411,7 @@ export function Kiosk({ exhibits, initialLang }: { exhibits: Exhibit[]; initialL
         )}
 
         <AnimatePresence>
-          {view !== "attract" && <TopBar key="top" lang={lang} view={view} position={position} dispatch={dispatch} />}
+          {view !== "attract" && view !== "journey" && <TopBar key="top" lang={lang} view={view} position={position} dispatch={dispatch} />}
           {view !== "attract" && <GestureDock key="dock" lang={lang} view={view} story={story} tracking={status.state} />}
         </AnimatePresence>
         <HudPill lang={lang} hud={hud} notice={notice} />
