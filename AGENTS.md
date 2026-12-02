@@ -43,9 +43,12 @@ docs/
   ui/current/                 screenshots of the UI the analysis refers to
 data/exhibits/<id>/           demo exhibits: exhibit.json + photo. Format: data/exhibits/README.md
 data/audio/<id>/<lang>.mp3    committed ElevenLabs narration for demo exhibits, served by /api/tts before the cache
+data/journeys/<id>.json       journey through time per exhibit (eras, scenes, hotspots, captions kk/ru/en + sources)
+public/journeys/<id>/         its photos from Wikimedia Commons (free licences), downloaded by scripts/build-journeys.mjs
 scripts/
   build-demo-data.mjs         one-time builder of data/exhibits from Wikipedia/Commons
   check-keys.mjs              API key check
+  build-journeys.mjs          downloads journey photos (Commons or Openverse) and fills author/licence/date/source from their APIs
   pregen-tts.mjs              one-time: narration for the Azret Sultan exhibits → data/audio (needs a running dev server + key)
   make-live-portrait.mjs      one-time builder of public/live/<id>: OpenAI image edit → reconstruction, local depth map
 public/live/<id>/             live portrait assets (committed): portrait.png (team, author unknown), reconstruction.webp (AI), depth.png
@@ -86,6 +89,7 @@ src/components/               React components grouped by feature; "use client" 
                               GestureDock, CameraBadge), HandCursor, kiosk-ui.ts (shared springs, glass styles, component contracts)
   live/                       LivePortrait (WebGL reveal + parallax, slider fallback), portrait-scene (Three.js, lazy),
                               RevealSlider, CroppedPainting, SpinningText (Magic UI via 21st.dev, MIT)
+  kiosk/journey/              JourneyScene (immersive journey through time: eras, walk-in hotspots, parallax), TimeDial + YearCounter
   scan/                       ScanWizard + PhotoStep, CardStep, ReviewStep, TranslateStep, ui (shared bits)
   landing/                    HeroDemo: animated phone demo for the landing page (QR → card → Listen → guide answer),
                               hero-demo-copy (kk/ru/en strings, answers tested verbatim against exhibit.json), REHEARSAL.md
@@ -137,6 +141,9 @@ src/lib/                      domain logic, no React; every module has a *.test.
   live/portraits.ts           live portrait data (names, crop, credits); era only when a museum text states it
   live/brush.ts               reveal mask math: mask size, uv → mask px, stroke stamps, fall-off, heal timing
   live/parallax.ts            pointer/gyro → eased tilt; live/fallback.ts: WebGL detection, reduced motion → render mode
+  journey/schema.ts           journey through time: eras → scenes → hotspots (zod), credits filled from Commons
+  journey/load.ts             loadJourneys(): validates data/journeys/*.json, requires every photo on disk
+  journey/timeline.ts         timeline scrub / fling across eras, year labels (c. 1910, BC)
   cv/quality.ts               sharpness/exposure thresholds → "переснимите: размыто / темно / пересвет"
   cv/quad.ts                  card corner ordering, warp size, plausibility (pure)
   cv/phash.ts                 dHash + Hamming distance for the duplicate warning (pure)
@@ -163,7 +170,7 @@ src/test/
 |---|---|---|
 | Core: storage, card, admin, QR | `main` (done) | `src/lib/{db,exhibits,storage,qr,config,i18n}/**`, `src/app/{e,admin,api/exhibits,media}/**`, `src/components/{admin,exhibit,qr,i18n}/**` |
 | Digitization from phone + OpenCV | `feat/scan` | `src/app/scan/**`, `src/app/api/scan/**`, `src/lib/cv/**`, `src/lib/scan/**`, `src/components/scan/**` |
-| Gesture kiosk (MediaPipe) | `feat/kiosk` | `src/app/kiosk/**`, `src/lib/gestures/**`, `src/components/kiosk/**` |
+| Gesture kiosk (MediaPipe) + journey through time | `feat/kiosk*` | `src/app/kiosk/**`, `src/lib/gestures/**`, `src/lib/journey/**`, `src/components/kiosk/**`, `data/journeys/**`, `public/journeys/**`, `scripts/build-journeys.mjs` |
 | AI guide: story, chat, quote check, eval, age | `feat/guide` | `src/lib/guide/**`, `src/lib/ai/**`, `src/app/api/guide/**`, `src/components/guide/**`, `scripts/eval.mjs` |
 | Voice: ElevenLabs narration + cache, voice questions | `feat/voice` | `src/lib/voice/**`, `src/app/api/tts/**`, `src/app/api/stt/**`, `src/components/voice/**` |
 | 3D/AR viewer, 360° embed, quiz | `feat/media` | `src/lib/quiz/**`, `src/components/media/**`, `src/components/quiz/**`, `src/app/api/quiz/**` |

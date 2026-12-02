@@ -1,0 +1,259 @@
+{
+  "exhibitId": "rabia-sultan-begim",
+  "captionsBy": "ai",
+  "eras": [
+    {
+      "id": "c1872",
+      "year": 1872,
+      "circa": true,
+      "name": {
+        "kk": "Түркістан альбомы",
+        "ru": "Туркестанский альбом",
+        "en": "Turkestan Album"
+      },
+      "summary": {
+        "kk": "Түпнұсқа XV ғасырдағы кесене 1865–1872 жылдар аралығында Түркістан альбомы үшін суретке түсірілген, сол кезде ол қатты бүлінген еді. 1896 жылы ескірген ғимарат бұзылды.",
+        "ru": "Подлинный мавзолей XV века снят для Туркестанского альбома между 1865 и 1872 годами, уже сильно повреждённым. В 1896 году обветшавшее здание разобрали.",
+        "en": "The original 15th-century mausoleum was photographed for the Turkestan Album between 1865 and 1872, already badly damaged. It fell into disrepair and was demolished in 1896."
+      },
+      "sources": [
+        "https://commons.wikimedia.org/wiki/File:Syr-Darya_Oblast._City_of_Turkestan._Mausoleum_of_Emir_Timur_Kuragan%27s_Great-Granddaughter,_Rabichi_Begim,_Who_Died_in_1475-1476_(880_A.H.)_WDL3589.png",
+        "https://commons.wikimedia.org/wiki/File:Syr-dar%27inskaia_oblast%27._G._Turkestan._Mavzolei_pravnuchki_Emira_Timura_Kuragana,_Rabichi-Begim_umersh._v_1475-1476_g._(880_g._Gedzhiry)_LCCN2007676459.jpg",
+        "https://en.wikipedia.org/wiki/Mausoleum_of_Rabiya_Sultan_Begim",
+        "https://ru.wikipedia.org/wiki/%D0%9C%D0%B0%D0%B2%D0%B7%D0%BE%D0%BB%D0%B5%D0%B9_%D0%A0%D0%B0%D0%B1%D0%B8%D0%B3%D0%B8_%D0%A1%D1%83%D0%BB%D1%82%D0%B0%D0%BD_%D0%91%D0%B5%D0%B3%D0%B8%D0%BC"
+      ],
+      "scenes": [
+        {
+          "id": "original",
+          "commonsFile": "Syr-dar'inskaia oblast'. G. Turkestan. Mavzolei pravnuchki Emira Timura Kuragana, Rabichi-Begim umersh. v 1475-1476 g. (880 g. Gedzhiry) LCCN2007676459.jpg",
+          "title": {
+            "kk": "Түпнұсқа кесене",
+            "ru": "Подлинный мавзолей",
+            "en": "Original mausoleum"
+          },
+          "caption": {
+            "kk": "Артқы жағынан көрініс: күмбез көгілдір қаптамасынан айырылған, іргесін топырақ басқан. Ал барабан көп түсті плиткасының көбін сақтап қалған.",
+            "ru": "Вид сзади: купол лишился лазурной облицовки, низ здания ушёл под наносы грунта. Но барабан сохранил бо́льшую часть полихромной плитки.",
+            "en": "A view from the back: the dome has lost its azure tiles and the base lies under accumulated soil, yet the drum keeps most of its polychrome tiles."
+          },
+          "focus": {
+            "x": 0.49,
+            "y": 0.46
+          },
+          "hotspots": [],
+          "image": {
+            "src": "/journeys/rabia-sultan-begim/c1872-original.jpg",
+            "width": 1920,
+            "height": 2416,
+            "author": "Miscellaneous Items in High Demand, PPOC, Library of Congress",
+            "license": "Public domain",
+            "licenseUrl": null,
+            "source": "https://commons.wikimedia.org/wiki/File:Syr-dar%27inskaia_oblast%27._G._Turkestan._Mavzolei_pravnuchki_Emira_Timura_Kuragana,_Rabichi-Begim_umersh._v_1475-1476_g._(880_g._Gedzhiry)_LCCN2007676459.jpg",
+            "date": "1865",
+            "provider": "Wikimedia Commons",
+            "origin": "commons:Syr-dar'inskaia oblast'. G. Turkestan. Mavzolei pravnuchki Emira Timura Kuragana, Rabichi-Begim umersh. v 1475-1476 g. (880 g. Gedzhiry) LCCN2007676459.jpg"
+          }
+        }
+      ]
+    },
+    {
+      "id": "today",
+      "year": 2018,
+      "circa": false,
+      "name": {
+        "kk": "Қайта салынған кесене",
+        "ru": "Восстановленный мавзолей",
+        "en": "Rebuilt mausoleum"
+      },
+      "summary": {
+        "kk": "1950-жылдары қирандының астынан үлкен сағана табылды, ал 1980 жылы кесене қайта тұрғызылды. Суреттер 2010–2018 жылдары түсірілген.",
+        "ru": "В 1950-х годах под руинами нашли большой склеп, а в 1980 году мавзолей восстановили. Снимки сделаны в 2010–2018 годах.",
+        "en": "A crypt was rediscovered under the ruins in the 1950s, and the mausoleum was reconstructed in 1980. These photos were taken in 2010–2018."
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Mausoleum_of_Rabiya_Sultan_Begim",
+        "https://ru.wikipedia.org/wiki/%D0%9C%D0%B0%D0%B2%D0%B7%D0%BE%D0%BB%D0%B5%D0%B9_%D0%A0%D0%B0%D0%B1%D0%B8%D0%B3%D0%B8_%D0%A1%D1%83%D0%BB%D1%82%D0%B0%D0%BD_%D0%91%D0%B5%D0%B3%D0%B8%D0%BC",
+        "https://kk.wikipedia.org/wiki/%D0%A0%D0%B0%D0%B1%D0%B8%D2%93%D0%B0_%D0%A1%D2%B1%D0%BB%D1%82%D0%B0%D0%BD_%D0%91%D0%B5%D0%B3%D1%96%D0%BC_%D0%BA%D0%B5%D1%81%D0%B5%D0%BD%D0%B5%D1%81%D1%96"
+      ],
+      "scenes": [
+        {
+          "id": "square",
+          "commonsFile": "Mausoleums of Khoja Ahmed Yasawi and Sultan Rabiga Begim 2.jpg",
+          "title": {
+            "kk": "Ясауи кесенесінің қасында",
+            "ru": "Рядом с Ясави",
+            "en": "Beside Yasawi"
+          },
+          "caption": {
+            "kk": "Кесене Қожа Ахмет Ясауи кесенесінен (оң жақта) оңтүстік-шығысқа қарай шамамен 60 м жерде тұр. Сегіз қырлы кірпіш ғимараттың қасбеттерінде аркалы ойықтар бар.",
+            "ru": "Мавзолей стоит примерно в 60 м к юго-востоку от мавзолея Ходжи Ахмеда Ясави (справа). На гранях восьмигранного кирпичного здания — стрельчатые ниши.",
+            "en": "The mausoleum stands about 60 m south-east of the Mausoleum of Khoja Ahmed Yasawi (right). Its octagonal brick body has arched recesses on each side."
+          },
+          "focus": {
+            "x": 0.33,
+            "y": 0.4
+          },
+          "hotspots": [
+            {
+              "x": 0.27,
+              "y": 0.62,
+              "to": "front",
+              "label": {
+                "kk": "Кіреберіске",
+                "ru": "К входу",
+                "en": "To the entrance"
+              }
+            },
+            {
+              "x": 0.36,
+              "y": 0.31,
+              "to": "dome",
+              "label": {
+                "kk": "Күмбезге",
+                "ru": "К куполу",
+                "en": "Up to the dome"
+              }
+            }
+          ],
+          "image": {
+            "src": "/journeys/rabia-sultan-begim/today-square.jpg",
+            "width": 1920,
+            "height": 1280,
+            "author": "Adam Harangozó",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+            "source": "https://commons.wikimedia.org/wiki/File:Mausoleums_of_Khoja_Ahmed_Yasawi_and_Sultan_Rabiga_Begim_2.jpg",
+            "date": "2018",
+            "provider": "Wikimedia Commons",
+            "origin": "commons:Mausoleums of Khoja Ahmed Yasawi and Sultan Rabiga Begim 2.jpg"
+          }
+        },
+        {
+          "id": "front",
+          "commonsFile": "Туркестан, Мавзолей Рабиги Султан Бегим.JPG",
+          "title": {
+            "kk": "Кіреберіс қасбеті",
+            "ru": "Входной фасад",
+            "en": "Entrance façade"
+          },
+          "caption": {
+            "kk": "Төртбұрышты кірпіш кіреберіс солтүстік-батысқа, Ясауи кесенесіне қарайды. Қасбеттің биіктігі 20,6 м, ені 11 м.",
+            "ru": "Квадратный кирпичный входной блок обращён на северо-запад, к мавзолею Ясави. Высота фасада 20,6 м, ширина 11 м.",
+            "en": "The square brick entrance block faces north-west, towards the Yasawi mausoleum. The façade is 20.6 m high and 11 m wide."
+          },
+          "focus": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "hotspots": [
+            {
+              "x": 0.495,
+              "y": 0.71,
+              "to": "portal",
+              "label": {
+                "kk": "Есікке",
+                "ru": "К двери",
+                "en": "To the door"
+              }
+            },
+            {
+              "x": 0.62,
+              "y": 0.45,
+              "to": "dome",
+              "label": {
+                "kk": "Барабан мен күмбез",
+                "ru": "Барабан и купол",
+                "en": "Drum and dome"
+              }
+            }
+          ],
+          "image": {
+            "src": "/journeys/rabia-sultan-begim/today-front.jpg",
+            "width": 1920,
+            "height": 1440,
+            "author": "Yuriy75",
+            "license": "CC BY-SA 3.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+            "source": "https://commons.wikimedia.org/wiki/File:%D0%A2%D1%83%D1%80%D0%BA%D0%B5%D1%81%D1%82%D0%B0%D0%BD,_%D0%9C%D0%B0%D0%B2%D0%B7%D0%BE%D0%BB%D0%B5%D0%B9_%D0%A0%D0%B0%D0%B1%D0%B8%D0%B3%D0%B8_%D0%A1%D1%83%D0%BB%D1%82%D0%B0%D0%BD_%D0%91%D0%B5%D0%B3%D0%B8%D0%BC.JPG",
+            "date": "2010",
+            "provider": "Wikimedia Commons",
+            "origin": "commons:Туркестан, Мавзолей Рабиги Султан Бегим.JPG"
+          }
+        },
+        {
+          "id": "portal",
+          "commonsFile": "Mausoleum of Rabi’i Sultan Begum (5606648657).jpg",
+          "title": {
+            "kk": "Есік",
+            "ru": "Вход",
+            "en": "The door"
+          },
+          "caption": {
+            "kk": "Сүйір аркалы ойық есік пен торлы терезені көмкереді. Рабиға Сұлтан Бегім 1485 жылы қайтыс болды, кесене оның қазасынан кейін салынды.",
+            "ru": "Стрельчатая ниша обрамляет дверь и решётчатое окно. Рабига Султан Бегим умерла в 1485 году; мавзолей построили после её смерти.",
+            "en": "A pointed niche frames the door and a lattice window. Rabiya Sultan Begim died in 1485, and the mausoleum was built after her death."
+          },
+          "focus": {
+            "x": 0.5,
+            "y": 0.72
+          },
+          "hotspots": [
+            {
+              "x": 0.55,
+              "y": 0.28,
+              "to": "dome",
+              "label": {
+                "kk": "Барабанға",
+                "ru": "К барабану",
+                "en": "Up to the drum"
+              }
+            }
+          ],
+          "image": {
+            "src": "/journeys/rabia-sultan-begim/today-portal.jpg",
+            "width": 1920,
+            "height": 2868,
+            "author": "upyernoz from Haverford, USA",
+            "license": "CC BY 2.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+            "source": "https://commons.wikimedia.org/wiki/File:Mausoleum_of_Rabi%E2%80%99i_Sultan_Begum_(5606648657).jpg",
+            "date": "2010",
+            "provider": "Wikimedia Commons",
+            "origin": "commons:Mausoleum of Rabi’i Sultan Begum (5606648657).jpg"
+          }
+        },
+        {
+          "id": "dome",
+          "commonsFile": "Mausoleum of Sultan Rabiga Begim.jpg",
+          "title": {
+            "kk": "Барабан мен күмбез",
+            "ru": "Барабан и купол",
+            "en": "Drum and dome"
+          },
+          "caption": {
+            "kk": "Цилиндр тәрізді биік барабан мен күмбез керамикалық плиткамен қапталған. Барабанда геометриялық өрнек пен биік әріптер бар.",
+            "ru": "Высокий цилиндрический барабан и купол облицованы керамической плиткой. На барабане — геометрический орнамент и вытянутые буквы надписи.",
+            "en": "The tall cylindrical drum and the dome are clad in ceramic tiles. The drum carries geometric patterns and elongated lettering."
+          },
+          "focus": {
+            "x": 0.52,
+            "y": 0.6
+          },
+          "hotspots": [],
+          "image": {
+            "src": "/journeys/rabia-sultan-begim/today-dome.jpg",
+            "width": 1920,
+            "height": 1280,
+            "author": "Adam Harangozó",
+            "license": "CC BY-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+            "source": "https://commons.wikimedia.org/wiki/File:Mausoleum_of_Sultan_Rabiga_Begim.jpg",
+            "date": "2018",
+            "provider": "Wikimedia Commons",
+            "origin": "commons:Mausoleum of Sultan Rabiga Begim.jpg"
+          }
+        }
+      ]
+    }
+  ]
+}
