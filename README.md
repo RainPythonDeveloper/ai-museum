@@ -35,7 +35,7 @@ npm run verify            # lint + typecheck + tests
 | `/scan` | Curator, from a phone: "exhibit in 60 seconds" wizard (photo check → inventory card scan → review → translation → publish) |
 | `/admin/new` | Curator: digitize an exhibit (photo + name + description, optional LiDAR 3D scan) |
 | `/admin/<id>` | Printable Kazakh-styled QR label, verified by decoding |
-| `/kiosk` | Touchless kiosk for a big screen with a webcam: hand gestures, air cursor, KZ/RU/EN. Deep link into an exhibit's journey through time: `/kiosk?exhibit=yasawi-mausoleum&view=journey` |
+| `/kiosk` | Touchless kiosk for a big screen with a webcam: hand gestures, air cursor, KZ/RU/EN. "Listen" plays the same ElevenLabs narration as the card (exhibits with ready audio). Deep link into an exhibit's journey through time: `/kiosk?exhibit=yasawi-mausoleum&view=journey` |
 | `/live/abylai-khan` | Live portrait: drag to uncover an AI reconstruction under the painting (3D parallax from a depth map) |
 
 To open cards from a phone, set `PUBLIC_BASE_URL` in `.env` to your computer's LAN address (for example `http://192.168.1.50:3000`) and run `npm run dev -- -H 0.0.0.0`.
