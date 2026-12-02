@@ -35,7 +35,18 @@ export const CAMERA_ERROR: Record<CameraError, L> = {
   unknown: { kk: "Камера іске қосылмады.", ru: "Камера не запустилась.", en: "The camera could not start." },
 };
 
-export type ToastKind = "next" | "prev" | "open" | "overview" | "storyOpen" | "storyClose" | "lang" | "quizUp" | "quizDown";
+export type ToastKind =
+  | "next"
+  | "prev"
+  | "open"
+  | "overview"
+  | "storyOpen"
+  | "storyClose"
+  | "lang"
+  | "quizUp"
+  | "quizDown"
+  | "inputGestures"
+  | "inputTouch";
 export const TOAST: Record<ToastKind, { text: L }> = {
   next: { text: { kk: "Келесі экспонат", ru: "Следующий экспонат", en: "Next exhibit" } },
   prev: { text: { kk: "Алдыңғы экспонат", ru: "Предыдущий экспонат", en: "Previous exhibit" } },
@@ -46,6 +57,8 @@ export const TOAST: Record<ToastKind, { text: L }> = {
   lang: { text: { kk: "Қазақша", ru: "Русский", en: "English" } },
   quizUp: { text: { kk: "Жауап: иә · викторина жақында", ru: "Ответ: да · квиз скоро", en: "Answer: yes · quiz coming soon" } },
   quizDown: { text: { kk: "Жауап: жоқ · викторина жақында", ru: "Ответ: нет · квиз скоро", en: "Answer: no · quiz coming soon" } },
+  inputGestures: { text: { kk: "Қимыл қосулы", ru: "Жесты включены", en: "Gestures on" } },
+  inputTouch: { text: { kk: "Камера өшірулі", ru: "Камера выключена", en: "Camera off" } },
 };
 
 export const GESTURE_NAME: Record<CannedGesture, { text: L }> = {

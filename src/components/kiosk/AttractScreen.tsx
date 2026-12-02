@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState, type CSSProperties, type JSX } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Hand } from "lucide-react";
+import { Hand, Pointer } from "lucide-react";
 import type { Exhibit } from "@/lib/exhibits/types";
 import { eraFor, textFor } from "@/lib/exhibits/view";
 import { mediaUrl } from "@/lib/storage/media";
@@ -25,6 +25,22 @@ const L = {
     ru: "или коснитесь экрана",
     en: "or tap the screen",
   },
+  // Touch mode (camera off): no hand to raise.
+  subtitleTouch: {
+    kk: "Тарихты бір түртумен ашыңыз",
+    ru: "Откройте историю одним касанием",
+    en: "Explore history with a single tap",
+  },
+  ctaTouch: {
+    kk: "Бастау үшін түртіңіз",
+    ru: "Коснитесь, чтобы начать",
+    en: "Tap to begin",
+  },
+  hintTouch: {
+    kk: "сырғытыңыз, түртіңіз, зерттеңіз",
+    ru: "листайте, нажимайте, исследуйте",
+    en: "swipe, tap, explore",
+  },
 } satisfies Record<string, Record<Lang, string>>;
 
 const SLIDE_MS = 7000;
@@ -38,11 +54,18 @@ export function AttractScreen({
   exhibits,
   lang,
   onWake,
+  touch = false,
 }: {
   exhibits: Exhibit[];
   lang: Lang;
   onWake: () => void;
+  /** Touch mode: the camera is off, so invite a tap instead of a raised hand. */
+  touch?: boolean;
 }): JSX.Element {
+  const text = touch
+    ? { subtitle: L.subtitleTouch, cta: L.ctaTouch, hint: L.hintTouch }
+    : { subtitle: L.subtitle, cta: L.cta, hint: L.hint };
+  const CtaIcon = touch ? Pointer : Hand;
   const slides = useMemo<Slide[]>(
     () =>
       exhibits.flatMap((exhibit) => {
@@ -131,7 +154,7 @@ export function AttractScreen({
         </motion.h1>
 
         <CyclingText
-          texts={L.subtitle}
+          texts={text.subtitle}
           active={cycleLang}
           className="mt-[clamp(0.75rem,2vh,2rem)] font-serif text-white/85"
           style={{ fontSize: "clamp(1.25rem, 2.4vw, 2.75rem)" }}
@@ -189,10 +212,10 @@ export function AttractScreen({
               transition={{ duration: 1.8, repeat: Infinity, repeatDelay: 1.4, ease: "easeInOut" }}
               aria-hidden
             >
-              <Hand className="size-[clamp(1.75rem,2.4vw,3rem)]" strokeWidth={1.6} />
+              <CtaIcon className="size-[clamp(1.75rem,2.4vw,3rem)]" strokeWidth={1.6} />
             </motion.span>
             <CyclingText
-              texts={L.cta}
+              texts={text.cta}
               active={cycleLang}
               className="text-left font-medium text-white"
               style={{ fontSize: "clamp(1.1rem, 1.7vw, 2rem)" }}
@@ -200,7 +223,7 @@ export function AttractScreen({
           </div>
         </motion.div>
         <CyclingText
-          texts={L.hint}
+          texts={text.hint}
           active={cycleLang}
           className="mt-[clamp(0.75rem,1.6vh,1.5rem)] text-white/55"
           style={{ fontSize: "clamp(0.8rem, 1vw, 1.1rem)" }}
@@ -211,7 +234,7 @@ export function AttractScreen({
       <button
         type="button"
         {...{ [INTERACTIVE_ATTR]: "" }}
-        aria-label={`${L.cta[lang]} · ${L.hint[lang]}`}
+        aria-label={`${text.cta[lang]} · ${text.hint[lang]}`}
         onClick={onWake}
         className="absolute inset-0 z-10 cursor-default bg-transparent outline-none"
       />

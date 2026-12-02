@@ -160,3 +160,23 @@ describe("journey through time", () => {
     expect(actionForKey("T")).toEqual({ type: "journey" });
   });
 });
+
+describe("input mode (gestures ⇄ touch)", () => {
+  const start = initialKioskState(3, "ru", "overview");
+
+  it("toggles with a notice, and sets an explicit mode", () => {
+    const touch = apply(start, { type: "input" });
+    expect(touch).toMatchObject({ input: "touch", toast: { kind: "inputTouch" } });
+    expect(apply(touch, { type: "input" })).toMatchObject({ input: "gestures", toast: { kind: "inputGestures" } });
+    expect(apply(start, { type: "input", mode: "gestures" })).toBe(start);
+  });
+
+  it("resolves a pending mode silently (no notice on page load)", () => {
+    const pending = initialKioskState(3, "ru", "attract", "pending");
+    expect(apply(pending, { type: "input", mode: "touch", silent: true })).toMatchObject({ input: "touch", toast: null });
+  });
+
+  it("G toggles from the keyboard", () => {
+    expect(actionForKey("g")).toEqual({ type: "input" });
+  });
+});
