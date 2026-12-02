@@ -1,36 +1,40 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AI Museum — Bring History to Life
 
-## Getting Started
+Prototype for the Astana Innovations case: digitize any exhibit from a phone, get a Kazakh-styled QR code automatically, and let visitors hear the exhibit's story from an AI guide that never invents facts. Kazakh, Russian, English.
 
-First, run the development server:
+> Work in progress. Sections marked TODO are filled in as features land. Full plan: [PLAN.md](PLAN.md).
+
+## Run it
+
+Requirements: Node.js 22.13+ (tested on Node 24).
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env      # then fill in the keys
+npm run check-keys        # verifies every API key and lists available models
+npm run seed              # loads the 5 demo exhibits
+npm run dev               # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+To open cards from a phone, set `PUBLIC_BASE_URL` in `.env` to your computer's LAN address (for example `http://192.168.1.50:3000`) and run `npm run dev -- -H 0.0.0.0`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Brief → features
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Brief item | Feature | Where to check |
+|---|---|---|
+| 3.1 Upload photo, name, description | TODO | TODO |
+| 3.1 Digital card + unique QR, automatically | TODO | TODO |
+| 3.2 Card opens from QR, no app install, mobile | TODO | TODO |
+| 3.3 Engaging story from museum data | TODO | TODO |
+| 3.3 Follow-up questions | TODO | TODO |
+| 3.3 Kazakh and Russian | TODO | TODO |
+| 3.3 Never invents facts | TODO | TODO |
+| 3.4 Voice narration | TODO | TODO |
+| 3.4 Interactive quiz | TODO | TODO |
+| 3.4 3D visualization | TODO | TODO |
+| 3.4 Story adapted to age | TODO | TODO |
+| Extra: gesture navigation | TODO | TODO |
 
-## Learn More
+## How we used Claude Code
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+See [CLAUDE_CODE_LOG.md](CLAUDE_CODE_LOG.md).

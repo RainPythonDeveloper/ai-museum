@@ -6,12 +6,20 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "check-keys": "node --env-file-if-exists=.env scripts/check-keys.mjs"
   },
   "dependencies": {
+    "@google/model-viewer": "^4.4.0",
+    "@mediapipe/tasks-vision": "^1.2.3",
+    "@techstark/opencv-js": "^5.0.0-release.1",
+    "jsqr": "^1.4.0",
     "next": "16.4.6",
+    "openai": "^7.68.0",
+    "qr-code-styling": "^1.9.2",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
@@ -22,5 +30,8 @@
     "eslint-config-next": "16.4.6",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
+  },
+  "engines": {
+    "node": ">=22.13"
   }
 }

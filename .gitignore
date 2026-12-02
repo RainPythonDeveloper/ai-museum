@@ -39,3 +39,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+!.env.example
+
+# app data (uploads + sqlite are runtime; seed data lives in /data)
+/storage/
