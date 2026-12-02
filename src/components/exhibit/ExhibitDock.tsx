@@ -42,6 +42,9 @@ export function ExhibitDock({
   return (
     <div data-dock className="pointer-events-none fixed inset-x-0 bottom-0 z-20 mx-auto w-full max-w-2xl px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
       <div className="pointer-events-auto space-y-2">
+        {/* The mini player appears once narration starts (or to say there is no voice): before that
+            it only repeated the big Listen button and covered the card's actions on phones. */}
+        {(active || noVoice) && (
         <div className="player-mini" data-playing={playing || undefined}>
           <button type="button" onClick={open} aria-label={`${pl.openPlayer}: ${title}`} aria-haspopup="dialog" className="player-mini__open">
             <span className="player-mini__art" aria-hidden>
@@ -100,6 +103,7 @@ export function ExhibitDock({
             </span>
           )}
         </div>
+        )}
         <div data-dock-guide>{children}</div>
       </div>
     </div>

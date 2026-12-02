@@ -127,7 +127,7 @@ export function GuideBar({ exhibitId, lang }: { exhibitId: string; lang: Lang })
           </button>
         </header>
         <p className="mx-5 mt-2 flex items-start gap-2 rounded-xl bg-white/8 px-3 py-2 text-xs text-white/80">
-          <ShieldIcon className="mt-px h-4 w-4 shrink-0 text-turquoise-soft" />
+          <ShieldIcon className="mt-px h-4 w-4 shrink-0 text-[#e9c77a]" />
           {t("guideNote", lang)}
         </p>
 
@@ -168,7 +168,7 @@ export function GuideBar({ exhibitId, lang }: { exhibitId: string; lang: Lang })
             <div className="flex items-center gap-2 text-sm text-white/70" role="status">
               <span className="flex gap-1 rounded-2xl rounded-bl-md bg-white/10 px-3 py-3" aria-hidden>
                 {[0, 1, 2].map((i) => (
-                  <i key={i} className="h-2 w-2 animate-bounce rounded-full bg-turquoise-soft" style={{ animationDelay: `${i * 0.15}s` }} />
+                  <i key={i} className="h-2 w-2 animate-bounce rounded-full bg-[#e9c77a]" style={{ animationDelay: `${i * 0.15}s` }} />
                 ))}
               </span>
               <span>{t("guideTyping", lang)}</span>
@@ -197,13 +197,13 @@ export function GuideBar({ exhibitId, lang }: { exhibitId: string; lang: Lang })
               maxLength={500}
               placeholder={t("guidePlaceholder", lang)}
               aria-label={t("guidePlaceholder", lang)}
-              className="min-w-0 flex-1 rounded-full border border-white/15 bg-white/10 px-4 py-3 text-base text-white placeholder:text-white/50 outline-none focus:border-turquoise-soft"
+              className="min-w-0 flex-1 rounded-full border border-white/15 bg-white/10 px-4 py-3 text-base text-white placeholder:text-white/50 outline-none focus:border-[#e9c77a]"
             />
             <button
               type="submit"
               disabled={busy || !input.trim()}
               aria-label={t("guideSend", lang)}
-              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-turquoise text-white transition disabled:opacity-50"
+              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#e9c77a] text-[#1f1707] transition disabled:opacity-50"
             >
               <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                 <path d="M5 12h14M13 6l6 6-6 6" />
@@ -240,7 +240,7 @@ function MessageView({ message, lang, onJump }: { message: Message; lang: Lang; 
   if (message.role === "visitor") {
     return (
       <div className="flex justify-end">
-        <p className="max-w-[85%] rounded-2xl rounded-br-md bg-turquoise px-4 py-2.5 text-[15px] text-white">{message.text}</p>
+        <p className="max-w-[85%] rounded-2xl rounded-br-md border border-white/15 bg-white/15 px-4 py-2.5 text-[15px] text-white">{message.text}</p>
       </div>
     );
   }
@@ -279,7 +279,7 @@ function SourceToggle({ quote, source, lang, onJump }: { quote: string; source: 
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-controls={panelId}
-        className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-xs font-medium text-turquoise-soft transition hover:bg-white/20"
+        className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-xs font-medium text-[#e9c77a] transition hover:bg-white/20"
       >
         <QuoteMark className="h-3.5 w-3.5" />
         {t("guideSource", lang)}
