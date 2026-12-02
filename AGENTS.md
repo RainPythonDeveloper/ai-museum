@@ -43,6 +43,8 @@ data/exhibits/<id>/           demo exhibits: exhibit.json + photo. Format: data/
 scripts/
   build-demo-data.mjs         one-time builder of data/exhibits from Wikipedia/Commons
   check-keys.mjs              API key check
+  make-live-portrait.mjs      one-time builder of public/live/<id>: OpenAI image edit → reconstruction, local depth map
+public/live/<id>/             live portrait assets (committed): portrait.png (team, author unknown), reconstruction.webp (AI), depth.png
 public/landing/yasawi.jpg     landing demo photo (Petar Milošević, CC BY-SA 3.0; copy of the exhibit photo)
 storage/                      runtime data, gitignored: museum.db, uploads/<exhibit id>/…
 
@@ -56,6 +58,7 @@ src/app/                      routes only: parse input, call src/lib, render. No
   api/exhibits/[id]/route.ts  GET one, DELETE
   media/[...path]/route.ts    serves storage/uploads safely
   kiosk/page.tsx              /kiosk       touchless gesture kiosk for a big screen (extra)
+  live/[id]/page.tsx          /live/<id>   live portrait: drag to reveal an AI reconstruction under a painting (brief 3.4)
   scan/page.tsx               /scan        phone wizard "exhibit in 60 seconds" (brief 3.1, PLAN 4.1)
   api/scan/extract/route.ts   POST card image → verbatim transcript + fields backed by snippets
   api/scan/suggest/route.ts   POST exhibit photo → AI keywords (suggestions only)
@@ -73,6 +76,8 @@ src/components/               React components grouped by feature; "use client" 
   kiosk/                      Kiosk (orchestrator: hand → cursor/pinch/gestures → reducer), useHandTracking (webcam + MediaPipe loop),
                               AttractScreen, Gallery (3D cover flow), ExhibitScene (hero + story sheet), KioskChrome (TopBar, HudPill,
                               GestureDock, CameraBadge), HandCursor, kiosk-ui.ts (shared springs, glass styles, component contracts)
+  live/                       LivePortrait (WebGL reveal + parallax, slider fallback), portrait-scene (Three.js, lazy),
+                              RevealSlider, CroppedPainting, SpinningText (Magic UI via 21st.dev, MIT)
   scan/                       ScanWizard + PhotoStep, CardStep, ReviewStep, TranslateStep, ui (shared bits)
   landing/                    HeroDemo: animated phone demo for the landing page (QR → card → Listen → guide answer),
                               hero-demo-copy (kk/ru/en strings, answers tested verbatim against exhibit.json), REHEARSAL.md
@@ -113,6 +118,9 @@ src/lib/                      domain logic, no React; every module has a *.test.
   gestures/recognizer.ts      lazy MediaPipe GestureRecognizer (GPU → CPU fallback), pinned wasm/model URLs
   gestures/draw.ts            hand skeleton on the camera preview
   gestures/labels.ts          kiosk UI strings kk/ru/en (kept out of the shared dict to avoid merge conflicts)
+  live/portraits.ts           live portrait data (names, crop, credits); era only when a museum text states it
+  live/brush.ts               reveal mask math: mask size, uv → mask px, stroke stamps, fall-off, heal timing
+  live/parallax.ts            pointer/gyro → eased tilt; live/fallback.ts: WebGL detection, reduced motion → render mode
   cv/quality.ts               sharpness/exposure thresholds → "переснимите: размыто / темно / пересвет"
   cv/quad.ts                  card corner ordering, warp size, plausibility (pure)
   cv/phash.ts                 dHash + Hamming distance for the duplicate warning (pure)
@@ -143,6 +151,7 @@ src/test/
 | AI guide: story, chat, quote check, eval, age | `feat/guide` | `src/lib/guide/**`, `src/lib/ai/**`, `src/app/api/guide/**`, `src/components/guide/**`, `scripts/eval.mjs` |
 | Voice: ElevenLabs narration + cache, voice questions | `feat/voice` | `src/lib/voice/**`, `src/app/api/tts/**`, `src/app/api/stt/**`, `src/components/voice/**` |
 | 3D/AR viewer, 360° embed, quiz | `feat/media` | `src/lib/quiz/**`, `src/components/media/**`, `src/app/api/quiz/**` |
+| Live portrait (AI reconstruction reveal) | `feat/live-portrait` | `src/lib/live/**`, `src/components/live/**`, `src/app/live/**`, `public/live/**`, `scripts/make-live-portrait.mjs` |
 
 Every answer of the guide goes through `verifyClaims` (`src/lib/guide/verify-claims.ts`).
 
