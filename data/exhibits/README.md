@@ -32,6 +32,7 @@ data/exhibits/
 | `texts` | at least one language | keys `kk`, `ru`, `en`. `description` is the **only source of facts** for the AI guide: copy it verbatim, do not paraphrase |
 | `texts.*.origin` | no, default `museum` | `museum`, `wikipedia`, `curator`, `machine_translation` |
 | `photo.file` | yes | file in the same folder; JPEG, PNG or WebP, up to 15 MB |
+| `category` | no, default `monument` | `monument` (architecture, heritage sites), `batyr` (historical heroes: monuments, portraits), `nature` (landscapes, natural sites), `artifact` (museum objects). Groups the home page |
 | `era`, `inventoryNo`, `tourScene`, `photo.credit/license/source`, `texts.*.source` | no | may be `null` |
 
 A broken folder is skipped with a warning naming the problem; the others still load. `src/lib/exhibits/seed.test.ts` checks that every folder here is valid.

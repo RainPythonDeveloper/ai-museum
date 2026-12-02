@@ -7,6 +7,10 @@ export type ExhibitStatus = (typeof EXHIBIT_STATUSES)[number];
 export const TEXT_ORIGINS = ["museum", "wikipedia", "curator", "machine_translation"] as const;
 export type TextOrigin = (typeof TEXT_ORIGINS)[number];
 
+/** Home-page sections. "monument": architecture and heritage sites; "batyr": historical heroes. */
+export const EXHIBIT_CATEGORIES = ["monument", "batyr", "nature", "artifact"] as const;
+export type ExhibitCategory = (typeof EXHIBIT_CATEGORIES)[number];
+
 export interface ExhibitText {
   lang: Lang;
   name: string;
@@ -23,6 +27,7 @@ export interface Exhibit {
   /** URL-safe id used in /e/[id] and in the QR code. */
   id: string;
   status: ExhibitStatus;
+  category: ExhibitCategory;
   era: Localized | null;
   inventoryNo: string | null;
   /** Paths relative to the uploads dir, e.g. "khilvet/photo.jpg". */
@@ -46,6 +51,8 @@ export type NewExhibitText = Omit<ExhibitText, "source"> & { source?: string | n
 export interface NewExhibit {
   id: string;
   status: ExhibitStatus;
+  /** Defaults to "monument". */
+  category?: ExhibitCategory;
   era: Localized | null;
   inventoryNo: string | null;
   photo: string | null;

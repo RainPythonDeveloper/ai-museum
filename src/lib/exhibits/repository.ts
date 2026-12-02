@@ -6,7 +6,7 @@ import type { Database } from "@/lib/db/client";
 import { withTransaction } from "@/lib/db/transaction";
 import { isLang, type Localized } from "@/lib/i18n/locales";
 import { isExhibitId } from "@/lib/exhibits/id";
-import type { Exhibit, ExhibitStatus, ExhibitText, NewExhibit, TextOrigin } from "@/lib/exhibits/types";
+import type { Exhibit, ExhibitCategory, ExhibitStatus, ExhibitText, NewExhibit, TextOrigin } from "@/lib/exhibits/types";
 
 type Row = Record<string, string | number | null>;
 
@@ -33,6 +33,7 @@ function toExhibit(row: Row, textRows: Row[]): Exhibit {
   return {
     id: String(row.id),
     status: row.status as ExhibitStatus,
+    category: (str(row.category) ?? "monument") as ExhibitCategory,
     era: row.era ? (JSON.parse(String(row.era)) as Localized) : null,
     inventoryNo: str(row.inventory_no),
     photo: str(row.photo),
@@ -80,11 +81,12 @@ export function createExhibit(db: Database, input: NewExhibit): void {
   if (input.texts.length === 0) throw new Error("An exhibit needs at least one text");
   withTransaction(db, () => {
     db.prepare(
-      `INSERT INTO exhibits (id, status, era, inventory_no, photo, photo_credit, photo_license, photo_source, model, model_ios, tour_scene)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO exhibits (id, status, category, era, inventory_no, photo, photo_credit, photo_license, photo_source, model, model_ios, tour_scene)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     ).run(
       input.id,
       input.status,
+      input.category ?? "monument",
       input.era ? JSON.stringify(input.era) : null,
       input.inventoryNo,
       input.photo,

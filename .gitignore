@@ -43,3 +43,8 @@ next-env.d.ts
 
 # app data (uploads + sqlite are runtime; seed data lives in /data)
 /storage/
+
+# Agent skills installed locally with `npx skills add` (third-party, not app code)
+/.agents/
+/.claude/skills/
+skills-lock.json

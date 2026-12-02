@@ -33,6 +33,9 @@ export const MIGRATIONS: readonly string[] = [
      verified    INTEGER NOT NULL DEFAULT 1,
      PRIMARY KEY (exhibit_id, lang)
    );`,
+  // v2. Collection sections on the home page (monuments, batyrs, nature, artifacts).
+  `ALTER TABLE exhibits ADD COLUMN category TEXT NOT NULL DEFAULT 'monument'
+     CHECK (category IN ('monument', 'artifact', 'batyr', 'nature'));`,
 ];
 
 export function getSchemaVersion(db: DatabaseSync): number {
