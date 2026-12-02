@@ -149,14 +149,20 @@ export function ReviewStep({
                 Тип: {suggestions.objectType}
               </Chip>
             )}
-            {suggestions.material && (
-              <Chip
-                on={value.fields.material.trim() === suggestions.material}
-                onClick={() => setField("material", value.fields.material.trim() === suggestions.material ? "" : suggestions.material!)}
-              >
-                Материал: {suggestions.material}
-              </Chip>
-            )}
+            {suggestions.material &&
+              (value.fields.material.trim() && value.fields.material.trim() !== suggestions.material ? (
+                // A guess from pixels never overwrites what the card or the curator wrote.
+                <span className="rounded-full border border-dashed border-ink-soft/30 px-3 py-1.5 text-sm text-ink-soft/70" title="Поле «Материал» уже заполнено">
+                  Материал: {suggestions.material} (поле уже заполнено)
+                </span>
+              ) : (
+                <Chip
+                  on={value.fields.material.trim() === suggestions.material}
+                  onClick={() => setField("material", value.fields.material.trim() === suggestions.material ? "" : suggestions.material!)}
+                >
+                  Материал: {suggestions.material}
+                </Chip>
+              ))}
             {suggestions.tags.map((tag) => {
               const on = value.acceptedTags.includes(tag);
               return (

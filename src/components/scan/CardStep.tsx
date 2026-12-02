@@ -135,6 +135,12 @@ export function CardStep({
           Каждое поле — дословно из документа, проверьте на следующем шаге.
         </Notice>
       )}
+      {value?.extraction?.provider === "nvidia" && (
+        <Notice tone="warn">
+          OpenAI недоступен, карточку прочитала резервная модель NVIDIA. Она хуже распознаёт казахские буквы (Қ, Ұ, Ө…): сверьте каждое поле с
+          фото карточки.
+        </Notice>
+      )}
 
       {value && !busy && (
         <div className="grid gap-3">

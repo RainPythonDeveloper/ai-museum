@@ -54,9 +54,9 @@ export function translateJsonSchema(targets: Lang[]): Record<string, unknown> {
 }
 
 export const TRANSLATE_SYSTEM_PROMPT = `You translate museum exhibit texts between Kazakh (kk), Russian (ru) and English (en).
-Translate faithfully and completely. Do not add, drop, explain or "improve" facts.
-Keep proper names, numbers, dates, centuries, sizes and inventory numbers exactly. Write Kazakh in Cyrillic with correct Kazakh letters (ә, ғ, қ, ң, ө, ұ, ү, һ, і).
-If era is null, return null.`;
+Translate faithfully and completely, sentence by sentence. Do not add, drop, explain or "improve" facts, and do not add titles, epithets or honorifics that are not in the source.
+Keep the numbers of dates, centuries, sizes and inventory numbers unchanged. Write Kazakh in Cyrillic with correct Kazakh letters (ә, ғ, қ, ң, ө, ұ, ү, һ, і).
+"era" is a short dating label: write it the way the target language abbreviates it, with the same numbers (e.g. "XII в." → kk "XII ғ.", en "12th c."; "1850-е гг." → en "1850s"). If era is null, return null.`;
 
 /** Checks that every target language came back exactly once with non-empty text. Pure. */
 export function parseTranslations(text: string, targets: Lang[]): TranslatedText[] {

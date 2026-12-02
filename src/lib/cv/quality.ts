@@ -7,7 +7,7 @@
 export interface QualityThresholds {
   /** Variance of the Laplacian on a frame scaled to ANALYSIS_MAX_SIDE. Below it the photo is blurred. */
   minSharpness: number;
-  /** Mean grey level (0–255). Below: too dark; above maxMean: overexposed. */
+  /** Mean grey level (0–255). Below: too dark; above maxMean: overexposed. Calibrated on the demo photos: a dim underground room (mean ~52) still passes. */
   minMean: number;
   maxMean: number;
   /** Share of pixels at the extremes of the histogram (crushed blacks / blown highlights). */
@@ -20,7 +20,7 @@ export const ANALYSIS_MAX_SIDE = 1024;
 
 export const DEFAULT_THRESHOLDS: QualityThresholds = {
   minSharpness: 60,
-  minMean: 55,
+  minMean: 40,
   maxMean: 215,
   maxDarkClip: 0.35,
   maxBrightClip: 0.25,
