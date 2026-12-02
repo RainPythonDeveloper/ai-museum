@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Third-party agent skills installed with `npx skills add` (not app code).
     ".agents/**",
+    // Parallel agent worktrees (each is its own checkout of this repo).
+    ".claude/**",
   ]),
 ]);
 
