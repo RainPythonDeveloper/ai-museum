@@ -1,0 +1,591 @@
+/* Server render and first paint: the ground at the stage's size (wide 440 x 560, compact 358 x 520
+   below 440), so the client-only stage replaces it without a shift */
+.hd-shell {
+  container-type: inline-size;
+}
+
+.hd-placeholder {
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  aspect-ratio: 440 / 560;
+  border-radius: 24px;
+  background: #142c52;
+}
+
+.hd-shell > .ss-fit {
+  margin-inline: auto;
+}
+
+@container (max-width: 439.98px) {
+  .hd-placeholder {
+    max-width: 358px;
+    aspect-ratio: 358 / 520;
+  }
+}
+
+/* Landing hero demo. Every rule is scoped under .hd (the Stage's outer class).
+   Inside the Phone, 1px is one iOS point on a 402 x 874 screen. */
+.hd {
+  & .ss-stage {
+    --ss-accent: #1d3f72;
+    --ss-accent-2: #1d3f72;
+    --ss-accent-soft: rgba(29, 63, 114, 0.16);
+    --hd-sand: #f6f1e7;
+    --hd-sand-2: #ede4d3;
+    --hd-ink: #1c1a17;
+    --hd-ink-soft: #5b544a;
+    --hd-lapis: #1d3f72;
+    --hd-lapis-deep: #142c52;
+    --hd-turquoise: #12808a;
+    --hd-turquoise-soft: #d7ecec;
+    --hd-gold: #b8872a;
+    /* UIKit-quick responses and the app switch's throw */
+    --hd-quick: cubic-bezier(0.3, 0.75, 0.1, 1);
+    --hd-arrive: cubic-bezier(0.25, 0.8, 0.25, 1);
+    --hd-throw: cubic-bezier(0.25, 1, 0.5, 1);
+    overflow: hidden;
+    border-radius: 24px;
+    background: var(--hd-lapis-deep);
+  }
+
+  /* Tilework light on the lapis ground: turquoise from below, a little gold above */
+  .hd-glow {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(70% 55% at 50% 100%, rgba(18, 128, 138, 0.45), transparent 70%),
+      radial-gradient(60% 45% at 85% 0%, rgba(184, 135, 42, 0.22), transparent 70%);
+  }
+
+  /* Pinned a gutter from the bottom and both sides; the top (status bar, island and the
+     photo's sky) runs off the stage, so the docked player and guide bar stay whole */
+  .hd-phone {
+    position: absolute;
+    left: 50px;
+    bottom: 50px;
+  }
+
+  & .ss-stage[data-layout="compact"] .hd-phone {
+    left: 16px;
+    bottom: 16px;
+  }
+
+  /* ---- 1. Camera ---- */
+
+  .hd-camera,
+  .hd-app {
+    position: absolute;
+    inset: 0;
+    will-change: transform;
+  }
+
+  .hd-camera {
+    background:
+      radial-gradient(60% 40% at 50% 60%, #6b5a45 0%, transparent 75%),
+      linear-gradient(180deg, #3b3127 0%, #2a231c 60%, #1f1a15 100%);
+  }
+
+  /* The app switch: the card follows the finger, then is thrown off to the right as the
+     camera comes back from the left, the two a gap apart, as iOS moves between apps */
+  .hd-camera[data-swiping] {
+    transform: translateX(calc(-100% - 24px + var(--pull) * 110px));
+  }
+
+  .hd-app[data-swiping] {
+    transform: translateX(calc(var(--pull) * 110px));
+  }
+
+  .hd-camera[data-switched] {
+    transform: translateX(0);
+    transition: transform 0.5s var(--hd-throw);
+  }
+
+  .hd-app[data-switched] {
+    transform: translateX(calc(100% + 24px));
+    transition: transform 0.5s var(--hd-throw);
+  }
+
+  /* The printed label (src/components/qr/KazakhQrLabel.tsx), seen through the camera */
+  .hd-label {
+    position: absolute;
+    top: 356px;
+    left: 83px;
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    width: 236px;
+    padding: 18px 18px 16px;
+    box-sizing: border-box;
+    background: var(--hd-sand);
+    border-radius: 4px;
+    box-shadow:
+      inset 0 0 0 4px var(--hd-lapis),
+      inset 0 0 0 7px var(--hd-sand),
+      inset 0 0 0 8px var(--hd-gold),
+      0 18px 40px rgba(0, 0, 0, 0.45);
+    rotate: -1.5deg;
+  }
+
+  .hd-label__band {
+    width: 180px;
+    height: 10px;
+    background: url("/ornament.svg") repeat-x center / auto 100%;
+  }
+
+  .hd-label__title {
+    max-width: 190px;
+    font-family: var(--font-lora), Georgia, serif;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.25;
+    text-align: center;
+    color: var(--hd-ink);
+    text-wrap: balance;
+  }
+
+  .hd-label__qr {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 148px;
+    height: 148px;
+    border-radius: 10px;
+    background: #fff;
+  }
+
+  .hd-qr {
+    width: 124px;
+    height: 124px;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+
+  .hd-qr[data-ready] {
+    opacity: 1;
+  }
+
+  .hd-label__cta.ss-bar {
+    background: rgba(29, 63, 114, 0.35);
+  }
+
+  /* The camera's lock on the code: four corners close in on the tile */
+  .hd-brackets {
+    position: absolute;
+    inset: -10px;
+    border-radius: 16px;
+    --c: #ffd60a;
+    background:
+      linear-gradient(var(--c), var(--c)) top left / 22px 3px,
+      linear-gradient(var(--c), var(--c)) top left / 3px 22px,
+      linear-gradient(var(--c), var(--c)) top right / 22px 3px,
+      linear-gradient(var(--c), var(--c)) top right / 3px 22px,
+      linear-gradient(var(--c), var(--c)) bottom left / 22px 3px,
+      linear-gradient(var(--c), var(--c)) bottom left / 3px 22px,
+      linear-gradient(var(--c), var(--c)) bottom right / 22px 3px,
+      linear-gradient(var(--c), var(--c)) bottom right / 3px 22px;
+    background-repeat: no-repeat;
+    opacity: 0;
+    scale: 1.22;
+    transition: opacity 0.2s ease, scale 0.45s var(--hd-quick);
+  }
+
+  .hd-brackets[data-on] {
+    opacity: 1;
+    scale: 1;
+  }
+
+  /* The link the camera offers. The slot is measured; Expand draws the face */
+  .hd-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    box-sizing: border-box;
+    height: 52px;
+    padding: 0 18px 0 8px;
+    border-radius: 26px;
+    background: var(--hd-sand);
+    color: var(--hd-lapis-deep);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    white-space: nowrap;
+  }
+
+  .hd-pill--slot {
+    position: absolute;
+    top: 740px;
+    left: 0;
+    right: 0;
+    width: fit-content;
+    margin: 0 auto;
+    visibility: hidden;
+  }
+
+  .hd-expand .ss-expand__face > .hd-pill {
+    opacity: 0;
+    translate: 0 10px;
+    will-change: transform, opacity;
+    transition: opacity 0.35s ease, translate 0.6s var(--hd-arrive);
+  }
+
+  .hd-expand .ss-expand__face > .hd-pill[data-show] {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  .hd-pill__thumb {
+    flex: none;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: 55% 50%;
+  }
+
+  .hd-pill__title {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 20px;
+  }
+
+  /* ---- 2. The card ---- */
+
+  .hd-expand {
+    --ss-expand-bg: var(--hd-sand);
+  }
+
+  .hd-card {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background: var(--hd-sand);
+    color: var(--hd-ink);
+  }
+
+  /* The photo's own sky runs up into a sky-colored ground above it, so the dome sits in
+     the part of the screen the stage shows */
+  .hd-hero {
+    position: relative;
+    height: 470px;
+    overflow: hidden;
+    background: linear-gradient(180deg, #1f4594 0%, #2c58aa 60%, #3a67b8 100%);
+  }
+
+  .hd-hero__img {
+    position: absolute;
+    bottom: -96px;
+    left: -150px;
+    width: 640px;
+    height: 409px;
+    object-fit: cover;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 18%);
+    mask-image: linear-gradient(180deg, transparent 0%, #000 18%);
+  }
+
+  .hd-hero__shade {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 55%, rgba(0, 0, 0, 0.72) 100%);
+  }
+
+  .hd-hero__text {
+    position: absolute;
+    right: 20px;
+    bottom: 40px;
+    left: 20px;
+    display: grid;
+    justify-items: start;
+    color: #fff;
+  }
+
+  .hd-listen.ss-button {
+    --ss-button-height: 30px;
+    --ss-button-pad: 12px;
+    --ss-button-pad-icon: 10px;
+    margin-bottom: 12px;
+    border-radius: 15px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--hd-ink);
+    background: rgba(255, 255, 255, 0.92);
+    box-shadow: none;
+  }
+
+  .hd-title {
+    font-family: var(--font-lora), Georgia, serif;
+    font-size: 27px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+
+  .hd-era {
+    margin-top: 4px;
+    font-size: 14px;
+    line-height: 18px;
+    color: rgba(255, 255, 255, 0.8);
+  }
+
+  .hd-sheet {
+    position: absolute;
+    top: 450px;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    padding: 18px 20px 0;
+    border-radius: 24px 24px 0 0;
+    background: var(--hd-sand);
+  }
+
+  .hd-tabs.ss-tabs {
+    gap: 24px;
+    border-bottom-color: var(--hd-sand-2);
+  }
+
+  .hd-tabs .ss-tabs__tab {
+    padding-top: 4px;
+    padding-bottom: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 20px;
+    color: var(--hd-ink-soft);
+  }
+
+  .hd-tabs .ss-tabs__tab[data-on] {
+    color: var(--hd-ink);
+  }
+
+  .hd-tabs .ss-tabs__bar {
+    background: var(--hd-lapis);
+  }
+
+  .hd-story {
+    display: grid;
+    gap: 13px;
+    padding-top: 22px;
+  }
+
+  .hd-story__break {
+    height: 1px;
+  }
+
+  .hd-story .ss-bar {
+    background: #ddd2bf;
+  }
+
+  /* ---- 4. The guide's answer ---- */
+
+  .hd-answer {
+    position: absolute;
+    right: 12px;
+    bottom: 166px;
+    left: 12px;
+    display: grid;
+    gap: 0;
+    padding: 16px;
+    border-radius: 20px;
+    background: #fff;
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.04), 0 12px 32px rgba(20, 44, 82, 0.18);
+    opacity: 0;
+    translate: 0 18px;
+    will-change: transform, opacity;
+    transition: opacity 0.3s ease, translate 0.6s var(--hd-arrive);
+  }
+
+  .hd-answer[data-on] {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  .hd-answer__room > .ss-collapse__inner > * {
+    padding-top: 12px;
+  }
+
+  .hd-answer__q {
+    justify-self: end;
+    max-width: 82%;
+    padding: 9px 14px;
+    border-radius: 18px 18px 6px 18px;
+    background: var(--hd-lapis);
+    color: #fff;
+    font-size: 15px;
+    line-height: 20px;
+  }
+
+  /* The answer is a quote of the museum's text: a turquoise rule marks it once it is sourced */
+  .hd-answer__a {
+    display: grid;
+    grid-template-columns: 3px 1fr;
+    column-gap: 11px;
+    row-gap: 12px;
+    justify-items: start;
+  }
+
+  .hd-answer__rule {
+    grid-row: 1 / span 2;
+    align-self: stretch;
+    width: 3px;
+    border-radius: 1.5px;
+    background: var(--hd-turquoise);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+
+  .hd-answer__a[data-quoted] .hd-answer__rule {
+    opacity: 1;
+  }
+
+  .hd-answer__a > :not(.hd-answer__rule) {
+    grid-column: 2;
+  }
+
+  .hd-answer__stream {
+    display: block;
+    font-size: 15px;
+    line-height: 21px;
+    color: var(--hd-ink);
+  }
+
+  .hd-source {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px 6px 10px;
+    border-radius: 999px;
+    background: var(--hd-turquoise-soft);
+    color: var(--hd-turquoise);
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 16px;
+    opacity: 0;
+    translate: 0 4px;
+    will-change: transform, opacity;
+    transition: opacity 0.35s ease, translate 0.45s var(--hd-arrive);
+  }
+
+  .hd-source[data-on] {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  /* ---- 3. The dock: mini player and guide bar ---- */
+
+  .hd-dock {
+    position: absolute;
+    right: 12px;
+    bottom: 34px;
+    left: 12px;
+    display: grid;
+    gap: 8px;
+  }
+
+  .hd-player {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 0 0 1px var(--hd-sand-2), 0 10px 24px rgba(20, 44, 82, 0.14);
+  }
+
+  .hd-player__thumb {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    object-fit: cover;
+    object-position: 55% 50%;
+  }
+
+  .hd-player__text {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .hd-player__eyebrow {
+    font-size: 13.5px;
+    line-height: 17px;
+    color: var(--hd-ink-soft);
+  }
+
+  .hd-player__title {
+    overflow: hidden;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 18px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .hd-player__meter.ss-meter {
+    height: 4px;
+    margin-top: 7px;
+    border-radius: 2px;
+    background: var(--hd-sand-2);
+  }
+
+  /* Read aloud runs at its own pace: the bar creeps, it never steps */
+  .hd-player__meter[data-playing] .ss-meter__fill {
+    transition: clip-path 11s linear;
+  }
+
+  .hd-player__play {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--hd-lapis);
+    color: #fff;
+  }
+
+  .hd-ask .ss-field__box {
+    height: 48px;
+    padding: 0 6px 0 18px;
+    border-radius: 24px;
+    background: #fff;
+    box-shadow: 0 0 0 1px var(--hd-sand-2), 0 10px 24px rgba(20, 44, 82, 0.1);
+    font-size: 15px;
+    color: var(--hd-ink);
+  }
+
+  .hd-ask[data-focused] .ss-field__box {
+    box-shadow: 0 0 0 1.5px var(--hd-lapis), 0 10px 24px rgba(20, 44, 82, 0.1);
+  }
+
+  .hd-ask .ss-field__placeholder {
+    color: var(--hd-ink-soft);
+  }
+
+  .hd-send {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--hd-sand-2);
+    color: var(--hd-ink-soft);
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+  }
+
+  .hd-send[data-ready] {
+    background: var(--hd-lapis);
+    color: #fff;
+  }
+
+  .hd-send[data-pressed] {
+    transform: scale(0.9);
+  }
+
+  /* Where the swipe runs: the home indicator's strip */
+  .hd-home {
+    position: absolute;
+    right: 60px;
+    bottom: 0;
+    left: 60px;
+    height: 24px;
+  }
+}

@@ -43,6 +43,7 @@ data/exhibits/<id>/           demo exhibits: exhibit.json + photo. Format: data/
 scripts/
   build-demo-data.mjs         one-time builder of data/exhibits from Wikipedia/Commons
   check-keys.mjs              API key check
+public/landing/yasawi.jpg     landing demo photo (Petar Milošević, CC BY-SA 3.0; copy of the exhibit photo)
 storage/                      runtime data, gitignored: museum.db, uploads/<exhibit id>/…
 
 src/app/                      routes only: parse input, call src/lib, render. No SQL or business rules here
@@ -71,6 +72,9 @@ src/components/               React components grouped by feature; "use client" 
   qr/                         KazakhQrLabel (styled QR, decoded back with jsQR to verify)
   kiosk/                      Kiosk (gesture kiosk UI), useHandTracking (webcam + MediaPipe loop)
   scan/                       ScanWizard + PhotoStep, CardStep, ReviewStep, TranslateStep, ui (shared bits)
+  landing/                    HeroDemo: animated phone demo for the landing page (QR → card → Listen → guide answer),
+                              hero-demo-copy (kk/ru/en strings, answers tested verbatim against exhibit.json), REHEARSAL.md
+  stageshow/                  vendored stageshow kit (MIT, see its LICENSE/NOTICE), used by landing/; lint-ignored
 
 src/lib/                      domain logic, no React; every module has a *.test.ts next to it
   result.ts                   Result<T, E> for expected failures
