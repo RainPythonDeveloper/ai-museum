@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { ExhibitDock } from "@/components/exhibit/ExhibitDock";
+import { GuideBar } from "@/components/guide/GuideBar";
 import { ExhibitTabs, type ExhibitTab } from "@/components/exhibit/ExhibitTabs";
 import { ExpandableText } from "@/components/exhibit/ExpandableText";
 import { ListenChip } from "@/components/exhibit/ListenChip";
@@ -239,7 +240,7 @@ export default async function ExhibitPage(props: PageProps<"/e/[id]">) {
         photo={photo}
         labels={{ listen: t("listen", lang), pause: t("pause", lang), noVoice: t("noVoice", lang) }}
       >
-        {/* slot:guide */}
+        <GuideBar exhibitId={ex.id} lang={lang} />
       </ExhibitDock>
     </main>
   );
