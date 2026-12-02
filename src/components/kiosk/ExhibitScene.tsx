@@ -2,7 +2,7 @@
 
 import { useEffect, useImperativeHandle, useRef, useState, type Ref, type RefObject } from "react";
 import { AnimatePresence, motion, useScroll, type Variants } from "motion/react";
-import { BookOpen, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, History, X } from "lucide-react";
+import { BookOpen, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, History, MessageCircle, X } from "lucide-react";
 import type { Exhibit } from "@/lib/exhibits/types";
 import { eraFor, textFor } from "@/lib/exhibits/view";
 import { introParagraphs } from "@/lib/gestures/kiosk-state";
@@ -36,6 +36,10 @@ type Props = {
   position: { index: number; count: number };
   dispatch: Dispatch;
   storyRef?: Ref<StoryHandle>;
+  /** Paragraph of the story the audio guide is reading now: highlighted and kept in view. */
+  storyParagraph?: number | null;
+  /** Shows the "Ask the guide" button. */
+  onChat?: () => void;
   /** Show the "journey through time" button (the exhibit has one in data/journeys). */
   hasJourney?: boolean;
 };
@@ -99,7 +103,18 @@ const splitParagraphs = (description: string) =>
     .map((p) => p.trim())
     .filter(Boolean);
 
-export function ExhibitScene({ exhibit, lang, story, direction, position, dispatch, storyRef, hasJourney = false }: Props) {
+export function ExhibitScene({
+  exhibit,
+  lang,
+  story,
+  direction,
+  position,
+  dispatch,
+  storyRef,
+  hasJourney = false,
+  storyParagraph = null,
+  onChat,
+}: Props) {
   // Derived state, adjusted during render (React's "store info from previous renders" pattern).
   const [prevId, setPrevId] = useState(exhibit.id);
   const [navigated, setNavigated] = useState(false);
@@ -336,6 +351,17 @@ export function ExhibitScene({ exhibit, lang, story, direction, position, dispat
                       {J.open[lang]}
                     </button>
                   )}
+                  {onChat && (
+                    <button
+                      type="button"
+                      data-dwell
+                      onClick={onChat}
+                      className={`${GLASS} inline-flex min-h-[clamp(64px,5vw,96px)] items-center gap-[0.6em] rounded-full px-[1.6em] text-[clamp(1.05rem,1.2vw,1.6rem)] font-semibold text-white transition-colors`}
+                    >
+                      <MessageCircle className="h-[1.2em] w-[1.2em] text-gold-soft" strokeWidth={2} aria-hidden />
+                      {J.ask[lang]}
+                    </button>
+                  )}
                 </motion.div>
               </>
             )}
@@ -376,6 +402,7 @@ export function ExhibitScene({ exhibit, lang, story, direction, position, dispat
             textLang={text.lang}
             lang={lang}
             scrollRef={scrollRef}
+            activeParagraph={storyParagraph}
             onClose={() => dispatch({ type: "story" })}
             stopGlide={stopGlide}
           />
@@ -417,6 +444,7 @@ function StorySheet({
   textLang,
   lang,
   scrollRef,
+  activeParagraph,
   onClose,
   stopGlide,
 }: {
@@ -426,9 +454,16 @@ function StorySheet({
   textLang: Lang;
   lang: Lang;
   scrollRef: RefObject<HTMLDivElement | null>;
+  activeParagraph: number | null;
   onClose: () => void;
   stopGlide: () => void;
 }) {
+  // Follow the narrator: bring the paragraph being read into view (gently, like Apple Music lyrics).
+  useEffect(() => {
+    if (activeParagraph === null) return;
+    const el = scrollRef.current?.querySelector<HTMLElement>(`[data-paragraph="${activeParagraph}"]`);
+    el?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [activeParagraph, scrollRef]);
   const { scrollYProgress } = useScroll({ container: scrollRef });
 
   useEffect(() => {
@@ -506,7 +541,13 @@ function StorySheet({
             transition={{ ...SPRING_SOFT, delay: 0.12 }}
           >
             {paragraphs.map((p, i) => (
-              <p key={i} className={i === 0 ? "text-white" : "text-white/80"}>
+              <p
+                key={i}
+                data-paragraph={i}
+                className={`transition-[color,opacity] duration-500 ${
+                  activeParagraph === null ? (i === 0 ? "text-white" : "text-white/80") : i === activeParagraph ? "text-white" : "text-white/40"
+                }`}
+              >
                 {p}
               </p>
             ))}

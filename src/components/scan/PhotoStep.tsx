@@ -81,7 +81,7 @@ export function PhotoStep({ value, onChange, onNext }: { value: PhotoResult | nu
         // eslint-disable-next-line @next/next/no-img-element
         <img src={value.url} alt="Фото экспоната" className="aspect-[4/3] w-full rounded-2xl bg-sand-2 object-cover" />
       ) : (
-        <CaptureButton label="Сфотографировать экспонат" hint="Целиком, на нейтральном фоне, без вспышки" onFile={onFile} />
+        <CaptureButton label="Поместите экспонат целиком в рамку" hint="Целиком, на нейтральном фоне, без вспышки. Держите телефон ровно, освещение мягкое." onFile={onFile} />
       )}
 
       {busy && <Spinner label={busy} />}

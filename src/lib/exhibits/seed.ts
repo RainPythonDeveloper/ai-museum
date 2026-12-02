@@ -12,7 +12,7 @@ import { countExhibits, createExhibit } from "@/lib/exhibits/repository";
 import { EXHIBIT_CATEGORIES, TEXT_ORIGINS, type NewExhibit } from "@/lib/exhibits/types";
 import { LANGS } from "@/lib/i18n/locales";
 import { writeUpload } from "@/lib/storage/files";
-import { validatePhoto } from "@/lib/storage/image-type";
+import { validateModel, validatePhoto } from "@/lib/storage/image-type";
 
 export const SEED_FILE = "exhibit.json";
 
@@ -25,6 +25,9 @@ const DemoExhibitSchema = z.object({
   era: perLang(nonEmpty).nullish(),
   inventoryNo: nonEmpty.nullish(),
   tourScene: nonEmpty.nullish(),
+  /** 3D model files in the same folder: GLB for the web viewer, USDZ for iOS AR Quick Look. */
+  model: nonEmpty.nullish(),
+  modelIos: nonEmpty.nullish(),
   photo: z.object({
     file: nonEmpty,
     credit: nonEmpty.nullish(),
@@ -41,9 +44,16 @@ const DemoExhibitSchema = z.object({
   ).refine((texts) => Object.keys(texts).length > 0, "at least one language is required"),
 });
 
+export interface DemoFile {
+  bytes: Uint8Array;
+  fileName: string;
+}
+
 export interface DemoEntry {
-  exhibit: Omit<NewExhibit, "photo" | "status">;
-  photo: { bytes: Uint8Array; fileName: string };
+  exhibit: Omit<NewExhibit, "photo" | "status" | "model" | "modelIos">;
+  photo: DemoFile;
+  model?: DemoFile;
+  modelIos?: DemoFile;
 }
 
 export interface SeedProblem {
@@ -76,7 +86,24 @@ function readEntry(folderPath: string, folder: string): DemoEntry | SeedProblem 
   const checked = validatePhoto(bytes);
   if (!checked.ok) return problem(`photo "${data.photo.file}": ${checked.error}`);
 
+  const models: { model?: DemoFile; modelIos?: DemoFile } = {};
+  for (const [key, name, expected] of [
+    ["model", data.model, "glb"],
+    ["modelIos", data.modelIos, "usdz"],
+  ] as const) {
+    if (!name) continue;
+    const modelName = path.basename(name);
+    const modelPath = path.join(folderPath, modelName);
+    if (!existsSync(modelPath)) return problem(`${key} file "${name}" not found`);
+    const modelBytes = new Uint8Array(readFileSync(modelPath));
+    const checkedModel = validateModel(modelBytes, modelName);
+    if (!checkedModel.ok) return problem(`${key} "${name}": ${checkedModel.error}`);
+    if (checkedModel.value !== expected) return problem(`${key} "${name}": expected a ${expected.toUpperCase()} file`);
+    models[key] = { bytes: modelBytes, fileName: modelName };
+  }
+
   return {
+    ...models,
     exhibit: {
       id: data.id,
       category: data.category ?? "monument",
@@ -119,9 +146,10 @@ export function readDemoEntries(dataDir: string): { entries: DemoEntry[]; proble
 
 /** Inserts demo exhibits as published, copying each photo to uploads/<id>/. */
 export function insertDemoEntries(db: Database, entries: DemoEntry[], uploadsDir: string): void {
-  for (const { exhibit, photo } of entries) {
-    const photoPath = writeUpload(photo.bytes, `${exhibit.id}/${photo.fileName}`, uploadsDir);
-    createExhibit(db, { ...exhibit, status: "published", photo: photoPath });
+  for (const { exhibit, photo, model, modelIos } of entries) {
+    const save = (file: DemoFile | undefined) => (file ? writeUpload(file.bytes, `${exhibit.id}/${file.fileName}`, uploadsDir) : null);
+    const photoPath = save(photo);
+    createExhibit(db, { ...exhibit, status: "published", photo: photoPath, model: save(model), modelIos: save(modelIos) });
   }
 }
 

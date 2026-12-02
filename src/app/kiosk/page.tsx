@@ -6,6 +6,7 @@ import { listExhibits } from "@/lib/exhibits/repository";
 import { pickLang } from "@/lib/i18n/locales";
 import { Kiosk } from "@/components/kiosk/Kiosk";
 import { loadJourneys } from "@/lib/journey/load";
+import { initialFromLink } from "@/lib/gestures/kiosk-state";
 import type { ReadyJourney } from "@/lib/journey/schema";
 
 export const metadata: Metadata = { title: "Gesture kiosk · AI Museum" };
@@ -17,7 +18,19 @@ export default async function KioskPage(props: PageProps<"/kiosk">) {
   const sp = await props.searchParams;
   const lang = pickLang(sp.lang, (await headers()).get("accept-language"));
   const exhibits = listExhibits(getDb(), { status: "published" });
-  return <Kiosk exhibits={exhibits} initialLang={lang} journeys={journeysFor(exhibits.map((e) => e.id))} />;
+  const journeys = journeysFor(exhibits.map((e) => e.id));
+  // Deep link from the visitor card: /kiosk?exhibit=<id>&view=journey|exhibit
+  const initialState = initialFromLink(
+    exhibits.map((e) => e.id),
+    lang,
+    { exhibit: one(sp.exhibit), view: one(sp.view) },
+    (id) => Boolean(journeys[id]),
+  );
+  return <Kiosk exhibits={exhibits} initialLang={lang} journeys={journeys} initialState={initialState} />;
+}
+
+function one(v: string | string[] | undefined): string | null {
+  return typeof v === "string" ? v : null;
 }
 
 /** Journeys of the shown exhibits. A broken journey file is logged and skipped; the others still show. */

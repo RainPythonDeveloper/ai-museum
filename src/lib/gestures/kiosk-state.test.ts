@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   actionForGesture,
   actionForKey,
+  initialFromLink,
   initialKioskState,
   introParagraphs,
   kioskReducer,
@@ -82,6 +83,15 @@ describe("kioskReducer", () => {
   it("does nothing harmful with an empty collection", () => {
     const empty = initialKioskState(0, "ru", "overview");
     expect(apply(empty, { type: "next" }, { type: "open" }, { type: "story" })).toEqual(empty);
+  });
+
+  it("reset returns to a quiet overview for the next visitor", () => {
+    const busy = apply(start, { type: "open", index: 2 }, { type: "story" }, { type: "lang", lang: "en" });
+    const r = apply(busy, { type: "reset", lang: "kk", index: 1 });
+    expect(r).toMatchObject({ view: "overview", story: false, index: 1, lang: "kk", toast: null });
+    expect(apply(busy, { type: "reset" })).toMatchObject({ index: 2, lang: "en" });
+    expect(apply(start, { type: "reset", index: 99 }).index).toBe(2);
+    expect(apply(initialKioskState(0, "ru"), { type: "reset", index: 3 }).index).toBe(0);
   });
 
   it("clamps an out-of-range open index", () => {
@@ -178,5 +188,62 @@ describe("input mode (gestures ⇄ touch)", () => {
 
   it("G toggles from the keyboard", () => {
     expect(actionForKey("g")).toEqual({ type: "input" });
+  });
+});
+
+describe("initialFromLink (deep link from the visitor card)", () => {
+  const ids = ["a", "b", "c"];
+  const hasJourney = (id: string) => id === "b";
+
+  it("opens the journey of a known exhibit that has one", () => {
+    const s = initialFromLink(ids, "ru", { exhibit: "b", view: "journey" }, hasJourney);
+    expect(s).toMatchObject({ view: "journey", index: 1, count: 3, lang: "ru", story: false });
+  });
+
+  it("opens the exhibit itself for view=exhibit or when there is no journey", () => {
+    expect(initialFromLink(ids, "en", { exhibit: "c", view: "exhibit" }, hasJourney)).toMatchObject({ view: "exhibit", index: 2 });
+    expect(initialFromLink(ids, "en", { exhibit: "c", view: "journey" }, hasJourney)).toMatchObject({ view: "exhibit", index: 2 });
+    expect(initialFromLink(ids, "en", { exhibit: "a" }, hasJourney)).toMatchObject({ view: "exhibit", index: 0 });
+  });
+
+  it("falls back to the attract screen for a missing or unknown exhibit", () => {
+    expect(initialFromLink(ids, "kk", {}, hasJourney)).toEqual(initialKioskState(3, "kk", "attract", "pending"));
+    expect(initialFromLink(ids, "kk", { exhibit: "../x", view: "journey" }, hasJourney)).toEqual(initialKioskState(3, "kk", "attract", "pending"));
+  });
+});
+
+describe("chat sheet and audio guide", () => {
+  const exhibit = apply(initialKioskState(3, "ru", "overview"), { type: "open", index: 1 });
+
+  it("chat and story share the right side: opening one closes the other", () => {
+    const chat = apply(exhibit, { type: "story" }, { type: "chat" });
+    expect(chat).toMatchObject({ chat: true, story: false });
+    expect(apply(chat, { type: "story" })).toMatchObject({ chat: false, story: true });
+  });
+
+  it("back closes the chat first, also inside a journey", () => {
+    const j = apply(exhibit, { type: "journey" }, { type: "chat" });
+    expect(j).toMatchObject({ view: "journey", chat: true });
+    expect(apply(j, { type: "back" })).toMatchObject({ view: "journey", chat: false });
+  });
+
+  it("the chat only opens on an exhibit or a journey and closes on navigation", () => {
+    const overview = initialKioskState(3, "ru", "overview");
+    expect(apply(overview, { type: "chat" })).toBe(overview);
+    const chat = apply(exhibit, { type: "chat" });
+    expect(apply(chat, { type: "next" }).chat).toBe(false);
+    expect(apply(chat, { type: "sleep" }).chat).toBe(false);
+    expect(apply(chat, { type: "chat", open: true })).toBe(chat);
+  });
+
+  it("the audio guide is on by default and toggles", () => {
+    expect(exhibit.narration).toBe(true);
+    expect(apply(exhibit, { type: "narration" }).narration).toBe(false);
+    expect(apply(exhibit, { type: "narration", on: true })).toBe(exhibit);
+  });
+
+  it("Q opens the chat, A toggles the audio guide", () => {
+    expect(actionForKey("q")).toEqual({ type: "chat" });
+    expect(actionForKey("A")).toEqual({ type: "narration" });
   });
 });

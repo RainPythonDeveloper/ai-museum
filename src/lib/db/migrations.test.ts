@@ -10,7 +10,7 @@ describe("migrate", () => {
     const db = new DatabaseSync(":memory:");
     expect(migrate(db)).toBe(MIGRATIONS.length);
     const tables = db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name").all();
-    expect(tables).toEqual([{ name: "exhibit_texts" }, { name: "exhibits" }]);
+    expect(tables).toEqual([{ name: "exhibit_texts" }, { name: "exhibits" }, { name: "quiz_cache" }]);
   });
 
   it("adopts a database created before migrations existed (tables present, user_version 0)", () => {

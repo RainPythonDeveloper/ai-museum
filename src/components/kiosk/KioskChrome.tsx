@@ -1,6 +1,7 @@
 "use client";
+import Link from "next/link";
 // Always-on chrome around the kiosk content: top bar, "Dynamic Island" HUD, gesture dock, camera badge.
-import { useEffect, useState, useSyncExternalStore, type JSX, type RefObject } from "react";
+import { useEffect, useState, useSyncExternalStore, type JSX, type ReactNode, type RefObject } from "react";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import {
   BookOpen,
@@ -25,6 +26,7 @@ import {
   MoveHorizontal,
   MoveVertical,
   Pointer,
+  ScanLine,
   ShieldCheck,
   ThumbsDown,
   ThumbsUp,
@@ -63,6 +65,8 @@ const L = {
   waveEra: { kk: "Алақанмен сілтеу ← →: дәуір", ru: "Взмах ладонью ← →: эпоха", en: "Wave palm ← →: era" },
   pinchStep: { kk: "Жарқыраған нүктені шымшыңыз: ішке кіру", ru: "Щипок по светящейся точке: войти", en: "Pinch a glowing point: step inside" },
   fistBack: { kk: "Жұдырық: артқа", ru: "Кулак: назад", en: "Fist: back" },
+  scan: { kk: "Экспонатты телефонмен цифрландыру", ru: "Оцифровать экспонат с телефона", en: "Digitize an exhibit with a phone" },
+  scanShort: { kk: "Цифрландыру", ru: "Оцифровать", en: "Digitize" },
   modeGestures: { kk: "Қимыл", ru: "Жесты", en: "Gestures" },
   modeTouch: { kk: "Түрту", ru: "Касания", en: "Touch" },
   switchToTouch: {
@@ -130,12 +134,15 @@ export function TopBar({
   position,
   input = "gestures",
   dispatch,
+  extra,
 }: {
   lang: Lang;
   view: View;
   position: { index: number; count: number };
   input?: InputMode;
   dispatch: Dispatch;
+  /** Extra controls before the toggles on the right (the audio guide pill). */
+  extra?: ReactNode;
 }): JSX.Element | null {
   if (view === "attract" || view === "journey") return null; // the journey owns the top of the screen
   return (
@@ -174,11 +181,29 @@ export function TopBar({
       </div>
 
       <div className="pointer-events-auto flex shrink-0 items-center gap-[clamp(0.5rem,0.8vw,1rem)]">
+        {extra}
+        {view === "overview" && <ScanLink lang={lang} />}
         <InputToggle lang={lang} input={input} dispatch={dispatch} />
         <LanguageSwitch lang={lang} dispatch={dispatch} />
         <FullscreenToggle lang={lang} />
       </div>
     </motion.header>
+  );
+}
+
+/** The curator's entry: digitize a new exhibit from a phone (/scan). Only on the collection overview. */
+function ScanLink({ lang }: { lang: Lang }) {
+  return (
+    <Link
+      href="/scan"
+      data-dwell
+      aria-label={L.scan[lang]}
+      title={L.scan[lang]}
+      className={`${GLASS} ${CONTROL_H} flex min-w-[clamp(4rem,4.2vw,5.5rem)] items-center justify-center gap-[0.55em] rounded-full px-[clamp(1rem,1.3vw,1.6rem)] text-[clamp(0.9rem,1vw,1.2rem)] font-semibold tracking-[-0.01em] text-white transition-colors duration-200 hover:bg-white/20`}
+    >
+      <ScanLine aria-hidden className="size-[1.45em]" strokeWidth={2} />
+      <span className="hidden xl:inline">{L.scanShort[lang]}</span>
+    </Link>
   );
 }
 
@@ -268,7 +293,18 @@ function subscribeFullscreen(onChange: () => void) {
  * Gestures ⇄ touch, like a Control Center toggle: glass when gestures drive the kiosk, solid white when
  * the camera is off and the screen is used by touch. The icon morphs, the label slides (hidden on phones).
  */
-function InputToggle({ lang, input, dispatch }: { lang: Lang; input: InputMode; dispatch: Dispatch }) {
+export function InputToggle({
+  lang,
+  input,
+  dispatch,
+  compact = false,
+}: {
+  lang: Lang;
+  input: InputMode;
+  dispatch: Dispatch;
+  /** Visitor-site top bar size (44 px) instead of the big-screen size. Same behaviour and look. */
+  compact?: boolean;
+}) {
   const touchOn = input === "touch";
   const label = touchOn ? L.modeTouch[lang] : L.modeGestures[lang];
   const action = touchOn ? L.switchToGestures[lang] : L.switchToTouch[lang];
@@ -283,7 +319,7 @@ function InputToggle({ lang, input, dispatch }: { lang: Lang; input: InputMode; 
       title={action}
       onClick={() => dispatch({ type: "input" })}
       style={{ borderRadius: 999 }}
-      className={`${CONTROL_H} flex min-w-[clamp(4rem,4.2vw,5.5rem)] items-center justify-center gap-[0.55em] px-[clamp(1rem,1.3vw,1.6rem)] text-[clamp(0.9rem,1vw,1.2rem)] font-semibold tracking-[-0.01em] transition-colors duration-300 ${
+      className={`${compact ? "h-11 min-w-11 px-3.5 text-sm" : `${CONTROL_H} min-w-[clamp(4rem,4.2vw,5.5rem)] px-[clamp(1rem,1.3vw,1.6rem)] text-[clamp(0.9rem,1vw,1.2rem)]`} flex items-center justify-center gap-[0.55em] font-semibold tracking-[-0.01em] transition-colors duration-300 ${
         touchOn ? "bg-white text-lapis shadow-[0_8px_28px_rgba(255,255,255,0.18)]" : `${GLASS} text-white hover:bg-white/20`
       }`}
     >
@@ -304,7 +340,7 @@ function InputToggle({ lang, input, dispatch }: { lang: Lang; input: InputMode; 
       <AnimatePresence mode="popLayout" initial={false}>
         <motion.span
           key={label}
-          className="hidden whitespace-nowrap md:inline"
+          className={compact ? "whitespace-nowrap" : "hidden whitespace-nowrap md:inline"}
           initial={{ opacity: 0, y: 8, filter: "blur(6px)" }}
           animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
           exit={{ opacity: 0, y: -8, filter: "blur(6px)" }}

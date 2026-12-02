@@ -16,6 +16,8 @@ const eslintConfig = defineConfig([
     ".agents/**",
     // Parallel agent worktrees (each is its own checkout of this repo).
     ".claude/**",
+    // Vendored stageshow kit (MIT, copied unmodified from the skill); its own style trips the React Compiler rules.
+    "src/components/stageshow/**",
   ]),
 ]);
 

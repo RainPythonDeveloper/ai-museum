@@ -75,4 +75,5 @@ export const GESTURE_NAME: Record<CannedGesture, { text: L }> = {
 /** Journey through time (src/components/kiosk/journey). */
 export const J = {
   open: { kk: "Уақыт бойынша саяхат", ru: "Путешествие во времени", en: "Journey through time" },
+  ask: { kk: "Гидтен сұрау", ru: "Спросить гида", en: "Ask the guide" },
 } satisfies Record<string, L>;

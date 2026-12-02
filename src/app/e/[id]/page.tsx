@@ -3,15 +3,33 @@ import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { ExhibitDock } from "@/components/exhibit/ExhibitDock";
+import { GuideBar } from "@/components/guide/GuideBar";
 import { ExhibitTabs, type ExhibitTab } from "@/components/exhibit/ExhibitTabs";
 import { ExpandableText } from "@/components/exhibit/ExpandableText";
 import { ListenChip } from "@/components/exhibit/ListenChip";
+import { getLivePortrait } from "@/lib/live/portraits";
+import { loadJourneys } from "@/lib/journey/load";
+import { ArrowUpRight, ChevronLeft, History, Sparkles } from "lucide-react";
+import { AskQuizActions, CardHint } from "@/components/visitor/CardActions";
+import { GestureToggle } from "@/components/visitor/GestureToggle";
+import { EssentialsButton } from "@/components/exhibit/EssentialsButton";
+import { NextObjectCard } from "@/components/exhibit/NextObjectCard";
+import { TextSizeControl } from "@/components/exhibit/TextSizeControl";
 import { LangSwitcher } from "@/components/i18n/LangSwitcher";
+import { ExhibitMedia } from "@/components/media/ExhibitMedia";
+import { PassportStamp } from "@/components/passport/PassportStamp";
+import { PlayerSheet } from "@/components/player/PlayerSheet";
+import { ExhibitQuiz } from "@/components/quiz/ExhibitQuiz";
+import { ExhibitStories } from "@/components/stories/ExhibitStories";
+import { pickStoryFacts } from "@/lib/stories/pick-story-facts";
+import { quoteSourceOf } from "@/lib/stories/labels";
 import { getDb } from "@/lib/db/app-db";
-import { getExhibit } from "@/lib/exhibits/repository";
+import { nextExhibit } from "@/lib/exhibits/neighbors";
+import { getExhibit, listExhibits } from "@/lib/exhibits/repository";
+import type { ExhibitText } from "@/lib/exhibits/types";
 import { displayName, eraFor, textFor, tourUrl } from "@/lib/exhibits/view";
 import { LANG_NAME, t } from "@/lib/i18n/dictionary";
-import { pickLang } from "@/lib/i18n/locales";
+import { pickLang, type Lang } from "@/lib/i18n/locales";
 import { mediaUrl } from "@/lib/storage/media";
 
 export async function generateMetadata(props: PageProps<"/e/[id]">): Promise<Metadata> {
@@ -22,9 +40,10 @@ export async function generateMetadata(props: PageProps<"/e/[id]">): Promise<Met
 }
 
 // The visitor card that every QR code opens. Server-rendered, no app install, mobile-first.
-// Layout (variation A of the Mobbin redesign, refs Mindtrip + DailyArt): full-bleed photo with
-// title and a Listen chip, underlined tabs in the content sheet, and a docked mini player
-// with the guide's question bar at the bottom.
+// Kiosk look (src/components/kiosk: ExhibitScene hero + glass sheets): blurred photo ambient, glass top bar,
+// photo plate, big actions (Listen / Ask the guide / Quiz), glass segmented tabs, docked mini player with the
+// guide's question bar. Design references: visionOS windows and segmented pickers, Apple Music now-playing,
+// Mindtrip + DailyArt (the earlier Mobbin redesign) for the content order.
 export default async function ExhibitPage(props: PageProps<"/e/[id]">) {
   const { id } = await props.params;
   const sp = await props.searchParams;
@@ -37,6 +56,8 @@ export default async function ExhibitPage(props: PageProps<"/e/[id]">) {
   const photo = mediaUrl(ex.photo);
   const era = eraFor(ex, lang);
   const tour = tourUrl(ex.tourScene);
+  const next = nextExhibit(listExhibits(getDb(), { status: "published" }), ex.id);
+  const nextText = next ? textFor(next, lang)?.text : null;
 
   const tabs: ExhibitTab[] = [
     {
@@ -45,43 +66,64 @@ export default async function ExhibitPage(props: PageProps<"/e/[id]">) {
       content: (
         <>
           {isFallback && (
-            <p className="mb-4 rounded-xl bg-gold-soft px-4 py-3 text-sm text-ink">
+            <p className="kl-note mb-4">
               {t("fallbackNote", lang)} <b>{LANG_NAME[text.lang][lang]}</b>
             </p>
           )}
           {text.origin === "machine_translation" && !text.verified && (
-            <p className="mb-4 rounded-xl bg-turquoise-soft px-4 py-3 text-sm text-ink">{t("machineNote", lang)}</p>
+            <p className="kl-note mb-4">{t("machineNote", lang)}</p>
           )}
-          <ExpandableText key={`${ex.id}-${text.lang}`} text={text.description} more={t("readMore", lang)} less={t("readLess", lang)} />
+          <ExpandableText
+            key={`${ex.id}-${text.lang}`}
+            text={text.description}
+            heading={t(originalTextKey(text), lang)}
+            more={t("readFull", lang)}
+            less={t("readLess", lang)}
+          />
 
           {/* FEATURE SLOTS (story tab): replace only your own marker line */}
-          {/* slot:quiz */}
+          <div id="quiz" className="scroll-mt-24">
+            <ExhibitQuiz exhibitId={ex.id} lang={lang} labels={quizLabels(lang)} />
+          </div>
           {/* END FEATURE SLOTS */}
+
+          {next && nextText && (
+            <NextObjectCard
+              href={`/e/${next.id}?lang=${lang}`}
+              label={t("nextObject", lang)}
+              name={nextText.name}
+              nameLang={nextText.lang}
+              era={eraFor(next, lang)}
+              photo={mediaUrl(next.photo)}
+            />
+          )}
         </>
       ),
     },
   ];
-  if (tour) {
+  if (tour || ex.model) {
     tabs.push({
       id: "tour",
-      label: t("tab360", lang),
+      label: tour ? t("tab360", lang) : t("tab3d", lang),
       content: (
         <>
+          {tour && (
           <a
             href={tour}
             target="_blank"
             rel="noopener"
-            className="flex items-center justify-between rounded-2xl bg-lapis px-5 py-4 text-white shadow-md transition hover:bg-lapis-deep"
+            className="kl-row-link"
           >
             <span>
               <span className="block font-semibold">{t("whereInMuseum", lang)}</span>
-              <span className="text-sm text-white/75">{ex.tourScene} · {t("tourCredit", lang)}</span>
+              <span className="text-sm text-white/72">{ex.tourScene}, {t("tourCredit", lang)}</span>
             </span>
-            <span aria-hidden className="text-2xl">↗</span>
+            <ArrowUpRight aria-hidden className="h-5 w-5 shrink-0 text-white/70" />
           </a>
+          )}
 
           {/* FEATURE SLOTS (360° tab): 3D viewer and embedded tour */}
-          {/* slot:media */}
+          <ExhibitMedia exhibit={ex} name={text.name} lang={lang} tour={tour} />
           {/* END FEATURE SLOTS */}
         </>
       ),
@@ -91,14 +133,14 @@ export default async function ExhibitPage(props: PageProps<"/e/[id]">) {
     id: "details",
     label: t("details", lang),
     content: (
-      <dl className="divide-y divide-sand-2 rounded-2xl bg-white/70 px-4 text-sm">
+      <dl className="divide-y divide-white/12 text-sm">
         {era && <Row label={t("era", lang)} value={era} />}
         {ex.inventoryNo && <Row label={t("inventory", lang)} value={ex.inventoryNo} />}
         {text.source && (
           <Row
             label={t("textSource", lang)}
             value={
-              <a href={text.source} target="_blank" rel="noopener" className="text-turquoise underline underline-offset-2">
+              <a href={text.source} target="_blank" rel="noopener" className="kl-link">
                 {text.origin === "wikipedia" ? "Wikipedia (CC BY-SA)" : new URL(text.source).hostname}
               </a>
             }
@@ -109,7 +151,7 @@ export default async function ExhibitPage(props: PageProps<"/e/[id]">) {
             label={t("photo", lang)}
             value={
               ex.photoSource ? (
-                <a href={ex.photoSource} target="_blank" rel="noopener" className="text-turquoise underline underline-offset-2">
+                <a href={ex.photoSource} target="_blank" rel="noopener" className="kl-link">
                   {ex.photoCredit} · {ex.photoLicense}
                 </a>
               ) : (
@@ -122,44 +164,91 @@ export default async function ExhibitPage(props: PageProps<"/e/[id]">) {
     ),
   });
 
+  const hasJourney = Boolean(loadJourneys(undefined, undefined, () => {})[ex.id]);
+
   return (
-    <main lang={text.lang} className="mx-auto w-full max-w-2xl flex-1 bg-sand pb-40">
-      {/* Hero: full-bleed photo, title, era and the Listen chip on top of it */}
-      <header className="relative">
-        <div className="relative aspect-[4/5] max-h-[62vh] w-full overflow-hidden bg-lapis-deep sm:aspect-[4/3]">
-          {photo && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={photo} alt={text.name} className="h-full w-full object-cover" />
-          )}
-          <div className="absolute inset-0 bg-gradient-to-b from-black/45 via-transparent to-black/75" />
-        </div>
-        <div className="absolute inset-x-0 top-0 flex items-center justify-between p-4">
-          <Link
-            href={`/?lang=${lang}`}
-            aria-label={t("allExhibits", lang)}
-            title={t("allExhibits", lang)}
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur transition hover:bg-black/50"
-          >
-            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-              <path d="M15 18l-6-6 6-6" />
-            </svg>
-          </Link>
+    <main lang={text.lang} className="kl kl-card flex-1 pb-44">
+      {/* Ambient: the exhibit photo, blurred, behind everything (as in the kiosk gallery) */}
+      <div aria-hidden className="kl-ambient">
+        {photo && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={photo} alt="" />
+        )}
+      </div>
+
+      <header className="kl-topbar kl-topbar--sticky">
+        <Link href={`/?lang=${lang}`} aria-label={t("allExhibits", lang)} title={t("allExhibits", lang)} className="kl-icon-btn">
+          <ChevronLeft className="h-5 w-5" aria-hidden />
+        </Link>
+        <div className="flex items-center gap-2">
+          <GestureToggle lang={lang} />
+          <TextSizeControl
+            label={t("textSize", lang)}
+            names={{ m: t("textSizeM", lang), l: t("textSizeL", lang), xl: t("textSizeXl", lang) }}
+          />
           <LangSwitcher lang={lang} basePath={`/e/${ex.id}`} dark />
-        </div>
-        <div className="absolute inset-x-0 bottom-0 p-5 pb-9 text-white">
-          <ListenChip listen={t("listen", lang)} pause={t("pause", lang)} />
-          <h1 className="font-serif text-3xl leading-tight font-semibold sm:text-4xl">{text.name}</h1>
-          {era && <p className="mt-1 text-sm text-white/80">{era}</p>}
         </div>
       </header>
 
-      {/* Content sheet overlapping the hero, with tabs */}
-      <section className="relative -mt-5 rounded-t-3xl bg-sand px-5 pt-5">
-        <ExhibitTabs tabs={tabs} />
-      </section>
+      <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 pt-2 sm:px-8 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-12 lg:pt-6">
+        {/* Hero: photo, title, era and the big actions */}
+        <div className="lg:sticky lg:top-24 lg:self-start">
+          <figure className="kl-photo">
+            {photo && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={photo} alt={text.name} fetchPriority="high" />
+            )}
+          </figure>
+          <div className="mt-6">
+            {era && <p className="kl-era">{era}</p>}
+            <h1 className="kl-title mt-3">{text.name}</h1>
+          </div>
+          <CardHint text={t("cardHint", lang)} ok={t("cardHintOk", lang)} />
+          <div className="kl-actions mt-4">
+            <div className="kl-actions__listen">
+              <ListenChip listen={t("listen", lang)} pause={t("pause", lang)} />
+            </div>
+            <AskQuizActions ask={t("askGuide", lang)} quiz={t("quizAction", lang)} soon={t("guideSoon", lang)} />
+          </div>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <EssentialsButton label={t("essentials30", lang)} />
+            {getLivePortrait(ex.id) && (
+              <Link href={`/live/${ex.id}?lang=${lang}`} className="kl-chip">
+                <Sparkles className="h-4 w-4 text-[#e9c77a]" aria-hidden />
+                {t("liveOpen", lang)}
+              </Link>
+            )}
+            {hasJourney && (
+              <Link href={`/kiosk?exhibit=${ex.id}&view=journey&lang=${lang}`} className="kl-chip">
+                <History className="h-4 w-4 text-[#e9c77a]" aria-hidden />
+                {t("journeyOpen", lang)}
+              </Link>
+            )}
+          </div>
+        </div>
+
+        {/* Content: glass panel with a segmented control */}
+        <section className="kl-panel p-4 sm:p-7">
+          <ExhibitTabs tabs={tabs} />
+        </section>
+      </div>
+
+      <PassportStamp exhibitId={ex.id} ids={listExhibits(getDb(), { status: "published" }).map((e) => e.id)} name={text.name} lang={lang} />
+
+      <ExhibitStories
+        facts={pickStoryFacts(text.description)}
+        photo={photo}
+        name={text.name}
+        era={era}
+        lang={lang}
+        textLang={text.lang}
+        source={quoteSourceOf(text.origin)}
+      />
 
       {/* Docked bar: mini player (slot:voice swaps the engine) + guide question bar (slot:guide) */}
       {/* slot:voice */}
+
+      <PlayerSheet title={text.name} era={era} photo={photo} lang={lang} />
 
       <ExhibitDock
         text={text.description}
@@ -169,17 +258,42 @@ export default async function ExhibitPage(props: PageProps<"/e/[id]">) {
         photo={photo}
         labels={{ listen: t("listen", lang), pause: t("pause", lang), noVoice: t("noVoice", lang) }}
       >
-        {/* slot:guide */}
+        <GuideBar exhibitId={ex.id} lang={lang} />
       </ExhibitDock>
     </main>
   );
 }
 
+function quizLabels(lang: Lang) {
+  return {
+    title: t("quizTitle", lang),
+    lead: t("quizLead", lang),
+    start: t("quizStart", lang),
+    loading: t("quizLoading", lang),
+    correct: t("quizCorrect", lang),
+    wrong: t("quizWrong", lang),
+    source: t("quizSource", lang),
+    next: t("quizNext", lang),
+    finish: t("quizFinish", lang),
+    score: t("quizScore", lang),
+    retry: t("quizRetry", lang),
+    error: t("quizError", lang),
+    questionOf: t("quizQuestionOf", lang),
+  };
+}
+
+/** Honest heading for the source text: "museum" only when the museum or a curator wrote it. */
+function originalTextKey(text: ExhibitText) {
+  if (text.origin === "museum" || text.origin === "curator") return "originalMuseumText" as const;
+  if (text.origin === "wikipedia") return "originalWikipediaText" as const;
+  return "originalText" as const;
+}
+
 function Row({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className="flex justify-between gap-4 py-3">
-      <dt className="text-ink-soft">{label}</dt>
-      <dd className="text-right font-medium">{value}</dd>
+      <dt className="text-white/65">{label}</dt>
+      <dd className="text-right font-medium text-white">{value}</dd>
     </div>
   );
 }

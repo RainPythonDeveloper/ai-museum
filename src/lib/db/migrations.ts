@@ -36,6 +36,16 @@ export const MIGRATIONS: readonly string[] = [
   // v2. Collection sections on the home page (monuments, batyrs, nature, artifacts).
   `ALTER TABLE exhibits ADD COLUMN category TEXT NOT NULL DEFAULT 'monument'
      CHECK (category IN ('monument', 'artifact', 'batyr', 'nature'));`,
+  // v3. Generated "quiz yourself" questions, cached per exhibit + language + hash of the source text,
+  // so an edited text gets a fresh quiz and an unchanged one never calls the model again.
+  `CREATE TABLE IF NOT EXISTS quiz_cache (
+     exhibit_id TEXT NOT NULL REFERENCES exhibits (id) ON DELETE CASCADE,
+     lang       TEXT NOT NULL,
+     text_hash  TEXT NOT NULL,
+     quiz       TEXT NOT NULL,
+     created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+     PRIMARY KEY (exhibit_id, lang, text_hash)
+   );`,
 ];
 
 export function getSchemaVersion(db: DatabaseSync): number {
