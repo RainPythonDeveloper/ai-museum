@@ -51,5 +51,7 @@ export function toHandFrame(result: GestureRecognizerResult, t: number): HandFra
     score: top?.score ?? 0,
     wrist: { x: 1 - hand[0].x, y: hand[0].y },
     indexTip: { x: 1 - hand[8].x, y: hand[8].y },
+    thumbTip: { x: 1 - hand[4].x, y: hand[4].y },
+    scale: Math.hypot(hand[9].x - hand[0].x, hand[9].y - hand[0].y),
   };
 }
