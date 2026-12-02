@@ -43,11 +43,10 @@ data/exhibits/<id>/           demo exhibits: exhibit.json + photo. Format: data/
 scripts/
   build-demo-data.mjs         one-time builder of data/exhibits from Wikipedia/Commons
   check-keys.mjs              API key check
-public/ornament.svg           Kazakh ornament used by the UI and QR labels
 storage/                      runtime data, gitignored: museum.db, uploads/<exhibit id>/…
 
 src/app/                      routes only: parse input, call src/lib, render. No SQL or business rules here
-  page.tsx                    /            visitor home: published collection
+  page.tsx                    /            visitor home: photo hero + hook, category rails, how it works, for museums (Mobbin refs in the file header); `{/* slot:hero-demo */}` takes the stageshow demo
   e/[id]/page.tsx             /e/<id>      visitor card opened by the QR code (brief 3.2)
   admin/page.tsx              /admin       curator list
   admin/new/page.tsx          /admin/new   digitization form (brief 3.1)

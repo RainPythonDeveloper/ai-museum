@@ -38,12 +38,6 @@ body {
   font-family: var(--font-inter), system-ui, sans-serif;
 }
 
-.ornament-band {
-  background-image: url("/ornament.svg");
-  background-repeat: repeat-x;
-  background-size: auto 100%;
-}
-
 @media print {
   .no-print { display: none !important; }
   body { background: #fff; }

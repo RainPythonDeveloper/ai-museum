@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 24" width="40" height="24">
-  <!-- Stylised "qoshqar muiz" (ram's horn) motif, repeated horizontally as a band. -->
-  <g fill="none" stroke="#b8872a" stroke-width="2" stroke-linecap="round">
-    <path d="M20 23 V15 C20 6 9 2 6.5 9 C4.5 15 12 17 12.5 12 C13 8.5 9 8.5 9.2 11"/>
-    <path d="M20 15 C20 6 31 2 33.5 9 C35.5 15 28 17 27.5 12 C27 8.5 31 8.5 30.8 11"/>
-    <path d="M0 23 H40" stroke-width="1"/>
-  </g>
-</svg>
