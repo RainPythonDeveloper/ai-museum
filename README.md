@@ -35,7 +35,7 @@
 ## Демо
 
 <div align="center">
-  <a href="docs/demo/ai-museum-demo.mp4"><img src="docs/demo/poster.jpg" width="100%" alt="Смотреть демо-видео AI Museum, 1 мин 48 с" /></a>
+  <a href="https://cdn.jsdelivr.net/gh/RainPythonDeveloper/ai-museum@main/docs/demo/ai-museum-demo.mp4"><img src="docs/demo/poster.jpg" width="100%" alt="Смотреть демо-видео AI Museum, 1 мин 48 с" /></a>
   <p><em>Демо-видео, 1 мин 48 с, со звуком и русскими субтитрами. Нажмите на картинку, чтобы открыть ролик.</em></p>
 </div>
 
