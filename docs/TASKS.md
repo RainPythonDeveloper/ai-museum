@@ -22,8 +22,8 @@
 
 ## Как начать (каждому)
 ```bash
-git clone https://github.com/Alem-AI-Hackathon/hack-17450991-masters-of-disasters.git
-cd hack-17450991-masters-of-disasters
+git clone https://github.com/RainPythonDeveloper/ai-museum.git
+cd ai-museum
 npm install
 # .env получить у Азамата лично (НЕ через git и не в общий чат)
 npm run check-keys

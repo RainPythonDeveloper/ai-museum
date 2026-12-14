@@ -41,6 +41,7 @@ docs/
   PLAN.md                     plan, priorities, timeline
   CLAUDE_CODE_LOG.md          Claude Code contributions and corrections (scored, 20 pts)
   UI_VISION.md                visitor UX analysis and redesign options (branch ui-fix/visitor-experience)
+  demo/                       demo video (mp4, under 10 MB) and its poster, shown in README
   ui/current/                 screenshots of the UI the analysis refers to
 data/exhibits/<id>/           demo exhibits: exhibit.json + photo. Format: data/exhibits/README.md
 data/audio/<id>/<lang>.mp3    committed ElevenLabs narration for demo exhibits, served by /api/tts before the cache

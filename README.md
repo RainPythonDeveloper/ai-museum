@@ -34,10 +34,13 @@
 
 ## Демо
 
+<div align="center">
+  <a href="docs/demo/ai-museum-demo.mp4"><img src="docs/demo/poster.jpg" width="100%" alt="Смотреть демо-видео AI Museum, 1 мин 48 с" /></a>
+  <p><em>Демо-видео, 1 мин 48 с, со звуком и русскими субтитрами. Нажмите на картинку, чтобы открыть ролик.</em></p>
+</div>
+
 **Живое демо:** https://azhensio-hackathonaza.gitlabapp.alem.ai (откройте на ноутбуке с веб-камерой
 или на телефоне).
-
-Видео-презентация доступна по ссылке - https://drive.google.com/drive/folders/1Zz-ixrGcm28yV79PLWFlv-E0tLUEiv4Y?usp=sharing
 
 ## Содержание
 
@@ -130,8 +133,8 @@
 `node:sqlite`, поэтому `npm install` не требует компилятора.
 
 ```bash
-git clone https://github.com/Alem-AI-Hackathon/hack-17450991-masters-of-disasters.git
-cd hack-17450991-masters-of-disasters
+git clone https://github.com/RainPythonDeveloper/ai-museum.git
+cd ai-museum
 npm install
 cp .env.example .env      # затем впишите ключи (без них работает всё, кроме живых ИИ-ответов)
 npm run check-keys        # проверяет каждый ключ и показывает доступные модели
